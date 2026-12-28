@@ -1,5 +1,5 @@
 const D="vehicle_climate_scheduler";
-const VERSION="0.1.15";
+const VERSION="0.1.16";
 function displayLocale(hass){return hass?.locale?.language||hass?.language||undefined;}
 function dateDisplay(hass,date,zone){
   const mode=hass?.locale?.date_format;

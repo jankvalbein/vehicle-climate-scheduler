@@ -18,7 +18,7 @@ async function setup(page,width){
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.15",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.16",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
       if(window.rejectWrite)throw Error("test rejected");
       if(req.action==="cancel")event.cancelled_dates=[req.day];

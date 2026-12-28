@@ -2,7 +2,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** 0.1.15 early public distribution. Installation and update acceptance on an existing Home Assistant deployment are still pending. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
+**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15; full data-preservation and subsequent-update acceptance remain pending. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
 
 ## Features
 
@@ -15,11 +15,19 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 
 ## Installation (for the approved release only)
 
-Requires Home Assistant 2026.11.0 or later (minimum declared by the package; the tested HA framework is separately recorded in CI) and HACS for managed distribution.
+Requires Home Assistant 2026.11.0 or later (minimum declared by the package; the tested HA framework is separately recorded in CI) and the built-in Marketplace for managed distribution.
 
-Once [release 0.1.15](https://github.com/jankvalbein/vehicle-climate-scheduler/releases/tag/0.1.15) is available, add `https://github.com/jankvalbein/vehicle-climate-scheduler` under HACS custom repositories, category Integration, download the release, and restart Home Assistant. VCS is not yet listed in the default HACS catalog.
+VCS is not yet listed in the default Marketplace catalog. The public GitHub repository can be added as a custom repository.
 
-For an existing VCS installation, back up Home Assistant, inhibit physical scheduling for each profile, and independently verify that vehicle climate is off before installing. Do not remove existing VCS configuration entries or storage. Verify that HACS uses the same integration domain and directory. After restart refresh the browser and check the version, profiles, activities, calendar, history, safety state and dashboard resource. Do not enable physical operation if anything is missing or mismatched. Restore the backup if migration fails.
+<!-- ha-marketplace:exclude-start -->
+[![Open Vehicle Climate Scheduler in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jankvalbein&repository=vehicle-climate-scheduler&category=integration)
+
+Alternatively, open Settings > Marketplace > Add from link, enter `https://github.com/jankvalbein/vehicle-climate-scheduler`, and select Integration if asked. Connect GitHub when prompted.
+<!-- ha-marketplace:exclude-end -->
+
+Install the published release through Marketplace and restart Home Assistant. Subsequent releases can be installed through Marketplace without adding the repository again.
+
+For an existing VCS installation, back up Home Assistant, inhibit physical scheduling for each profile, and independently verify that vehicle climate is off before installing. Do not remove existing VCS configuration entries or storage. Verify that Marketplace uses the same integration domain and directory. After restart refresh the browser and check the version, profiles, activities, calendar, history, safety state and dashboard resource. Do not enable physical operation if anything is missing or mismatched. Restore the backup if migration fails.
 
 ## Get started
 
