@@ -5,6 +5,9 @@
     "http",
     "lovelace"
   ],
+  "categories": [
+    "vehicles_transport.cars_evs"
+  ],
   "codeowners": [
     "@jankvalbein"
   ],
