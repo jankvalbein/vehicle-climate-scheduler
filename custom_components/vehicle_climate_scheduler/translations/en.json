@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add vehicle profile",
+        "description": "Choose a vehicle or create a simulation profile. No physical commands are sent.",
+        "data": {
+          "name": "Vehicle name",
+          "entity_id": "Vehicle",
+          "confirmed": "I confirm the correct vehicle and electric cabin climate control"
+        }
+      },
+      "reconfigure": {
+        "title": "Change climate binding",
+        "description": "Choose the correct vehicle. Calendar and history are retained.",
+        "data": {
+          "entity_id": "Vehicle",
+          "confirmed": "I confirm the correct vehicle and electric cabin climate control"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a vehicle name",
+      "confirm_vehicle": "Confirm the vehicle",
+      "invalid_vehicle": "Vehicle unavailable or already assigned",
+      "invalid_limits": "Check temperature limits and step",
+      "incompatible_limits": "Limits are incompatible with vehicle or existing activities"
+    },
+    "abort": {
+      "reconfigure_successful": "Climate binding updated",
+      "legacy_binding_unavailable": "A legacy vehicle profile could not be verified. Vehicle assignment is blocked to prevent duplicate bindings."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vehicle settings",
+        "description": "Technical settings. Physical scheduling is a pilot for official Škoda. The native safety inhibit starts on initially. The last explicitly selected state is stored per vehicle and retained across restart or reload. Changing vehicles resets the inhibit. Clear the inhibit only after checking the vehicle. An optional external safety sensor adds a restriction: only off permits operation. A known vehicle location does not prove safe parking. Check uncertain climate sessions manually. Official Škoda: 10–30 minutes and up to 6 minutes for status confirmation.\n\nConnected vehicle: {vehicle}\nReported temperature range: {reported_min}–{reported_max} °C. Reported step: {reported_step}.\nTo change the vehicle, use Reconfigure in the profile's three-dot menu.\n\nPrevious physical approval is retained for the same vehicle and safety sensor. Temperature policy: choose always precondition, fixed source, HA zones or automatic MET forecast. Relevant temperature settings appear in the next step.",
+        "data": {
+          "minimum": "Minimum temperature (°C)",
+          "maximum": "Maximum temperature (°C)",
+          "step": "Temperature step (°C)",
+          "mode": "Operating mode",
+          "default_temperature": "Default temperature (°C)",
+          "default_minutes": "Default preconditioning duration (minutes)",
+          "country": "Country",
+          "timezone": "Time zone (IANA, e.g. Europe/Oslo)",
+          "live_guard": "External safety sensor (optional additional restriction)",
+          "live_confirmed": "I authorize physical scheduling and automatic stop with the stated limitations",
+          "ambient_mode": "Temperature policy"
+        }
+      },
+      "ambient_zones": {
+        "title": "Temperature sources per zone",
+        "description": "Select a local temperature source for each relevant HA zone. Outside mapped zones, preconditioning is skipped. No external weather requests."
+      },
+      "ambient_fixed": {
+        "title": "Fixed temperature source",
+        "description": "Select a weather entity or a sensor that actually measures outdoor temperature. Weather entities appear first. The selected source is used regardless of vehicle location. Example: target 23 °C and tolerance 10 °C skips climate control at outdoor temperatures from 13 to 33 °C inclusive. Outdoor temperature is not cabin temperature. Missing valid data skips climate control. Activity override bypasses only the temperature rule.",
+        "data": {
+          "ambient_entity": "Temperature source",
+          "ambient_tolerance": "Temperature tolerance (°C)"
+        }
+      },
+      "ambient_zone_settings": {
+        "title": "HA zone temperature rule",
+        "description": "Example: target 23 °C and tolerance 10 °C skips climate control at outdoor temperatures from 13 to 33 °C inclusive. Outdoor temperature is not cabin temperature. Missing valid data skips climate control. Activity override bypasses only the temperature rule.",
+        "data": {
+          "ambient_tolerance": "Temperature tolerance (°C)"
+        }
+      },
+      "ambient_met": {
+        "title": "Automatic weather at vehicle location",
+        "description": "MET supplies forecast data for the vehicle's last reported location. MET receives rounded coordinates and the public IP address. Rounded coordinates and forecasts are cached locally. No vehicle identifiers are sent. Read the [terms of service]({met_terms_url}). Weather data by the Norwegian Meteorological Institute (CC BY 4.0). Example: target 23 °C and tolerance 10 °C skips climate control at outdoor temperatures from 13 to 33 °C inclusive. Outdoor temperature is not cabin temperature. Missing valid data skips climate control. Activity override bypasses only the temperature rule.",
+        "data": {
+          "met_confirmed": "I accept the terms and authorize external weather requests for this vehicle",
+          "ambient_tolerance": "Temperature tolerance (°C)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a vehicle name",
+      "confirm_vehicle": "Confirm the vehicle",
+      "invalid_vehicle": "Vehicle unavailable or already assigned",
+      "invalid_limits": "Check temperature limits and step",
+      "incompatible_limits": "Limits are incompatible with vehicle or existing activities",
+      "invalid_duration": "Duration must be between 1 and 120 minutes",
+      "invalid_timezone": "Invalid time zone",
+      "timezone_has_events": "Time zone cannot be changed while the profile has activities.",
+      "live_requirements": "Physical scheduling requires a supported Škoda integration, explicit confirmation and a valid external safety sensor if selected.",
+      "physical_duration": "Physical duration must be 10–30 minutes for official Škoda.",
+      "ambient_invalid_mode": "Invalid temperature mode.",
+      "ambient_invalid_tolerance": "Choose a tolerance from 0 to 30 °C.",
+      "ambient_invalid_source": "Select an available temperature source.",
+      "ambient_no_tracker": "No unique vehicle tracker found.",
+      "ambient_invalid_mapping": "Select at least one valid zone and temperature source.",
+      "met_consent_required": "Authorize external weather requests to enable MET."
+    },
+    "abort": {
+      "profile_unavailable": "Vehicle profile is not loaded"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Scheduler status",
+        "state": {
+          "setup_only": "Not activated",
+          "simulation": "Simulation",
+          "preview": "Adapter preview",
+          "live": "Physical scheduling"
+        }
+      },
+      "next_departure": {
+        "name": "Next departure"
+      },
+      "next_climate_start": {
+        "name": "Next climate start"
+      },
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "off": "Disabled",
+          "simulation": "Simulation",
+          "preview": "Adapter preview",
+          "live": "Physical scheduling"
+        }
+      },
+      "session_status": {
+        "name": "Climate session status",
+        "state": {
+          "idle": "No active VCS session",
+          "start_pending": "Start pending",
+          "reported_active": "Climate reported active",
+          "stop_pending": "Stop pending",
+          "uncertain": "Uncertain – check vehicle"
+        }
+      }
+    },
+    "switch": {
+      "safety_inhibit": {
+        "name": "Safety inhibit"
+      }
+    }
+  }
+}

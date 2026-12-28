@@ -1,0 +1,166 @@
+const {test,expect}=require("@playwright/test");
+const path=require("node:path");
+const cardPath=path.resolve(__dirname,"../custom_components/vehicle_climate_scheduler/vehicle-climate-scheduler-card.js");
+const future=new Date(Date.now()+7*86400000);
+const day=future.toISOString().slice(0,10);
+const iso=day+"T12:00:00+00:00";
+const uid="vehicle:weekly";
+async function setup(page,width){
+  await page.setViewportSize({width,height:800});
+  await page.setContent('<style>body{margin:0;font:14px Arial;--primary-color:#0097bd;--primary-text-color:#222;--secondary-text-color:#555;--card-background-color:#fff;--divider-color:#bbb;--error-color:#b00020;--text-primary-color:white}ha-card{display:block}</style>');
+  await page.addScriptTag({path:cardPath});
+  await page.evaluate(({day,iso,uid})=>{
+    const event={uid,summary:"En lang aktivitet for testing på smale skjermer",start:iso,weekdays:[1,2,3,4,5,6,7],enabled:true,temperature:23,minutes:20,cancelled_dates:[],paused_until:day};
+    const row={uid,summary:event.summary,departure:iso,recurrence_id:day,editable:true,status:"paused"};
+    const profile={vehicle_id:"vehicle",name:"Testbil",timezone:"Europe/Oslo",events:[event],next_departures:[row],management_departures:[row],ignored_holidays:[],simulation_log:[{uid,summary:event.summary,planned_start:iso,recorded_at:iso,departure:iso,status:"stop_reported_off",temperature:23,minutes:20,stop_confirmed_at:iso}],mode:"disabled"};
+    window.requests=[];window.notices=[];window.rejectWrite=false;window.testProfile=profile;
+    const card=document.createElement("vehicle-climate-scheduler-card");
+    card.setConfig({});
+    card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
+    card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.15",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      window.requests.push(req);
+      if(window.rejectWrite)throw Error("test rejected");
+      if(req.action==="cancel")event.cancelled_dates=[req.day];
+      if(req.action==="restore")event.cancelled_dates=[];
+      row.status=event.cancelled_dates.length?"cancelled":"paused";
+      return {};
+    }};
+    document.body.append(card);
+  },{day,iso,uid});
+  await expect(page.getByRole("heading",{name:"Testbil"})).toBeVisible();
+}
+for(const width of [320,360,390,430,768,1440]){
+  test("activity controls fit at "+width,async({page})=>{
+    await setup(page,width);
+    await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
+    const controls=page.locator(".activity-controls");
+    const edit=page.getByRole("button",{name:/Rediger aktivitet:/});
+    const menu=page.getByRole("button",{name:/Administrer aktivitet:/});
+    await expect(edit).toBeVisible();await expect(menu).toBeVisible();
+    const a=await edit.boundingBox(),b=await menu.boundingBox();
+    expect(Math.abs(a.y-b.y)).toBeLessThan(2);
+    expect(a.width).toBeGreaterThanOrEqual(44);expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(a.height).toBeGreaterThanOrEqual(44);expect(b.height).toBeGreaterThanOrEqual(44);
+    expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    expect(await controls.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    if(width<=430)await expect(page.locator(".edit-label")).toBeHidden();
+    else await expect(page.locator(".edit-label")).toBeVisible();
+    await menu.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await expect(page.getByRole("dialog").getByText(/Pauset til og med/)).not.toContainText(day);
+    await page.getByRole("button",{name:"Lukk",exact:true}).click();
+  });
+}
+test("acknowledged cancellation and direct undo",async({page})=>{
+  await setup(page,390);
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
+  await expect(page.locator(".undo-notice")).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.notices.length)).toBe(1);
+  await page.getByRole("button",{name:"Angre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.map(r=>r.action))).toEqual(["cancel","restore"]);
+  await expect.poll(()=>page.evaluate(()=>window.notices.length)).toBe(2);
+});
+test("rejected cancellation does not report success",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>window.rejectWrite=true);
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
+  await expect(page.getByRole("alert")).toHaveText("test rejected");
+  expect(await page.evaluate(()=>window.notices.length)).toBe(0);
+  await expect(page.locator(".undo-notice")).toHaveCount(0);
+});
+test("history outcome stays visible and details expand",async({page})=>{
+  await setup(page,320);
+  await page.getByRole("button",{name:"Historikk",exact:true}).click();
+  await expect(page.getByText("Klimatisering rapportert avslått")).toBeVisible();
+  await expect(page.getByText(/Stopp bekreftet:/)).toBeHidden();
+  await page.locator(".history-row summary").click();
+  await expect(page.getByText(/Stopp bekreftet:/)).toBeVisible();
+  const summary=await page.locator(".history-row summary").boundingBox();
+  const details=await page.locator(".history-details").boundingBox();
+  expect(details.y).toBeGreaterThanOrEqual(summary.y+summary.height-1);
+  expect(details.width).toBeGreaterThanOrEqual(summary.width-1);
+});
+
+test("inactive departures do not mask later active occurrence of the same series",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>{
+    const p=window.testProfile;
+    const base=p.management_departures[0];
+    base.status="cancelled";
+    const next=new Date(Date.parse(base.departure)+86400000).toISOString();
+    p.management_departures.push({...base,departure:next,recurrence_id:next.slice(0,10),status:"scheduled"});
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.refresh(true);
+  });
+  await expect(page.locator(".next")).toHaveCount(1);
+  await expect(page.locator(".inactive-group")).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Vis inaktive avreiser (1)"})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Administrer avreise:/})).toHaveCount(1);
+  await page.getByRole("button",{name:"Vis inaktive avreiser (1)"}).click();
+  await expect(page.locator(".inactive-group")).toBeVisible();
+  await expect(page.locator(".inactive-group").getByText("Avlyst",{exact:true})).toBeVisible();
+  await expect(page.locator(".next")).toHaveCount(1);
+  await page.getByRole("button",{name:"Skjul inaktive avreiser (1)"}).click();
+  await expect(page.locator(".inactive-group")).toHaveCount(0);
+});
+
+test("date order and clock format follow HA preferences without changing departure zone",async({page})=>{
+  await setup(page,390);
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  const display=page.locator(".inactive-group .suppressed").first();
+  const preferences=async(locale)=>{
+    await page.evaluate(locale=>{
+      const card=document.querySelector("vehicle-climate-scheduler-card");
+      card.hass={...card._hass,locale:{...card._hass.locale,...locale}};
+    },locale);
+  };
+  const [year,month,date]=day.split("-").map(Number);
+  await preferences({language:"en-US",date_format:"DMY",time_format:"24"});
+  await expect(display).toHaveText(new RegExp(date+"/"+month+"/"+year+" · 1[34]:00"));
+  await preferences({date_format:"MDY",time_format:"12"});
+  await expect(display).toHaveText(new RegExp(month+"/"+date+"/"+year+" · [12]:00 PM"));
+  await preferences({date_format:"YMD",time_format:"24"});
+  await expect(display).toHaveText(new RegExp(year+"/"+month+"/"+date+" · 1[34]:00"));
+  await preferences({date_format:"custom",date_format_custom:"DD-MM-YYYY"});
+  await expect(display).toContainText(day.split("-").reverse().join("-"));
+  await preferences({date_format_custom:"invalid"});
+  await expect(display).toHaveText(new RegExp(month+"/"+date+"/"+year+" · 1[34]:00"));
+  await preferences({date_format:"system",time_format:"system"});
+  const expected=await page.evaluate(iso=>{
+    const date=new Date(iso);
+    const zone="Europe/Oslo";
+    const formattedDate=new Intl.DateTimeFormat(undefined,{timeZone:zone,year:"numeric",month:"numeric",day:"numeric"}).format(date);
+    const twelve=new Intl.DateTimeFormat(undefined,{hour:"numeric"}).resolvedOptions().hour12;
+    const time=new Intl.DateTimeFormat("en-US",{timeZone:zone,hour:twelve?"numeric":"2-digit",minute:"2-digit",hourCycle:twelve?"h12":"h23"}).format(date);
+    return formattedDate+" · "+time;
+  },iso);
+  await expect(display).toHaveText(expected);
+});
+test("calendar-only dates do not shift with vehicle time zone",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>{
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    window.testProfile.timezone="Pacific/Honolulu";
+    card.data.profiles[0].timezone="Pacific/Honolulu";
+    card.hass={...card._hass,locale:{...card._hass.locale,date_format:"custom",date_format_custom:"YYYY/MM/DD"}};
+  });
+  await page.getByRole("button",{name:"Helligdager",exact:true}).click();
+  await expect(page.getByText(day.replaceAll("-","/"),{exact:false})).toBeVisible();
+});
+
+test("24-hour morning departure uses a leading zero",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>{
+    window.testProfile.management_departures[0].departure=window.testProfile.management_departures[0].departure.replace(/T\d\d:/,"T05:");
+    document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await expect(page.locator(".inactive-group .suppressed").first()).toContainText(/ · 0[67]:00/);
+});

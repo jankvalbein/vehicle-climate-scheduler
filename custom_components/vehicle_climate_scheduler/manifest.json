@@ -1,0 +1,18 @@
+{
+  "domain": "vehicle_climate_scheduler",
+  "name": "Vehicle Climate Scheduler",
+  "after_dependencies": [
+    "http",
+    "lovelace"
+  ],
+  "codeowners": [
+    "@jankvalbein"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/jankvalbein/vehicle-climate-scheduler",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/jankvalbein/vehicle-climate-scheduler/issues",
+  "requirements": [],
+  "version": "0.1.15"
+}

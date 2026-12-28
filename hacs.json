@@ -1,0 +1,6 @@
+{
+  "name": "Vehicle Climate Scheduler",
+  "homeassistant": "2026.11.0",
+  "zip_release": true,
+  "filename": "vehicle_climate_scheduler.zip"
+}

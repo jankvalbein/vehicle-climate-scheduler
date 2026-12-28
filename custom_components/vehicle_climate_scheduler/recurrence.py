@@ -1,0 +1,89 @@
+"""Pure recurrence engine; no Home Assistant or actuator dependencies."""
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Callable, Literal
+from zoneinfo import ZoneInfo
+
+UTC = timezone.utc
+HolidayLookup = Callable[[date], frozenset[str]]
+
+@dataclass(frozen=True)
+class Profile:
+    vehicle_id: str
+    timezone_name: str
+    ignored_holidays: frozenset[str] = frozenset()
+
+@dataclass(frozen=True)
+class Schedule:
+    vehicle_id: str
+    schedule_id: str
+    start_date: date
+    departure_time: time
+    temperature: float = 21.0
+    minutes: int = 30
+    weekdays: frozenset[int] | None = None
+    end_date: date | None = None
+    enabled: bool = True
+    holiday_policy: Literal['skip_all', 'include_all', 'skip_except_selected'] = 'skip_all'
+    allowed_holidays: frozenset[str] = frozenset()
+    cancelled_dates: frozenset[date] = frozenset()
+    paused_from: date | None = None
+    paused_until: date | None = None
+
+    def __post_init__(self):
+        if not self.vehicle_id or not self.schedule_id or self.minutes <= 0:
+            raise ValueError('Invalid identity or duration')
+        if self.departure_time.tzinfo is not None or self.end_date is not None and self.end_date < self.start_date:
+            raise ValueError('Invalid local time or date range')
+        if self.weekdays is not None and (not self.weekdays or not self.weekdays <= set(range(1, 8))):
+            raise ValueError('Invalid weekdays')
+        if (self.paused_from is None) != (self.paused_until is None) or (self.paused_from is not None and self.paused_until < self.paused_from):
+            raise ValueError('Invalid pause interval')
+        if self.holiday_policy not in ('skip_all', 'include_all', 'skip_except_selected'):
+            raise ValueError('Invalid holiday policy')
+
+@dataclass(frozen=True)
+class Occurrence:
+    vehicle_id: str
+    schedule_id: str
+    original_date: date
+    departure: datetime
+    start: datetime
+    temperature: float
+
+    @property
+    def key(self):
+        return self.vehicle_id, self.schedule_id, self.original_date
+
+def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: datetime,
+                    holidays: HolidayLookup, limit: int = 5, horizon_days: int = 3660) -> tuple[Occurrence, ...]:
+    """Return future departures in UTC. Skip DST gaps; use first fold. Bounded search."""
+    if after.utcoffset() is None or limit < 1 or horizon_days < 1:
+        raise ValueError('Invalid query')
+    if any(s.vehicle_id != profile.vehicle_id for s in schedules):
+        raise ValueError('Cross-profile schedule')
+    if len({s.schedule_id for s in schedules}) != len(schedules):
+        raise ValueError('Duplicate schedule identity')
+    zone = ZoneInfo(profile.timezone_name)
+    after = after.astimezone(UTC)
+    first = after.astimezone(zone).date()
+    last = first + timedelta(days=horizon_days)
+    result = []
+    for s in schedules:
+        if not s.enabled:
+            continue
+        day = max(first, s.start_date)
+        end = min(last, s.end_date or last, s.start_date if s.weekdays is None else last)
+        count = 0
+        while day <= end and count < limit:
+            if (s.paused_from is None or not s.paused_from <= day <= s.paused_until) and day not in s.cancelled_dates and (s.weekdays is None or day.isoweekday() in s.weekdays):
+                local = datetime.combine(day, s.departure_time, zone)
+                departure = local.astimezone(UTC)
+                valid = departure.astimezone(zone).replace(tzinfo=None) == local.replace(tzinfo=None)
+                if valid and departure > after:
+                    effective = (holidays(day) - profile.ignored_holidays) if s.weekdays is not None and s.holiday_policy != 'include_all' else frozenset()
+                    if not effective or s.holiday_policy == 'skip_except_selected' and effective <= s.allowed_holidays:
+                        result.append(Occurrence(profile.vehicle_id, s.schedule_id, day, departure, departure - timedelta(minutes=s.minutes), s.temperature))
+                        count += 1
+            day += timedelta(days=1)
+    return tuple(sorted(result, key=lambda o: (o.departure, o.schedule_id))[:limit])

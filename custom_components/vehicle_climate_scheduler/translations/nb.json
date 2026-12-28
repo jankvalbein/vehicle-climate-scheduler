@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Legg til bilprofil",
+        "description": "Velg bil eller opprett en profil for simulering. Ingen fysiske kommandoer sendes.",
+        "data": {
+          "name": "Bilnavn",
+          "entity_id": "Kjøretøy",
+          "confirmed": "Jeg bekrefter riktig kjøretøy og elektrisk kupéklimatisering"
+        }
+      },
+      "reconfigure": {
+        "title": "Endre klimatilkobling",
+        "description": "Velg riktig kjøretøy. Kalender og historikk beholdes.",
+        "data": {
+          "entity_id": "Kjøretøy",
+          "confirmed": "Jeg bekrefter riktig kjøretøy og elektrisk kupéklimatisering"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Skriv inn et bilnavn",
+      "confirm_vehicle": "Bekreft riktig kjøretøy",
+      "invalid_vehicle": "Kjøretøyet er utilgjengelig eller allerede tilknyttet en annen profil",
+      "invalid_limits": "Kontroller temperaturgrenser og temperaturtrinn",
+      "incompatible_limits": "Temperaturgrensene passer ikke med bilen eller eksisterende aktiviteter"
+    },
+    "abort": {
+      "reconfigure_successful": "Klimatilkobling oppdatert",
+      "legacy_binding_unavailable": "En eldre bilprofil kunne ikke kontrolleres. Biltilkobling er sperret for å hindre doble bindinger."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bilinnstillinger",
+        "description": "Tekniske innstillinger. Fysisk styring er en pilot for offisiell Škoda. Den innebygde sikkerhetssperren starter på første gang. Sist valgte sperretilstand lagres per bil og beholdes ved omstart og ny innlasting. Bytte av bil aktiverer sperren. Opphev sperren først etter kontroll av bilen. En eventuell ekstern sikkerhetssensor er en ekstra sperre: bare av tillater styring. Kjent bilposisjon beviser ikke at bilen står trygt parkert. Ved uavklart klimasesjon må bilen kontrolleres manuelt. Offisiell Škoda: 10–30 minutter og inntil 6 minutter for statusbekreftelse.\n\nTilkoblet kjøretøy: {vehicle}\nRapportert temperaturintervall: {reported_min}–{reported_max} °C. Rapportert temperaturtrinn: {reported_step}.\nFor å bytte kjøretøy, velg Rekonfigurer i bilprofilens meny med tre prikker.\n\nTidligere godkjenning av fysisk styring beholdes for samme bil og sikkerhetssensor. Temperaturstyring: velg alltid klimatiser, fast kilde, HA-soner eller automatisk MET-prognose. Ved behov vises egne temperaturinnstillinger i neste trinn.",
+        "data": {
+          "minimum": "Minimumstemperatur (°C)",
+          "maximum": "Maksimumstemperatur (°C)",
+          "step": "Temperaturtrinn (°C)",
+          "mode": "Styringsmodus",
+          "default_temperature": "Standardtemperatur (°C)",
+          "default_minutes": "Standard klimatiseringstid (minutter)",
+          "country": "Land",
+          "timezone": "Tidssone (IANA, f.eks. Europe/Oslo)",
+          "live_guard": "Ekstern sikkerhetssensor (valgfri tilleggssperre)",
+          "live_confirmed": "Jeg godkjenner fysisk kalenderstyring og automatisk stopp med oppgitte begrensninger",
+          "ambient_mode": "Temperaturstyring"
+        }
+      },
+      "ambient_zones": {
+        "title": "Temperaturkilder per sone",
+        "description": "Velg en lokal temperaturkilde for hver aktuell HA-sone. Utenfor tilordnede soner utelates klimatisering. Ingen eksterne væroppslag."
+      },
+      "ambient_fixed": {
+        "title": "Fast temperaturkilde",
+        "description": "Velg en værentitet eller en sensor som faktisk måler utetemperatur. Værentiteter vises først. Den valgte kilden brukes uansett hvor bilen befinner seg. Eksempel: Ønsket kupétemperatur 23 °C og toleranse 10 °C betyr at klimatisering utelates ved utetemperatur fra 13 til 33 °C, inkludert grensene. Utetemperatur er ikke kupétemperatur. Manglende gyldige data medfører utelatelse. Overstyring per aktivitet gjelder bare temperaturregelen.",
+        "data": {
+          "ambient_entity": "Temperaturkilde",
+          "ambient_tolerance": "Temperaturtoleranse (°C)"
+        }
+      },
+      "ambient_zone_settings": {
+        "title": "Temperaturregel for HA-soner",
+        "description": "Eksempel: Ønsket kupétemperatur 23 °C og toleranse 10 °C betyr at klimatisering utelates ved utetemperatur fra 13 til 33 °C, inkludert grensene. Utetemperatur er ikke kupétemperatur. Manglende gyldige data medfører utelatelse. Overstyring per aktivitet gjelder bare temperaturregelen.",
+        "data": {
+          "ambient_tolerance": "Temperaturtoleranse (°C)"
+        }
+      },
+      "ambient_met": {
+        "title": "Automatisk vær ved bilens posisjon",
+        "description": "MET leverer en prognose for bilens sist rapporterte posisjon. Avrundede koordinater og offentlig IP-adresse blir synlige for MET. Avrundede koordinater og prognoser mellomlagres lokalt. Ingen bilidentifikatorer sendes. Les [bruksvilkårene]({met_terms_url}). Værdata fra Meteorologisk institutt (CC BY 4.0). Eksempel: Ønsket kupétemperatur 23 °C og toleranse 10 °C betyr at klimatisering utelates ved utetemperatur fra 13 til 33 °C, inkludert grensene. Utetemperatur er ikke kupétemperatur. Manglende gyldige data medfører utelatelse. Overstyring per aktivitet gjelder bare temperaturregelen.",
+        "data": {
+          "met_confirmed": "Jeg har lest og akseptert vilkårene og godkjenner eksterne væroppslag for denne bilen",
+          "ambient_tolerance": "Temperaturtoleranse (°C)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Skriv inn et bilnavn",
+      "confirm_vehicle": "Bekreft riktig kjøretøy",
+      "invalid_vehicle": "Kjøretøyet er utilgjengelig eller allerede tilknyttet en annen profil",
+      "invalid_limits": "Kontroller temperaturgrenser og temperaturtrinn",
+      "incompatible_limits": "Temperaturgrensene passer ikke med bilen eller eksisterende aktiviteter",
+      "invalid_duration": "Varighet må være mellom 1 og 120 minutter",
+      "invalid_timezone": "Ugyldig tidssone",
+      "timezone_has_events": "Tidssonen kan ikke endres mens profilen har aktiviteter.",
+      "live_requirements": "Fysisk styring krever støttet Škoda-integrasjon, eksplisitt godkjenning og gyldig eventuell ekstern sikkerhetssensor.",
+      "physical_duration": "Fysisk varighet må være 10–30 minutter for offisiell Škoda.",
+      "ambient_invalid_mode": "Ugyldig temperaturmodus.",
+      "ambient_invalid_tolerance": "Velg en toleranse fra 0 til 30 °C.",
+      "ambient_invalid_source": "Velg en tilgjengelig temperaturkilde.",
+      "ambient_no_tracker": "Ingen entydig posisjonsentitet funnet for bilen.",
+      "ambient_invalid_mapping": "Velg minst én gyldig kombinasjon av sone og temperaturkilde.",
+      "met_consent_required": "Godkjenn eksterne væroppslag for å aktivere MET."
+    },
+    "abort": {
+      "profile_unavailable": "Bilprofilen er ikke innlastet"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Planleggingsstatus",
+        "state": {
+          "setup_only": "Ikke aktivert",
+          "simulation": "Simulering",
+          "preview": "Adaptertest",
+          "live": "Fysisk styring"
+        }
+      },
+      "next_departure": {
+        "name": "Neste avreise"
+      },
+      "next_climate_start": {
+        "name": "Neste klimastart"
+      },
+      "operating_mode": {
+        "name": "Styringsmodus",
+        "state": {
+          "off": "Deaktivert",
+          "simulation": "Simulering",
+          "preview": "Adaptertest",
+          "live": "Fysisk styring"
+        }
+      },
+      "session_status": {
+        "name": "Klimasesjonsstatus",
+        "state": {
+          "idle": "Ingen aktiv VCS-sesjon",
+          "start_pending": "Avventer oppstart",
+          "reported_active": "Klimatisering rapportert aktiv",
+          "stop_pending": "Avventer avslutning",
+          "uncertain": "Uavklart – kontroller bilen"
+        }
+      }
+    },
+    "switch": {
+      "safety_inhibit": {
+        "name": "Sikkerhetssperre"
+      }
+    }
+  }
+}
