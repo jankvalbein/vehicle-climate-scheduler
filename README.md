@@ -2,7 +2,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** 0.1.15 pilot candidate. Not yet published or installed through HACS. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
+**Release status:** 0.1.15 early public distribution. Installation and update acceptance on an existing Home Assistant deployment are still pending. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
 
 ## Features
 
@@ -17,7 +17,7 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 
 Requires Home Assistant 2026.11.0 or later (minimum declared by the package; the tested HA framework is separately recorded in CI) and HACS for managed distribution.
 
-Once a public release exists, add its approved repository URL under HACS custom repositories, category Integration, download the exact release, and restart Home Assistant. The repository URL and release availability must be confirmed before this procedure is used.
+Once [release 0.1.15](https://github.com/jankvalbein/vehicle-climate-scheduler/releases/tag/0.1.15) is available, add `https://github.com/jankvalbein/vehicle-climate-scheduler` under HACS custom repositories, category Integration, download the release, and restart Home Assistant. VCS is not yet listed in the default HACS catalog.
 
 For an existing VCS installation, back up Home Assistant, inhibit physical scheduling for each profile, and independently verify that vehicle climate is off before installing. Do not remove existing VCS configuration entries or storage. Verify that HACS uses the same integration domain and directory. After restart refresh the browser and check the version, profiles, activities, calendar, history, safety state and dashboard resource. Do not enable physical operation if anything is missing or mismatched. Restore the backup if migration fails.
 
@@ -35,7 +35,7 @@ Do not use an unsupported vehicle as a physical test. Official Škoda is the onl
 
 MET weather is disabled unless explicitly selected and consented to in profile options. For eligible requests the Home Assistant backend sends rounded vehicle position (two decimals) and its public IP is visible to MET. No vehicle identifier is sent to MET. Forecast responses and rounded positions are cached in local Home Assistant storage. Disabling MET prevents future authorized requests for the profile; it does not recall already transmitted data. Outdoor temperature is not cabin temperature. Without usable data, the temperature rule skips preconditioning unless the activity explicitly bypasses that rule; it does not bypass safety.
 
-Weather data: Norwegian Meteorological Institute, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). VCS selects forecast timesteps and rounds coordinates; decisions are VCS-derived, not MET recommendations. Review [MET terms](https://docs.api.met.no/doc/TermsOfService.html). Public release requires a reachable project contact in the request identifier and owner review of the terms.
+Weather data: Norwegian Meteorological Institute, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). VCS selects forecast timesteps and rounds coordinates; decisions are VCS-derived, not MET recommendations. Review [MET terms](https://docs.api.met.no/doc/TermsOfService.html). Project contact is the public GitHub issue tracker. Review the MET terms before enabling the optional weather feature.
 
 ## Reporting issues
 
@@ -43,4 +43,4 @@ Report reproducible problems with Home Assistant and VCS versions, operating mod
 
 ## License
 
-VCS software and original project documentation are licensed under the [MIT License](LICENSE), approved by the owner. Third-party material and weather data remain subject to their own terms. Public distribution still requires approval of the repository URL, artwork provenance and documentation.
+VCS software and original project documentation are licensed under the [MIT License](LICENSE), approved by the owner. Third-party material and weather data remain subject to their own terms. The public repository is separate from the private development archive.

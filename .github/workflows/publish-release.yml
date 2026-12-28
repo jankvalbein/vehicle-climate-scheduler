@@ -1,0 +1,70 @@
+name: Publish verified release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/release-request.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: vcs-release-main
+  cancel-in-progress: false
+jobs:
+  gate:
+    if: github.repository == 'jankvalbein/vehicle-climate-scheduler' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      regression_run: ${{ steps.check.outputs.regression_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Wait for successful exact-commit CI
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/release_gate.py
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and publish first approved release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.gate.outputs.version }}
+          RUN_ID: ${{ needs.gate.outputs.regression_run }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = jankvalbein/vehicle-climate-scheduler
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            echo "Tag already exists; refusing to overwrite it."
+            exit 1
+          else
+            test "$?" = 2
+          fi
+          mkdir -p dist
+          gh run download "$RUN_ID" --name vcs-marketplace-package --dir dist
+          python tools/verify_release_asset.py dist/vehicle_climate_scheduler.zip "$VERSION"
+          gh release create "$VERSION" dist/vehicle_climate_scheduler.zip dist/vehicle_climate_scheduler.zip.sha256 \
+            --target "$GITHUB_SHA" --title "VCS $VERSION" --notes-file "release-notes/$VERSION.md" --latest
+          gh release view "$VERSION" --json tagName,isDraft,isPrerelease,assets,url
