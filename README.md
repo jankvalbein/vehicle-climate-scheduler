@@ -2,19 +2,41 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15. The upgrade from 0.1.15 to 0.1.17, retained data, and round-trip activity management were subsequently operator-confirmed on that deployment. Broader compatibility remains unverified. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
+**Release status:** Version 0.1.18 is published and has passed the owner's local Marketplace upgrade acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
 
 ## Features
 
-- One-off and recurring departures, with independent profiles for multiple vehicles.
-- Per-profile departure temperature, duration, timezone and holiday handling.
-- Optional round-trip activities with separate outbound and return departures, including a next-day return, in 0.1.17 and later.
-- Date-specific cancellation/restoration for an individual leg or both legs, plus series pause and disable controls.
-- Upcoming departure overview, activity management and decision history.
-- From 0.1.18: permanent activity deletion with confirmation, retaining history; ordinary date-specific cancellations remain reversible.
-- From 0.1.18: dashboard follows the Home Assistant user language (English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian; English fallback). Native calendar generated leg labels use the system language. Translation feedback from fluent speakers is welcome.
-- Optional ambient temperature rules using Home Assistant temperature sources or opt-in MET forecasts.
-- Native per-profile safety inhibit, simulation and adapter preview.
+### Plan around your everyday life
+
+- Schedule cabin preconditioning before a planned departure, with a configurable target temperature and preconditioning duration.
+- Create one-off departures or weekly recurring activities on selected weekdays, optionally with an end date.
+- Manage multiple vehicles independently, with separate profiles, defaults, timezones and scheduling rules.
+- Plan outbound and return journeys in a single activity, including a return on the following day. Each leg has its own departure and calculated climate start time.
+- Automatically skip Norwegian public holidays in recurring activities, including Easter-related movable holidays, May 1, May 17, Christmas and New Year. Holiday dates are calculated for each year, so recurring schedules do not need annual manual maintenance.
+- Choose which holidays apply to each vehicle, and override the holiday policy for individual recurring activities: skip holidays, include all holidays, or allow selected holidays. One-off activities remain intentional departures.
+- Pause a recurring series for a date range, disable or re-enable activities, and cancel or restore a single date or one or both round-trip legs without deleting the series.
+- Permanently delete an entire one-off or recurring activity, including both round-trip legs, with explicit confirmation and retained execution history.
+
+### Monitor and manage your schedules
+
+- See the next five upcoming departures, manage activities and inspect execution and decision history in the bundled dashboard card.
+- Hide inactive departures by default and reveal them when needed.
+- Preview planned departure and climate start times before saving.
+- Expose a native Home Assistant departure calendar for each vehicle profile.
+- Use the dashboard card and native Home Assistant configuration dialogs; the dashboard resource is automatically registered on storage-managed dashboards.
+- The dashboard follows the current user's Home Assistant language: English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian, with English fallback. Native calendar leg labels use the system language; user-defined names and previously recorded history are preserved.
+
+### Climate decisions and safeguards
+
+- Optionally skip unnecessary preconditioning based on outdoor temperature using a Home Assistant temperature source or explicitly enabled MET forecasts. An activity can override the temperature rule without bypassing safety controls.
+- Use simulation and adapter preview to inspect scheduling behaviour before enabling physical operation.
+- Control scheduling with a per-profile safety inhibit and an optional Home Assistant guard entity.
+- Inspect execution and confirmation status, including uncertain results; cancellation, pausing or deletion does not stop an already active climate session.
+- Physical climate scheduling is currently limited to the supervised pilot using the official Škoda integration.
+
+### Public holidays in Norway
+
+For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. The holiday calendar currently supports **Norway only**; the eight dashboard languages do not imply support for eight national holiday calendars. Holiday rules for round trips follow the outbound date, even when the return is the next day.
 
 ## Installation (for the approved release only)
 
