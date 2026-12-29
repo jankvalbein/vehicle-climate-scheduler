@@ -121,3 +121,45 @@ async def test_native_calendar_uses_system_language_but_preserves_activity_base_
     assert [r["summary"] for r in rows] == ["Climbing · Hinfahrt", "Climbing · Rückfahrt"]
     assert [r["activity_summary"] for r in rows] == ["Climbing", "Climbing"]
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_vacation_scopes_persistence_and_execution_filter(hass):
+    entry, cal = await setup_calendar(hass)
+    day = dt_util.utcnow().astimezone(cal._zone).date()+timedelta(days=3)
+    next_day = day+timedelta(days=1)
+    normal = await add_trip(cal, day, back="02:00", offset=1)
+    period = await cal.save_vacation("", "Mountain", next_day.isoformat(), next_day.isoformat())
+    await cal.save_departure("", "Holiday only", next_day.isoformat(), "08:00",
+        [1,2,3,4,5,6,7], (next_day+timedelta(days=3)).isoformat(),
+        23, 30, True, "include_all", [], vacation_scope="vacation_only", vacation_id=period)
+    only = cal._events[-1]["uid"]
+    await cal.save_departure("", "Always", next_day.isoformat(), "11:00",
+        [], "", 23, 30, True, "include_all", [], vacation_scope="always")
+    always = cal._events[-1]["uid"]
+    await cal.save_departure("", "Normal one-off", next_day.isoformat(), "12:00",
+        [], "", 23, 30, True, "include_all", [])
+    single = cal._events[-1]["uid"]
+    start = datetime.combine(day, datetime.min.time(), cal._zone)
+    end = start+timedelta(days=5)
+    def executed(calendar):
+        return [(o.uid, calendar._occurrence_leg(o)) for o in calendar._calendar_events(start, end)]
+    assert executed(cal) == [(normal, "outbound"), (only, "outbound"), (always, "outbound")]
+    rows = cal.management_departures()
+    assert any(r["uid"] == normal and r["leg"] == "return" and r["status"] == "vacation_suppressed" for r in rows)
+    assert any(r["uid"] == single and r["status"] == "vacation_suppressed" for r in rows)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    cal = entry.runtime_data["calendar"]
+    assert cal.admin_snapshot()["vacations"][0]["vacation_id"] == period
+    assert executed(cal) == [(normal, "outbound"), (only, "outbound"), (always, "outbound")]
+    with pytest.raises(HomeAssistantError):
+        await cal.save_vacation("foreign", "Foreign", day.isoformat(), next_day.isoformat())
+    await cal.delete_vacation(period)
+    assert executed(cal) == [(normal, "outbound"), (normal, "return"), (always, "outbound"), (single, "outbound")]
+    assert next(e for e in cal._events if e["uid"] == only)["vacation_id"] == period
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    cal = entry.runtime_data["calendar"]
+    assert not cal.admin_snapshot()["vacations"]
+    assert (only, "outbound") not in executed(cal)
+    assert await hass.config_entries.async_unload(entry.entry_id)

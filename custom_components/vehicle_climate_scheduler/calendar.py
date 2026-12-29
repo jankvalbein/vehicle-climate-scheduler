@@ -14,7 +14,7 @@ from .dispatch import PHYSICAL_PROVIDERS, physical_duration_valid, climate_repor
 from homeassistant.helpers.event import async_track_time_interval
 from .simulation import due_records, occurrence_display_metadata
 from .localization import leg_label
-from .recurrence import Profile, Schedule, next_departures
+from .recurrence import Profile, Schedule, VacationPeriod, next_departures, vacation_permits
 from .holidays_no import norwegian_holidays, holidays_for_year
 
 ONE_OFF_RETENTION_DAYS = 7
@@ -46,7 +46,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     data = await store.async_load()
     if data is not None and data.get("vehicle_id") != entry.entry_id:
         raise HomeAssistantError("Calendar ownership mismatch")
-    calendar = DepartureCalendar(entry, store, (data or {}).get("events", []), entry.options.get("timezone", hass.config.time_zone), (data or {}).get("ignored_holidays", []))
+    calendar = DepartureCalendar(entry, store, (data or {}).get("events", []), entry.options.get("timezone", hass.config.time_zone), (data or {}).get("ignored_holidays", []), (data or {}).get("vacations", []))
     # Preserve the original entry ID and calendar Store. Import legacy configuration once.
     legacy = data or {}
     if "climate_binding" not in entry.data:
@@ -93,7 +93,7 @@ class DepartureCalendar(CalendarEntity):
     _attr_should_poll = False
     _attr_supported_features = CalendarEntityFeature.CREATE_EVENT | CalendarEntityFeature.DELETE_EVENT
 
-    def __init__(self, entry, store, events, timezone_name, ignored_holidays):
+    def __init__(self, entry, store, events, timezone_name, ignored_holidays, vacations=()):
         self._entry = entry
         self._vehicle_id = entry.entry_id
         self._live_armed_at = None
@@ -118,7 +118,9 @@ class DepartureCalendar(CalendarEntity):
         self._published_status = {}
         self._active = False
         self._zone = ZoneInfo(timezone_name)
-        self._profile = Profile(entry.entry_id, timezone_name, frozenset(ignored_holidays))
+        self._profile = Profile(entry.entry_id, timezone_name, frozenset(ignored_holidays),
+            tuple(VacationPeriod(v["vacation_id"], v["name"], date.fromisoformat(v["start_date"]),
+                                 date.fromisoformat(v["end_date"])) for v in vacations))
         self._attr_unique_id = f"{entry.entry_id}_departures"
         self._attr_device_info = {"identifiers": {(DOMAIN, entry.entry_id)}, "name": entry.title, "manufacturer": "Vehicle Climate Scheduler"}
 
@@ -138,7 +140,61 @@ class DepartureCalendar(CalendarEntity):
             return_time=time.fromisoformat(event["return_time"]) if event.get("return_time") else None,
             return_day_offset=event.get("return_day_offset", 0),
             cancelled_outbound_dates=dates("cancelled_outbound_dates"),
-            cancelled_return_dates=dates("cancelled_return_dates"))
+            cancelled_return_dates=dates("cancelled_return_dates"),
+            vacation_scope=event.get("vacation_scope", "outside"), vacation_id=event.get("vacation_id"))
+
+    def _vacation_permits(self, event, departure):
+        return vacation_permits(self._profile, event.get("vacation_scope", "outside"),
+                                event.get("vacation_id"), departure.astimezone(self._zone).date())
+
+    def _vacation_snapshot(self, periods=None):
+        return [{"vacation_id": v.vacation_id, "name": v.name, "start_date": v.start_date.isoformat(),
+                 "end_date": v.end_date.isoformat()} for v in (self._profile.vacations if periods is None else periods)]
+
+    async def save_vacation(self, vacation_id, name, start_date, end_date):
+        """Create or edit a profile-local period without changing activity or session ownership."""
+        try:
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 200:
+                raise ValueError("Invalid vacation name")
+            period = VacationPeriod(vacation_id or str(uuid4()), name.strip(),
+                                    date.fromisoformat(start_date), date.fromisoformat(end_date))
+        except (ValueError, TypeError) as exc:
+            raise HomeAssistantError("invalid_vacation_period") from exc
+        async with self._lock:
+            if not self._active:
+                raise HomeAssistantError("Vehicle not loaded")
+            periods = self._profile.vacations
+            if vacation_id and not any(v.vacation_id == vacation_id for v in periods):
+                raise HomeAssistantError("unknown_vacation")
+            updated = tuple(v for v in periods if v.vacation_id != vacation_id) + (period,)
+            await self._save(self._events, vacations=updated)
+            return period.vacation_id
+
+    async def delete_vacation(self, vacation_id):
+        """Retain activity references; vacation-only activities with missing periods stay inactive."""
+        async with self._lock:
+            if not self._active:
+                raise HomeAssistantError("Vehicle not loaded")
+            periods = tuple(v for v in self._profile.vacations if v.vacation_id != vacation_id)
+            if len(periods) == len(self._profile.vacations):
+                raise HomeAssistantError("unknown_vacation")
+            await self._save(self._events, vacations=periods)
+
+    def apply_vacation_options(self, event, vacation_scope=None, vacation_id=None):
+        """Omitted fields preserve legacy/activity data; explicit scopes validate references."""
+        if vacation_scope is None and vacation_id is None:
+            return
+        scope = event.get("vacation_scope", "outside") if vacation_scope is None else vacation_scope
+        identity = event.get("vacation_id") if vacation_id is None else vacation_id or None
+        if scope not in ("outside", "always", "vacation_only"):
+            raise HomeAssistantError("invalid_vacation_scope")
+        if scope == "vacation_only":
+            if not identity or not any(v.vacation_id == identity for v in self._profile.vacations):
+                raise HomeAssistantError("unknown_vacation")
+            event["vacation_id"] = identity
+        else:
+            event.pop("vacation_id", None)
+        event["vacation_scope"] = scope
 
     def _occurrence_leg(self, occurrence):
         return "return" if (occurrence.recurrence_id or "").endswith("|return") else "outbound"
@@ -157,13 +213,14 @@ class DepartureCalendar(CalendarEntity):
             if not e.get("weekdays") and not e.get("return_time"):
                 finish = datetime.fromisoformat(e["end"])
                 anchor = original.astimezone(self._zone).date().isoformat()
-                if original < end and finish > start and (include_suppressed or anchor not in e.get("cancelled_dates", [])):
+                if original < end and finish > start and (include_suppressed or (anchor not in e.get("cancelled_dates", []) and self._vacation_permits(e, original))):
                     result.append(CalendarEvent(start=original, end=finish, summary=e["summary"], uid=e["uid"], description=e.get("description")))
                 continue
             schedule = self._schedule(e, include_suppressed)
             lower = start - timedelta(minutes=1)
             days = max(1, (end.date() - lower.date()).days + 2)
-            occurrences = next_departures(self._profile, (schedule,), lower, norwegian_holidays, limit=2*(days+2), horizon_days=days)
+            occurrences = next_departures(self._profile, (schedule,), lower, norwegian_holidays, limit=2*(days+2), horizon_days=days,
+                include_vacation_suppressed=include_suppressed)
             for o in occurrences:
                 if o.departure < end and o.departure + timedelta(minutes=1) > start:
                     identity = o.original_date.isoformat() if e.get("weekdays") else None
@@ -266,11 +323,12 @@ class DepartureCalendar(CalendarEntity):
             logging.getLogger(__name__).exception("Could not publish manual-check notification")
 
 
-    async def _save(self, events, ignored=None):
+    async def _save(self, events, ignored=None, vacations=None):
         from dataclasses import replace
         ignored = self._profile.ignored_holidays if ignored is None else frozenset(ignored)
-        await self._store.async_save({"vehicle_id": self._vehicle_id, "events": events, "ignored_holidays": sorted(ignored), "simulation_armed_at": self._armed_at, "simulation_journal": self._journal, "temperature_limits": self._temperature_limits, "script_entity": self._script_entity, "climate_binding": self._climate_binding})
-        self._profile = replace(self._profile, ignored_holidays=ignored)
+        profile = replace(self._profile, ignored_holidays=ignored, vacations=self._profile.vacations if vacations is None else vacations)
+        await self._store.async_save({"vehicle_id": self._vehicle_id, "events": events, "ignored_holidays": sorted(ignored), "vacations": self._vacation_snapshot(profile.vacations), "simulation_armed_at": self._armed_at, "simulation_journal": self._journal, "temperature_limits": self._temperature_limits, "script_entity": self._script_entity, "climate_binding": self._climate_binding})
+        self._profile = profile
         self._events = events
         self._publish_transitions()
         self.async_write_ha_state()
@@ -340,7 +398,8 @@ class DepartureCalendar(CalendarEntity):
             status = ("cancelled" if cancelled else
                       "disabled" if not event.get("enabled",True) else
                       "paused" if day and event.get("paused_from") and event.get("paused_until")
-                      and event["paused_from"] <= day <= event["paused_until"] else "scheduled")
+                      and event["paused_from"] <= day <= event["paused_until"] else
+                      "vacation_suppressed" if not self._vacation_permits(event, occurrence.start) else "scheduled")
             row = {"uid":occurrence.uid,"recurrence_id":day,"summary":occurrence.summary,
                 "departure":occurrence.start.isoformat(),"status":status,
                 "editable":bool(day and planned > now and key not in self._journal)}
@@ -476,7 +535,7 @@ class DepartureCalendar(CalendarEntity):
         if event.get("return_time") and not event.get("weekdays"):
             schedule = self._schedule(event, include_suppressed=True)
             occurrences = next_departures(self._profile, (schedule,), departure-timedelta(days=1),
-                norwegian_holidays, limit=2, horizon_days=3)
+                norwegian_holidays, limit=2, horizon_days=3, include_vacation_suppressed=True)
             if len(occurrences) != 2:
                 raise HomeAssistantError("invalid_return_departure")
             if any(o.departure <= now for o in occurrences):
@@ -484,14 +543,17 @@ class DepartureCalendar(CalendarEntity):
             if any(o.start < threshold for o in occurrences):
                 raise HomeAssistantError("start_too_early")
             return {"departure": occurrences[0].departure.isoformat(), "planned_start": occurrences[0].start.isoformat(),
-                    "return_departure": occurrences[1].departure.isoformat(), "return_planned_start": occurrences[1].start.isoformat()}
+                    "return_departure": occurrences[1].departure.isoformat(), "return_planned_start": occurrences[1].start.isoformat(),
+                    "vacation_suppressed": not self._vacation_permits(event, occurrences[0].departure),
+                    "return_vacation_suppressed": not self._vacation_permits(event, occurrences[1].departure)}
         if not event.get("weekdays"):
             if departure <= now:
                 raise HomeAssistantError("departure_in_past")
             planned_start = departure - timedelta(minutes=minutes)
             if planned_start < threshold:
                 raise HomeAssistantError("start_too_early")
-            return {"departure": departure.isoformat(), "planned_start": planned_start.isoformat()}
+            return {"departure": departure.isoformat(), "planned_start": planned_start.isoformat(),
+                    "vacation_suppressed": not self._vacation_permits(event, departure)}
         schedule = self._schedule(event)
         occurrences = next_departures(self._profile, (schedule,),
             threshold + timedelta(minutes=minutes) - timedelta(microseconds=1),
@@ -535,7 +597,7 @@ class DepartureCalendar(CalendarEntity):
             await self._save(remaining)
 
     def admin_snapshot(self):
-        return {"safety_inhibited": self.safety.inhibited, "start_permitted": self._start_permitted(), "ambient_mode": self._entry.options.get("ambient_mode", "off"), "duration_limits": self.planning_limits(), "scheduling_margin_seconds": SCHEDULING_MARGIN_SECONDS, "country": "NO", "default_temperature": self.default_temperature(), "default_minutes": self._default_minutes, "mode": "live" if self._live_armed_at and self._live_configured() else "preview" if self._script_armed_at else "simulation" if self._armed_at else "off", "temperature_limits": self._temperature_limits, "simulation_state": self.simulation_state(), "simulation_enabled": bool(self._armed_at), "simulation_log": sorted(self._journal.values(), key=lambda r:r["recorded_at"], reverse=True)[:20], "timezone": self._profile.timezone_name, "vehicle_id": self._vehicle_id, "events": self.ordered_activities(), "ignored_holidays": sorted(self._profile.ignored_holidays), "next_departures": self.extra_state_attributes["next_departures"], "management_departures": self.management_departures()}
+        return {"safety_inhibited": self.safety.inhibited, "start_permitted": self._start_permitted(), "ambient_mode": self._entry.options.get("ambient_mode", "off"), "duration_limits": self.planning_limits(), "scheduling_margin_seconds": SCHEDULING_MARGIN_SECONDS, "country": "NO", "vacations": self._vacation_snapshot(), "default_temperature": self.default_temperature(), "default_minutes": self._default_minutes, "mode": "live" if self._live_armed_at and self._live_configured() else "preview" if self._script_armed_at else "simulation" if self._armed_at else "off", "temperature_limits": self._temperature_limits, "simulation_state": self.simulation_state(), "simulation_enabled": bool(self._armed_at), "simulation_log": sorted(self._journal.values(), key=lambda r:r["recorded_at"], reverse=True)[:20], "timezone": self._profile.timezone_name, "vehicle_id": self._vehicle_id, "events": self.ordered_activities(), "ignored_holidays": sorted(self._profile.ignored_holidays), "next_departures": self.extra_state_attributes["next_departures"], "management_departures": self.management_departures()}
 
     async def set_holiday(self, holiday_id, active):
         if holiday_id not in {identity for _, identity in holidays_for_year(2027)}:
@@ -601,7 +663,7 @@ class DepartureCalendar(CalendarEntity):
         except (ValueError, TypeError, OverflowError) as exc:
             raise HomeAssistantError(str(exc)) from exc
 
-    async def save_departure(self, uid, summary, start_date, departure_time, weekdays, end_date, temperature, minutes, enabled, holiday_policy, allowed_holidays, ambient_override=None, return_time=None, return_day_offset=None):
+    async def save_departure(self, uid, summary, start_date, departure_time, weekdays, end_date, temperature, minutes, enabled, holiday_policy, allowed_holidays, ambient_override=None, return_time=None, return_day_offset=None, vacation_scope=None, vacation_id=None):
         if ambient_override is not None and type(ambient_override) is not bool:
             raise HomeAssistantError("Invalid temperature override")
         from math import isfinite
@@ -632,6 +694,7 @@ class DepartureCalendar(CalendarEntity):
             identity = uid or f"{self._vehicle_id}:{uuid4()}"
             event = dict(previous or {}, ambient_override=(previous or {}).get("ambient_override", False) if ambient_override is None else ambient_override, uid=identity, summary=summary.strip() or "Planned departure", start=start.isoformat(), end=(start+timedelta(minutes=1)).isoformat(), weekdays=sorted(set(weekdays)), end_date=end_date or None, temperature=temperature, minutes=minutes, enabled=enabled, holiday_policy=holiday_policy, allowed_holidays=allowed_holidays)
             self.apply_return_options(event, return_time, return_day_offset)
+            self.apply_vacation_options(event, vacation_scope, vacation_id)
             try:
                 self._schedule(event)
             except (ValueError, TypeError, OverflowError) as exc:
