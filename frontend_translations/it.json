@@ -37,6 +37,7 @@
   "climate_continuity_changed_manual_control_retained": "Continuità della climatizzazione cambiata; controllo manuale mantenuto",
   "climate_reported_active": "Climatizzazione segnalata attiva",
   "climate_reported_off": "Climatizzazione segnalata spenta",
+  "climate_session_confirmed": "Avvio e arresto della climatizzazione segnalati come confermati",
   "climate_start_is_too_soon": "L’avvio della climatizzazione è troppo vicino.",
   "climate_start_must_be_at_least_60_seconds_in_the_future": "L’avvio della climatizzazione deve essere previsto almeno 60 secondi nel futuro.",
   "climate_start_prefix": "Avvio climatizzazione: ",
@@ -171,7 +172,7 @@
   "refresh": "Aggiorna",
   "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Rimuovendo il ritorno, l’andata annullata resta disattivata. Attivarla separatamente se necessario.",
   "repeat_weekly": "Ripeti ogni settimana",
-  "reported_climate_mode_prefix": "Modalità di climatizzazione segnalata: ",
+  "reported_climate_mode_prefix": "Ultima modalità di climatizzazione segnalata: ",
   "reported_outdoor_temperature_prefix": "Temperatura esterna segnalata: ",
   "restart_check_vehicle_manually": "Riavvio – controllare il veicolo manualmente",
   "restore_both_departures": "Ripristina entrambe le partenze",
@@ -225,7 +226,7 @@
   "target_prefix": "Obiettivo: ",
   "temperature_basis_prefix": "Fonte dei dati di temperatura: ",
   "temperature_c": "Temperatura °C",
-  "temperature_difference_exceeds_tolerance": "La differenza di temperatura supera la tolleranza",
+  "temperature_difference_exceeds_tolerance": "Regola temperatura: climatizzazione consentita (fuori tolleranza)",
   "temperature_must_be_prefix": "La temperatura deve essere ",
   "temperature_policy_overridden": "Regola di temperatura ignorata",
   "temperature_report_is_stale": "Dati di temperatura obsoleti",
@@ -256,5 +257,5 @@
   "weekday_6": "Sab",
   "weekday_7": "Dom",
   "weekly": "Settimanale",
-  "within_temperature_tolerance": "Entro la tolleranza di temperatura"
+  "within_temperature_tolerance": "Regola temperatura: climatizzazione saltata (entro tolleranza)"
 }

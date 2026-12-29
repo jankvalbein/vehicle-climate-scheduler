@@ -41,6 +41,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Klimasessionens kontinuitet ændret; manuel styring bevares",
     "climate_reported_active": "Klimatisering rapporteret aktiv",
     "climate_reported_off": "Klimatisering rapporteret slået fra",
+    "climate_session_confirmed": "Start og stop rapporteret bekræftet",
     "climate_start_is_too_soon": "Klimastart ligger for tæt på nu.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimastart skal ligge mindst 60 sekunder frem i tiden.",
     "climate_start_prefix": "Klimastart: ",
@@ -175,7 +176,7 @@ const VCS_MESSAGES={
     "refresh": "Opdater",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Hvis returrejsen fjernes, forbliver den aflyste udrejse deaktiveret. Aktivér den separat efter behov.",
     "repeat_weekly": "Gentag ugentligt",
-    "reported_climate_mode_prefix": "Rapporteret klimatiseringstilstand: ",
+    "reported_climate_mode_prefix": "Senest rapporterede klimatiseringstilstand: ",
     "reported_outdoor_temperature_prefix": "Rapporteret udetemperatur: ",
     "restart_check_vehicle_manually": "Genstart – kontrollér bilen manuelt",
     "restore_both_departures": "Genaktivér begge afgange",
@@ -229,7 +230,7 @@ const VCS_MESSAGES={
     "target_prefix": "Mål: ",
     "temperature_basis_prefix": "Temperaturgrundlag: ",
     "temperature_c": "Temperatur °C",
-    "temperature_difference_exceeds_tolerance": "Temperaturforskellen overstiger tolerancen",
+    "temperature_difference_exceeds_tolerance": "Temperaturregel: klimatisering tilladt (uden for tolerancen)",
     "temperature_must_be_prefix": "Temperaturen skal være ",
     "temperature_policy_overridden": "Temperaturreglen tilsidesat",
     "temperature_report_is_stale": "Temperaturdata er for gamle",
@@ -260,7 +261,7 @@ const VCS_MESSAGES={
     "weekday_6": "Lør",
     "weekday_7": "Søn",
     "weekly": "Ugentligt",
-    "within_temperature_tolerance": "Inden for temperaturtolerancen"
+    "within_temperature_tolerance": "Temperaturregel: klimatisering sprunget over (inden for tolerancen)"
   },
   "de": {
     "activities": "Aktivitäten",
@@ -301,6 +302,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Kontinuität der Klimatisierung geändert; manuelle Kontrolle bleibt erforderlich",
     "climate_reported_active": "Klimatisierung als aktiv gemeldet",
     "climate_reported_off": "Klimatisierung als ausgeschaltet gemeldet",
+    "climate_session_confirmed": "Start und Stopp als bestätigt gemeldet",
     "climate_start_is_too_soon": "Klimatisierungsbeginn liegt zu nahe.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimatisierungsbeginn muss mindestens 60 Sekunden in der Zukunft liegen.",
     "climate_start_prefix": "Klimatisierungsbeginn: ",
@@ -435,7 +437,7 @@ const VCS_MESSAGES={
     "refresh": "Aktualisieren",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Wird die Rückfahrt entfernt, bleibt die abgesagte Hinfahrt deaktiviert. Bei Bedarf separat aktivieren.",
     "repeat_weekly": "Wöchentlich wiederholen",
-    "reported_climate_mode_prefix": "Gemeldeter Klimamodus: ",
+    "reported_climate_mode_prefix": "Zuletzt gemeldeter Klimamodus: ",
     "reported_outdoor_temperature_prefix": "Gemeldete Außentemperatur: ",
     "restart_check_vehicle_manually": "Neustart – Fahrzeug manuell prüfen",
     "restore_both_departures": "Beide Abfahrten wiederherstellen",
@@ -489,7 +491,7 @@ const VCS_MESSAGES={
     "target_prefix": "Ziel: ",
     "temperature_basis_prefix": "Temperaturgrundlage: ",
     "temperature_c": "Temperatur °C",
-    "temperature_difference_exceeds_tolerance": "Temperaturdifferenz überschreitet die Toleranz",
+    "temperature_difference_exceeds_tolerance": "Temperaturregel: Klimatisierung zulässig (außerhalb der Toleranz)",
     "temperature_must_be_prefix": "Temperatur muss betragen ",
     "temperature_policy_overridden": "Temperaturregel außer Kraft gesetzt",
     "temperature_report_is_stale": "Temperaturdaten veraltet",
@@ -520,7 +522,7 @@ const VCS_MESSAGES={
     "weekday_6": "Sa",
     "weekday_7": "So",
     "weekly": "Wöchentlich",
-    "within_temperature_tolerance": "Innerhalb der Temperaturtoleranz"
+    "within_temperature_tolerance": "Temperaturregel: Klimatisierung übersprungen (innerhalb der Toleranz)"
   },
   "en": {
     "activities": "Activities",
@@ -561,6 +563,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Climate continuity changed; manual control retained",
     "climate_reported_active": "Climate reported active",
     "climate_reported_off": "Climate reported off",
+    "climate_session_confirmed": "Climate start and stop reported confirmed",
     "climate_start_is_too_soon": "Climate start is too soon.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Climate start must be at least 60 seconds in the future.",
     "climate_start_prefix": "Climate start: ",
@@ -695,7 +698,7 @@ const VCS_MESSAGES={
     "refresh": "Refresh",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Removing the return leaves the cancelled outbound disabled. Enable it separately if needed.",
     "repeat_weekly": "Repeat weekly",
-    "reported_climate_mode_prefix": "Reported climate mode: ",
+    "reported_climate_mode_prefix": "Last reported climate mode: ",
     "reported_outdoor_temperature_prefix": "Reported outdoor temperature: ",
     "restart_check_vehicle_manually": "Restart – check vehicle manually",
     "restore_both_departures": "Restore both departures",
@@ -749,7 +752,7 @@ const VCS_MESSAGES={
     "target_prefix": "Target: ",
     "temperature_basis_prefix": "Temperature basis: ",
     "temperature_c": "Temperature °C",
-    "temperature_difference_exceeds_tolerance": "Temperature difference exceeds tolerance",
+    "temperature_difference_exceeds_tolerance": "Temperature rule: preconditioning permitted (outside tolerance)",
     "temperature_must_be_prefix": "Temperature must be ",
     "temperature_policy_overridden": "Temperature policy overridden",
     "temperature_report_is_stale": "Temperature report is stale",
@@ -780,7 +783,7 @@ const VCS_MESSAGES={
     "weekday_6": "Sat",
     "weekday_7": "Sun",
     "weekly": "Weekly",
-    "within_temperature_tolerance": "Within temperature tolerance"
+    "within_temperature_tolerance": "Temperature rule: preconditioning skipped (within tolerance)"
   },
   "es": {
     "activities": "Actividades",
@@ -821,6 +824,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Cambió la continuidad de la climatización; se mantiene el control manual",
     "climate_reported_active": "Climatización notificada como activa",
     "climate_reported_off": "Climatización notificada como apagada",
+    "climate_session_confirmed": "Inicio y parada de climatización confirmados según el estado notificado",
     "climate_start_is_too_soon": "El inicio de la climatización está demasiado próximo.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "El inicio de la climatización debe programarse al menos 60 segundos en el futuro.",
     "climate_start_prefix": "Inicio de climatización: ",
@@ -955,7 +959,7 @@ const VCS_MESSAGES={
     "refresh": "Actualizar",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Eliminar el regreso deja desactivada la ida cancelada. Actívela por separado si es necesario.",
     "repeat_weekly": "Repetir cada semana",
-    "reported_climate_mode_prefix": "Modo de climatización notificado: ",
+    "reported_climate_mode_prefix": "Último modo de climatización notificado: ",
     "reported_outdoor_temperature_prefix": "Temperatura exterior notificada: ",
     "restart_check_vehicle_manually": "Reinicio – compruebe el vehículo manualmente",
     "restore_both_departures": "Restaurar ambas salidas",
@@ -1009,7 +1013,7 @@ const VCS_MESSAGES={
     "target_prefix": "Objetivo: ",
     "temperature_basis_prefix": "Fuente de datos de temperatura: ",
     "temperature_c": "Temperatura °C",
-    "temperature_difference_exceeds_tolerance": "La diferencia de temperatura supera la tolerancia",
+    "temperature_difference_exceeds_tolerance": "Regla de temperatura: climatización permitida (fuera de tolerancia)",
     "temperature_must_be_prefix": "La temperatura debe ser ",
     "temperature_policy_overridden": "Regla de temperatura omitida",
     "temperature_report_is_stale": "Datos de temperatura desactualizados",
@@ -1040,7 +1044,7 @@ const VCS_MESSAGES={
     "weekday_6": "Sáb",
     "weekday_7": "Dom",
     "weekly": "Semanal",
-    "within_temperature_tolerance": "Dentro de la tolerancia de temperatura"
+    "within_temperature_tolerance": "Regla de temperatura: climatización omitida (dentro de tolerancia)"
   },
   "fr": {
     "activities": "Activités",
@@ -1081,6 +1085,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Continuité de la climatisation modifiée ; contrôle manuel conservé",
     "climate_reported_active": "Climatisation signalée active",
     "climate_reported_off": "Climatisation signalée arrêtée",
+    "climate_session_confirmed": "Démarrage et arrêt de la climatisation signalés confirmés",
     "climate_start_is_too_soon": "Le début de climatisation est trop proche.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Le début de climatisation doit être dans au moins 60 secondes.",
     "climate_start_prefix": "Début de climatisation : ",
@@ -1215,7 +1220,7 @@ const VCS_MESSAGES={
     "refresh": "Actualiser",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "La suppression du retour laisse l’aller annulé désactivé. Réactivez-le séparément si nécessaire.",
     "repeat_weekly": "Répéter chaque semaine",
-    "reported_climate_mode_prefix": "Mode de climatisation signalé : ",
+    "reported_climate_mode_prefix": "Dernier mode de climatisation signalé : ",
     "reported_outdoor_temperature_prefix": "Température extérieure signalée : ",
     "restart_check_vehicle_manually": "Redémarrage – vérifier le véhicule manuellement",
     "restore_both_departures": "Rétablir les deux départs",
@@ -1269,7 +1274,7 @@ const VCS_MESSAGES={
     "target_prefix": "Cible : ",
     "temperature_basis_prefix": "Source des données de température : ",
     "temperature_c": "Température °C",
-    "temperature_difference_exceeds_tolerance": "L’écart de température dépasse la tolérance",
+    "temperature_difference_exceeds_tolerance": "Règle de température : climatisation autorisée (hors tolérance)",
     "temperature_must_be_prefix": "La température doit être de ",
     "temperature_policy_overridden": "Règle de température contournée",
     "temperature_report_is_stale": "Données de température obsolètes",
@@ -1300,7 +1305,7 @@ const VCS_MESSAGES={
     "weekday_6": "Sam.",
     "weekday_7": "Dim.",
     "weekly": "Chaque semaine",
-    "within_temperature_tolerance": "Dans la tolérance de température"
+    "within_temperature_tolerance": "Règle de température : climatisation ignorée (dans la tolérance)"
   },
   "it": {
     "activities": "Attività",
@@ -1341,6 +1346,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Continuità della climatizzazione cambiata; controllo manuale mantenuto",
     "climate_reported_active": "Climatizzazione segnalata attiva",
     "climate_reported_off": "Climatizzazione segnalata spenta",
+    "climate_session_confirmed": "Avvio e arresto della climatizzazione segnalati come confermati",
     "climate_start_is_too_soon": "L’avvio della climatizzazione è troppo vicino.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "L’avvio della climatizzazione deve essere previsto almeno 60 secondi nel futuro.",
     "climate_start_prefix": "Avvio climatizzazione: ",
@@ -1475,7 +1481,7 @@ const VCS_MESSAGES={
     "refresh": "Aggiorna",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Rimuovendo il ritorno, l’andata annullata resta disattivata. Attivarla separatamente se necessario.",
     "repeat_weekly": "Ripeti ogni settimana",
-    "reported_climate_mode_prefix": "Modalità di climatizzazione segnalata: ",
+    "reported_climate_mode_prefix": "Ultima modalità di climatizzazione segnalata: ",
     "reported_outdoor_temperature_prefix": "Temperatura esterna segnalata: ",
     "restart_check_vehicle_manually": "Riavvio – controllare il veicolo manualmente",
     "restore_both_departures": "Ripristina entrambe le partenze",
@@ -1529,7 +1535,7 @@ const VCS_MESSAGES={
     "target_prefix": "Obiettivo: ",
     "temperature_basis_prefix": "Fonte dei dati di temperatura: ",
     "temperature_c": "Temperatura °C",
-    "temperature_difference_exceeds_tolerance": "La differenza di temperatura supera la tolleranza",
+    "temperature_difference_exceeds_tolerance": "Regola temperatura: climatizzazione consentita (fuori tolleranza)",
     "temperature_must_be_prefix": "La temperatura deve essere ",
     "temperature_policy_overridden": "Regola di temperatura ignorata",
     "temperature_report_is_stale": "Dati di temperatura obsoleti",
@@ -1560,7 +1566,7 @@ const VCS_MESSAGES={
     "weekday_6": "Sab",
     "weekday_7": "Dom",
     "weekly": "Settimanale",
-    "within_temperature_tolerance": "Entro la tolleranza di temperatura"
+    "within_temperature_tolerance": "Regola temperatura: climatizzazione saltata (entro tolleranza)"
   },
   "nb": {
     "activities": "Aktiviteter",
@@ -1601,6 +1607,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Klimastatus endret. Kontroller bilen manuelt.",
     "climate_reported_active": "Klimatisering rapportert aktiv",
     "climate_reported_off": "Klimatisering rapportert avslått",
+    "climate_session_confirmed": "Oppstart og stopp rapportert bekreftet",
     "climate_start_is_too_soon": "Klimastart ligger for nær i tid.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimastart må ligge minst 60 sekunder frem i tid.",
     "climate_start_prefix": "Klimastart: ",
@@ -1735,7 +1742,7 @@ const VCS_MESSAGES={
     "refresh": "Oppdater",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Hvis returen fjernes, forblir den avlyste utreisen deaktivert. Reaktiver den separat ved behov.",
     "repeat_weekly": "Gjentas ukentlig",
-    "reported_climate_mode_prefix": "Rapportert klimamodus: ",
+    "reported_climate_mode_prefix": "Sist rapporterte klimamodus: ",
     "reported_outdoor_temperature_prefix": "Rapportert utetemperatur: ",
     "restart_check_vehicle_manually": "Omstart – kontroller bilen manuelt",
     "restore_both_departures": "Reaktiver begge reiser",
@@ -1789,7 +1796,7 @@ const VCS_MESSAGES={
     "target_prefix": "Mål: ",
     "temperature_basis_prefix": "Temperaturgrunnlag: ",
     "temperature_c": "Temperatur °C",
-    "temperature_difference_exceeds_tolerance": "Temperaturforskjellen overstiger toleransen",
+    "temperature_difference_exceeds_tolerance": "Temperaturregel: klimatisering tillatt (utenfor toleransen)",
     "temperature_must_be_prefix": "Temperaturen må være ",
     "temperature_policy_overridden": "Temperaturregelen overstyrt",
     "temperature_report_is_stale": "Temperaturdata er for gamle",
@@ -1820,7 +1827,7 @@ const VCS_MESSAGES={
     "weekday_6": "Lør",
     "weekday_7": "Søn",
     "weekly": "Ukentlig",
-    "within_temperature_tolerance": "Innenfor temperaturtoleransen"
+    "within_temperature_tolerance": "Temperaturregel: klimatisering utelatt (innenfor toleransen)"
   },
   "sv": {
     "activities": "Aktiviteter",
@@ -1861,6 +1868,7 @@ const VCS_MESSAGES={
     "climate_continuity_changed_manual_control_retained": "Klimatsessionens kontinuitet ändrades; manuell styrning kvarstår",
     "climate_reported_active": "Klimatisering rapporterad aktiv",
     "climate_reported_off": "Klimatisering rapporterad avstängd",
+    "climate_session_confirmed": "Start och stopp rapporterade som bekräftade",
     "climate_start_is_too_soon": "Klimatstarten ligger för nära i tiden.",
     "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimatstart måste vara minst 60 sekunder framåt i tiden.",
     "climate_start_prefix": "Klimatstart: ",
@@ -1995,7 +2003,7 @@ const VCS_MESSAGES={
     "refresh": "Uppdatera",
     "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Om returresan tas bort förblir den inställda utresan inaktiverad. Aktivera den separat vid behov.",
     "repeat_weekly": "Upprepa varje vecka",
-    "reported_climate_mode_prefix": "Rapporterat klimatläge: ",
+    "reported_climate_mode_prefix": "Senast rapporterat klimatläge: ",
     "reported_outdoor_temperature_prefix": "Rapporterad utetemperatur: ",
     "restart_check_vehicle_manually": "Omstart – kontrollera bilen manuellt",
     "restore_both_departures": "Återaktivera båda avresorna",
@@ -2049,7 +2057,7 @@ const VCS_MESSAGES={
     "target_prefix": "Mål: ",
     "temperature_basis_prefix": "Temperaturunderlag: ",
     "temperature_c": "Temperatur °C",
-    "temperature_difference_exceeds_tolerance": "Temperaturskillnaden överstiger toleransen",
+    "temperature_difference_exceeds_tolerance": "Temperaturregel: klimatisering tillåten (utanför toleransen)",
     "temperature_must_be_prefix": "Temperaturen måste vara ",
     "temperature_policy_overridden": "Temperaturregeln åsidosatt",
     "temperature_report_is_stale": "Temperaturuppgifterna är för gamla",
@@ -2080,7 +2088,7 @@ const VCS_MESSAGES={
     "weekday_6": "Lör",
     "weekday_7": "Sön",
     "weekly": "Varje vecka",
-    "within_temperature_tolerance": "Inom temperaturtoleransen"
+    "within_temperature_tolerance": "Temperaturregel: klimatisering hoppas över (inom toleransen)"
   }
 };
 // END GENERATED VCS MESSAGES
@@ -2492,7 +2500,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         if(state.status==="running"){el("p",state.remaining_minutes+" "+t("minutes_remaining"),sec);const progress=el("progress",undefined,sec);progress.max=state.minutes;progress.value=Math.max(0,state.minutes-state.remaining_minutes);progress.style.width="100%";}
         el("p",p.mode==="preview"?t("adapter_preview_active_no_commands_sent"):t("change_operating_mode_in_settings_devices_services_vehicle_climate_scheduler"),sec).className="muted";
         if(!(p.simulation_log||[]).length)el("p",t("no_climate_events_recorded"),sec).className="muted";
-        for(const log of p.simulation_log||[]){const row=el("details",undefined,sec);row.className="departure history-row";const historyKey=JSON.stringify([p.vehicle_id,log.uid,log.planned_start,log.recorded_at]);row.open=this.expandedHistory.has(historyKey);row.ontoggle=()=>{if(!row.isConnected)return;if(row.open)this.expandedHistory.add(historyKey);else this.expandedHistory.delete(historyKey);};const summary=el("summary",undefined,row);el("strong",departureSummary(log,t),summary);el("div",format(log.planned_start,p)+" · "+log.temperature+" °C · "+log.minutes+" min",summary).className="muted";const info=el("div",undefined,row);info.className="history-details";el("div",t("planned_start_prefix")+format(log.planned_start,p),info);el("div",t("recorded_prefix")+format(log.recorded_at,p),info);const skipped=log.status==="skipped_conflict";const dispatchLabels={live_running:t("climate_reported_active"),live_start_pending:t("start_recorded_awaiting_confirmation"),live_stop_pending:t("stop_attempt_recorded"),stop_reported_off:t("climate_reported_off"),already_off:t("already_off"),live_already_off:t("already_off"),live_released:t("automatic_stop_relinquished_check_vehicle"),live_recovery_manual:t("restart_check_vehicle_manually"),live_stop_uncertain:t("uncertain_stop_no_retry"),live_skipped_guard:log.error_code?t("skipped_safety_guard"):t("skipped_safety_condition_or_duration"),live_skipped_ambient:t("skipped_temperature_policy"),live_skipped_duration:t("skipped_duration_outside_10_30_minutes"),live_skipped_window:t("skipped_start_window_missed"),climate_reported_active:t("ha_reports_active_climate_mode_physical_verification_required"),adapter_preview:t("adapter_preview_passed_no_command_sent"),preview_failed:t("adapter_preview_failed"),climate_returned:t("climate_action_returned_vehicle_unconfirmed"),dispatch_pending:log.live_run?t("start_recorded_awaiting_confirmation"):t("attempt_saved_result_unknown"),script_returned:t("ha_action_returned_vehicle_unconfirmed"),dispatch_uncertain:t("uncertain_result_no_retry"),skipped_before_arming:t("skipped_before_arming"),skipped_expired:t("skipped_departure_expired")};const status=el("strong",dispatchLabels[log.status]|| (skipped?t("skipped_overlapping_activity"):log.status==="simulated"?(new Date(log.departure)<=new Date()?t("completed_simulated"):t("simulated_start")):t("unknown")+(log.status?" · "+log.status:"")),summary);for(const [key,label] of [["start_confirmed_at",t("start_confirmed_prefix")],["stop_requested_at",t("stop_requested_prefix")],["stop_confirmed_at",t("stop_confirmed_prefix")]])if(log[key])el("div",label+format(log[key],p),info);if(log.ambient_reason){const reasonLabels={ambient_disabled:t("no_temperature_restriction_calendar_controls"),ambient_needed:t("temperature_difference_exceeds_tolerance"),ambient_within_tolerance:t("within_temperature_tolerance"),ambient_override:t("temperature_policy_overridden"),ambient_unavailable:t("temperature_source_unavailable"),ambient_invalid_policy:t("invalid_temperature_policy")};el("div",reasonLabels[log.ambient_reason]||log.ambient_reason,info);const modes={fixed:t("fixed_temperature_source"),zone:t("ha_zone_temperature_source"),met:t("met_forecast_at_vehicle_location")};if(modes[log.ambient_source_mode])el("div",t("temperature_basis_prefix")+modes[log.ambient_source_mode],info).className="muted";const sourceLabels={forecast_estimate:t("forecast_not_measured_cabin_temperature"),forecast_stale:t("weather_forecast_is_stale"),forecast_unavailable:t("no_valid_forecast_at_climate_start"),forecast_not_authorized:t("external_weather_lookup_not_authorized_for_this_vehicle"),forecast_cache_full:t("weather_cache_capacity_reached"),ambient_stale:t("temperature_report_is_stale"),ambient_zone_unmapped:t("no_temperature_source_mapped_to_vehicle_zone"),ambient_zone_ambiguous:t("multiple_mapped_zones_overlap"),location_tracker_unresolved:t("vehicle_tracker_cannot_be_uniquely_identified"),location_unavailable:t("vehicle_location_unavailable"),location_stale:t("location_report_is_stale"),location_not_gps:t("gps_position_unavailable"),location_invalid_coordinates:t("invalid_gps_position"),ambient_invalid_temperature:t("invalid_temperature_or_unit"),ambient_invalid_source:t("invalid_temperature_source"),ambient_unavailable:t("temperature_source_unavailable_2"),ambient_invalid_mapping:t("invalid_zone_mapping"),ambient_invalid_mode:t("invalid_temperature_mode")};if(sourceLabels[log.ambient_source_reason])el("div",sourceLabels[log.ambient_source_reason],info).className="muted";if(Number.isFinite(log.ambient_celsius))el("div",(log.ambient_source_mode==="met"?t("forecast_outdoor_temperature_prefix"):t("reported_outdoor_temperature_prefix"))+log.ambient_celsius.toFixed(1)+" °C · "+t("target_prefix")+log.temperature+" °C"+(Number.isFinite(log.ambient_tolerance_celsius)?" · "+t("tolerance_prefix")+log.ambient_tolerance_celsius+" °C":"")+(Number.isFinite(log.ambient_difference_celsius)?" · "+t("difference_prefix")+log.ambient_difference_celsius.toFixed(1)+" °C":""),info).className="muted";}if(log.reported_state)el("div",t("reported_climate_mode_prefix")+log.reported_state,info);for(const step of log.command_steps||[])el("div",step.action+" · "+({returned:t("returned"),timeout:t("timeout"),error:t("error"),pending:t("pending")}[step.status]||step.status)+" · "+(step.elapsed_seconds??"?")+" s",info).className="muted";if(log.error){const reasons={"Profile reloaded; session ownership uncertain. Check climate manually.":t("restart_check_vehicle_manually"),"Safety guard or authorization changed; manual control retained":t("safety_guard_or_authorization_changed_manual_control_retained"),"Climate continuity changed; manual control retained":t("climate_continuity_changed_manual_control_retained"),"Stop window missed; manual control retained":t("stop_window_missed_manual_control_retained"),"Start returned but session continuity not confirmed; manual check required":t("start_returned_but_session_continuity_not_confirmed_manual_check_required")};el("div",reasons[log.error]||log.error,info);}for(const action of log.action_plan||[])el("div",action.action+" → "+action.data.entity_id+" · "+(action.data.temperature??action.data.hvac_mode),info).className="muted";if(skipped)status.style.color="var(--warning-color,#e59b27)";}
+        for(const log of p.simulation_log||[]){const row=el("details",undefined,sec);row.className="departure history-row";const historyKey=JSON.stringify([p.vehicle_id,log.uid,log.planned_start,log.recorded_at]);row.open=this.expandedHistory.has(historyKey);row.ontoggle=()=>{if(!row.isConnected)return;if(row.open)this.expandedHistory.add(historyKey);else this.expandedHistory.delete(historyKey);};const summary=el("summary",undefined,row);el("strong",departureSummary(log,t),summary);el("div",format(log.planned_start,p)+" · "+log.temperature+" °C · "+log.minutes+" min",summary).className="muted";const info=el("div",undefined,row);info.className="history-details";el("div",t("planned_start_prefix")+format(log.planned_start,p),info);el("div",t("recorded_prefix")+format(log.recorded_at,p),info);const skipped=log.status==="skipped_conflict";const dispatchLabels={live_running:t("climate_reported_active"),live_start_pending:t("start_recorded_awaiting_confirmation"),live_stop_pending:t("stop_attempt_recorded"),stop_reported_off:log.start_confirmed_at&&log.stop_confirmed_at?t("climate_session_confirmed"):t("climate_reported_off"),already_off:t("already_off"),live_already_off:t("already_off"),live_released:t("automatic_stop_relinquished_check_vehicle"),live_recovery_manual:t("restart_check_vehicle_manually"),live_stop_uncertain:t("uncertain_stop_no_retry"),live_skipped_guard:log.error_code?t("skipped_safety_guard"):t("skipped_safety_condition_or_duration"),live_skipped_ambient:t("skipped_temperature_policy"),live_skipped_duration:t("skipped_duration_outside_10_30_minutes"),live_skipped_window:t("skipped_start_window_missed"),climate_reported_active:t("ha_reports_active_climate_mode_physical_verification_required"),adapter_preview:t("adapter_preview_passed_no_command_sent"),preview_failed:t("adapter_preview_failed"),climate_returned:t("climate_action_returned_vehicle_unconfirmed"),dispatch_pending:log.live_run?t("start_recorded_awaiting_confirmation"):t("attempt_saved_result_unknown"),script_returned:t("ha_action_returned_vehicle_unconfirmed"),dispatch_uncertain:t("uncertain_result_no_retry"),skipped_before_arming:t("skipped_before_arming"),skipped_expired:t("skipped_departure_expired")};const status=el("strong",dispatchLabels[log.status]|| (skipped?t("skipped_overlapping_activity"):log.status==="simulated"?(new Date(log.departure)<=new Date()?t("completed_simulated"):t("simulated_start")):t("unknown")+(log.status?" · "+log.status:"")),summary);for(const [key,label] of [["start_confirmed_at",t("start_confirmed_prefix")],["stop_requested_at",t("stop_requested_prefix")],["stop_confirmed_at",t("stop_confirmed_prefix")]])if(log[key])el("div",label+format(log[key],p),info);if(log.ambient_reason){const reasonLabels={ambient_disabled:t("no_temperature_restriction_calendar_controls"),ambient_needed:t("temperature_difference_exceeds_tolerance"),ambient_within_tolerance:t("within_temperature_tolerance"),ambient_override:t("temperature_policy_overridden"),ambient_unavailable:t("temperature_source_unavailable"),ambient_invalid_policy:t("invalid_temperature_policy")};el("div",reasonLabels[log.ambient_reason]||log.ambient_reason,info);const modes={fixed:t("fixed_temperature_source"),zone:t("ha_zone_temperature_source"),met:t("met_forecast_at_vehicle_location")};if(modes[log.ambient_source_mode])el("div",t("temperature_basis_prefix")+modes[log.ambient_source_mode],info).className="muted";const sourceLabels={forecast_estimate:t("forecast_not_measured_cabin_temperature"),forecast_stale:t("weather_forecast_is_stale"),forecast_unavailable:t("no_valid_forecast_at_climate_start"),forecast_not_authorized:t("external_weather_lookup_not_authorized_for_this_vehicle"),forecast_cache_full:t("weather_cache_capacity_reached"),ambient_stale:t("temperature_report_is_stale"),ambient_zone_unmapped:t("no_temperature_source_mapped_to_vehicle_zone"),ambient_zone_ambiguous:t("multiple_mapped_zones_overlap"),location_tracker_unresolved:t("vehicle_tracker_cannot_be_uniquely_identified"),location_unavailable:t("vehicle_location_unavailable"),location_stale:t("location_report_is_stale"),location_not_gps:t("gps_position_unavailable"),location_invalid_coordinates:t("invalid_gps_position"),ambient_invalid_temperature:t("invalid_temperature_or_unit"),ambient_invalid_source:t("invalid_temperature_source"),ambient_unavailable:t("temperature_source_unavailable_2"),ambient_invalid_mapping:t("invalid_zone_mapping"),ambient_invalid_mode:t("invalid_temperature_mode")};if(sourceLabels[log.ambient_source_reason])el("div",sourceLabels[log.ambient_source_reason],info).className="muted";if(Number.isFinite(log.ambient_celsius))el("div",(log.ambient_source_mode==="met"?t("forecast_outdoor_temperature_prefix"):t("reported_outdoor_temperature_prefix"))+log.ambient_celsius.toFixed(1)+" °C · "+t("target_prefix")+log.temperature+" °C"+(Number.isFinite(log.ambient_tolerance_celsius)?" · "+t("tolerance_prefix")+log.ambient_tolerance_celsius+" °C":"")+(Number.isFinite(log.ambient_difference_celsius)?" · "+t("difference_prefix")+log.ambient_difference_celsius.toFixed(1)+" °C":""),info).className="muted";}if(log.reported_state)el("div",t("reported_climate_mode_prefix")+log.reported_state,info);for(const step of log.command_steps||[])el("div",step.action+" · "+({returned:t("returned"),timeout:t("timeout"),error:t("error"),pending:t("pending")}[step.status]||step.status)+" · "+(step.elapsed_seconds??"?")+" s",info).className="muted";if(log.error){const reasons={"Profile reloaded; session ownership uncertain. Check climate manually.":t("restart_check_vehicle_manually"),"Safety guard or authorization changed; manual control retained":t("safety_guard_or_authorization_changed_manual_control_retained"),"Climate continuity changed; manual control retained":t("climate_continuity_changed_manual_control_retained"),"Stop window missed; manual control retained":t("stop_window_missed_manual_control_retained"),"Start returned but session continuity not confirmed; manual check required":t("start_returned_but_session_continuity_not_confirmed_manual_check_required")};el("div",reasons[log.error]||log.error,info);}for(const action of log.action_plan||[])el("div",action.action+" → "+action.data.entity_id+" · "+(action.data.temperature??action.data.hvac_mode),info).className="muted";if(skipped)status.style.color="var(--warning-color,#e59b27)";}
       }return;
     }
     if(this.tab==="holidays"){

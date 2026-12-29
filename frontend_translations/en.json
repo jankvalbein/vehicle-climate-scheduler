@@ -37,6 +37,7 @@
   "climate_continuity_changed_manual_control_retained": "Climate continuity changed; manual control retained",
   "climate_reported_active": "Climate reported active",
   "climate_reported_off": "Climate reported off",
+  "climate_session_confirmed": "Climate start and stop reported confirmed",
   "climate_start_is_too_soon": "Climate start is too soon.",
   "climate_start_must_be_at_least_60_seconds_in_the_future": "Climate start must be at least 60 seconds in the future.",
   "climate_start_prefix": "Climate start: ",
@@ -171,7 +172,7 @@
   "refresh": "Refresh",
   "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Removing the return leaves the cancelled outbound disabled. Enable it separately if needed.",
   "repeat_weekly": "Repeat weekly",
-  "reported_climate_mode_prefix": "Reported climate mode: ",
+  "reported_climate_mode_prefix": "Last reported climate mode: ",
   "reported_outdoor_temperature_prefix": "Reported outdoor temperature: ",
   "restart_check_vehicle_manually": "Restart – check vehicle manually",
   "restore_both_departures": "Restore both departures",
@@ -225,7 +226,7 @@
   "target_prefix": "Target: ",
   "temperature_basis_prefix": "Temperature basis: ",
   "temperature_c": "Temperature °C",
-  "temperature_difference_exceeds_tolerance": "Temperature difference exceeds tolerance",
+  "temperature_difference_exceeds_tolerance": "Temperature rule: preconditioning permitted (outside tolerance)",
   "temperature_must_be_prefix": "Temperature must be ",
   "temperature_policy_overridden": "Temperature policy overridden",
   "temperature_report_is_stale": "Temperature report is stale",
@@ -256,5 +257,5 @@
   "weekday_6": "Sat",
   "weekday_7": "Sun",
   "weekly": "Weekly",
-  "within_temperature_tolerance": "Within temperature tolerance"
+  "within_temperature_tolerance": "Temperature rule: preconditioning skipped (within tolerance)"
 }

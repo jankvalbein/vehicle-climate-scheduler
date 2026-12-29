@@ -37,6 +37,7 @@
   "climate_continuity_changed_manual_control_retained": "Kontinuität der Klimatisierung geändert; manuelle Kontrolle bleibt erforderlich",
   "climate_reported_active": "Klimatisierung als aktiv gemeldet",
   "climate_reported_off": "Klimatisierung als ausgeschaltet gemeldet",
+  "climate_session_confirmed": "Start und Stopp als bestätigt gemeldet",
   "climate_start_is_too_soon": "Klimatisierungsbeginn liegt zu nahe.",
   "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimatisierungsbeginn muss mindestens 60 Sekunden in der Zukunft liegen.",
   "climate_start_prefix": "Klimatisierungsbeginn: ",
@@ -171,7 +172,7 @@
   "refresh": "Aktualisieren",
   "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Wird die Rückfahrt entfernt, bleibt die abgesagte Hinfahrt deaktiviert. Bei Bedarf separat aktivieren.",
   "repeat_weekly": "Wöchentlich wiederholen",
-  "reported_climate_mode_prefix": "Gemeldeter Klimamodus: ",
+  "reported_climate_mode_prefix": "Zuletzt gemeldeter Klimamodus: ",
   "reported_outdoor_temperature_prefix": "Gemeldete Außentemperatur: ",
   "restart_check_vehicle_manually": "Neustart – Fahrzeug manuell prüfen",
   "restore_both_departures": "Beide Abfahrten wiederherstellen",
@@ -225,7 +226,7 @@
   "target_prefix": "Ziel: ",
   "temperature_basis_prefix": "Temperaturgrundlage: ",
   "temperature_c": "Temperatur °C",
-  "temperature_difference_exceeds_tolerance": "Temperaturdifferenz überschreitet die Toleranz",
+  "temperature_difference_exceeds_tolerance": "Temperaturregel: Klimatisierung zulässig (außerhalb der Toleranz)",
   "temperature_must_be_prefix": "Temperatur muss betragen ",
   "temperature_policy_overridden": "Temperaturregel außer Kraft gesetzt",
   "temperature_report_is_stale": "Temperaturdaten veraltet",
@@ -256,5 +257,5 @@
   "weekday_6": "Sa",
   "weekday_7": "So",
   "weekly": "Wöchentlich",
-  "within_temperature_tolerance": "Innerhalb der Temperaturtoleranz"
+  "within_temperature_tolerance": "Temperaturregel: Klimatisierung übersprungen (innerhalb der Toleranz)"
 }

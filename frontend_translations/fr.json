@@ -37,6 +37,7 @@
   "climate_continuity_changed_manual_control_retained": "Continuité de la climatisation modifiée ; contrôle manuel conservé",
   "climate_reported_active": "Climatisation signalée active",
   "climate_reported_off": "Climatisation signalée arrêtée",
+  "climate_session_confirmed": "Démarrage et arrêt de la climatisation signalés confirmés",
   "climate_start_is_too_soon": "Le début de climatisation est trop proche.",
   "climate_start_must_be_at_least_60_seconds_in_the_future": "Le début de climatisation doit être dans au moins 60 secondes.",
   "climate_start_prefix": "Début de climatisation : ",
@@ -171,7 +172,7 @@
   "refresh": "Actualiser",
   "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "La suppression du retour laisse l’aller annulé désactivé. Réactivez-le séparément si nécessaire.",
   "repeat_weekly": "Répéter chaque semaine",
-  "reported_climate_mode_prefix": "Mode de climatisation signalé : ",
+  "reported_climate_mode_prefix": "Dernier mode de climatisation signalé : ",
   "reported_outdoor_temperature_prefix": "Température extérieure signalée : ",
   "restart_check_vehicle_manually": "Redémarrage – vérifier le véhicule manuellement",
   "restore_both_departures": "Rétablir les deux départs",
@@ -225,7 +226,7 @@
   "target_prefix": "Cible : ",
   "temperature_basis_prefix": "Source des données de température : ",
   "temperature_c": "Température °C",
-  "temperature_difference_exceeds_tolerance": "L’écart de température dépasse la tolérance",
+  "temperature_difference_exceeds_tolerance": "Règle de température : climatisation autorisée (hors tolérance)",
   "temperature_must_be_prefix": "La température doit être de ",
   "temperature_policy_overridden": "Règle de température contournée",
   "temperature_report_is_stale": "Données de température obsolètes",
@@ -256,5 +257,5 @@
   "weekday_6": "Sam.",
   "weekday_7": "Dim.",
   "weekly": "Chaque semaine",
-  "within_temperature_tolerance": "Dans la tolérance de température"
+  "within_temperature_tolerance": "Règle de température : climatisation ignorée (dans la tolérance)"
 }

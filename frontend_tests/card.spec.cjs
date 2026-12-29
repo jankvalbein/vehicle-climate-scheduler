@@ -117,6 +117,34 @@ test("history outcome stays visible and details expand",async({page})=>{
   expect(details.width).toBeGreaterThanOrEqual(summary.width-1);
 });
 
+test("history distinguishes a confirmed climate session from stop-only and uncertain outcomes",async({page})=>{
+  await setup(page,320);
+  await page.evaluate(async()=>{
+    const p=window.testProfile;
+    const base=p.simulation_log[0];
+    p.simulation_log=[
+      {...base,uid:"vehicle:complete",summary:"Confirmed session",start_confirmed_at:base.recorded_at,stop_requested_at:base.recorded_at,reported_state:"off",ambient_reason:"ambient_needed"},
+      {...base,uid:"vehicle:stop-only",summary:"Stop only"},
+      {...base,uid:"vehicle:uncertain",summary:"Uncertain session",status:"live_stop_uncertain",start_confirmed_at:base.recorded_at,stop_confirmed_at:undefined}
+    ];
+    await document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:"Historikk",exact:true}).click();
+  const rows=page.locator(".history-row");
+  await expect(rows).toHaveCount(3);
+  const complete=rows.filter({hasText:"Confirmed session"});
+  const stopOnly=rows.filter({hasText:"Stop only"});
+  const uncertain=rows.filter({hasText:"Uncertain session"});
+  await expect(complete.getByText("Oppstart og stopp rapportert bekreftet",{exact:true})).toBeVisible();
+  await expect(stopOnly.getByText("Klimatisering rapportert avslått",{exact:true})).toBeVisible();
+  await expect(uncertain.getByText("Oppstart og stopp rapportert bekreftet",{exact:true})).toHaveCount(0);
+  await complete.locator("summary").click();
+  await expect(complete.getByText(/Oppstart bekreftet:/)).toBeVisible();
+  await expect(complete.getByText(/Stopp bekreftet:/)).toBeVisible();
+  await expect(complete.getByText("Temperaturregel: klimatisering tillatt (utenfor toleransen)",{exact:true})).toBeVisible();
+  await expect(complete.getByText("Sist rapporterte klimamodus: off",{exact:true})).toBeVisible();
+});
+
 test("inactive departures do not mask later active occurrence of the same series",async({page})=>{
   await setup(page,390);
   await page.evaluate(()=>{

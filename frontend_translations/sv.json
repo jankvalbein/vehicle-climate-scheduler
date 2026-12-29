@@ -37,6 +37,7 @@
   "climate_continuity_changed_manual_control_retained": "Klimatsessionens kontinuitet ändrades; manuell styrning kvarstår",
   "climate_reported_active": "Klimatisering rapporterad aktiv",
   "climate_reported_off": "Klimatisering rapporterad avstängd",
+  "climate_session_confirmed": "Start och stopp rapporterade som bekräftade",
   "climate_start_is_too_soon": "Klimatstarten ligger för nära i tiden.",
   "climate_start_must_be_at_least_60_seconds_in_the_future": "Klimatstart måste vara minst 60 sekunder framåt i tiden.",
   "climate_start_prefix": "Klimatstart: ",
@@ -171,7 +172,7 @@
   "refresh": "Uppdatera",
   "removing_the_return_leaves_the_cancelled_outbound_disabled_enable_it_separately_if_needed": "Om returresan tas bort förblir den inställda utresan inaktiverad. Aktivera den separat vid behov.",
   "repeat_weekly": "Upprepa varje vecka",
-  "reported_climate_mode_prefix": "Rapporterat klimatläge: ",
+  "reported_climate_mode_prefix": "Senast rapporterat klimatläge: ",
   "reported_outdoor_temperature_prefix": "Rapporterad utetemperatur: ",
   "restart_check_vehicle_manually": "Omstart – kontrollera bilen manuellt",
   "restore_both_departures": "Återaktivera båda avresorna",
@@ -225,7 +226,7 @@
   "target_prefix": "Mål: ",
   "temperature_basis_prefix": "Temperaturunderlag: ",
   "temperature_c": "Temperatur °C",
-  "temperature_difference_exceeds_tolerance": "Temperaturskillnaden överstiger toleransen",
+  "temperature_difference_exceeds_tolerance": "Temperaturregel: klimatisering tillåten (utanför toleransen)",
   "temperature_must_be_prefix": "Temperaturen måste vara ",
   "temperature_policy_overridden": "Temperaturregeln åsidosatt",
   "temperature_report_is_stale": "Temperaturuppgifterna är för gamla",
@@ -256,5 +257,5 @@
   "weekday_6": "Lör",
   "weekday_7": "Sön",
   "weekly": "Varje vecka",
-  "within_temperature_tolerance": "Inom temperaturtoleransen"
+  "within_temperature_tolerance": "Temperaturregel: klimatisering hoppas över (inom toleransen)"
 }
