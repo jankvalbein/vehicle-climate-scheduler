@@ -1,3 +1,3 @@
 DOMAIN = "vehicle_climate_scheduler"
 
-VERSION = "0.1.18"
+VERSION = "0.1.19"

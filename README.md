@@ -4,7 +4,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** Version 0.1.18 is published and has passed the owner's local Marketplace upgrade acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
+**Release status:** Version 0.1.19 combines clearer session history, vacation scheduling and international holiday calendars. Automated checks and owner publication approval are complete; local Marketplace upgrade acceptance is pending. Version 0.1.18 passed the owner's local acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
 
 ## Features
 
@@ -14,8 +14,9 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Create one-off departures or weekly recurring activities on selected weekdays, optionally with an end date.
 - Manage multiple vehicles independently, with separate profiles, defaults, timezones and scheduling rules.
 - Plan outbound and return journeys in a single activity, including a return on the following day. Each leg has its own departure and calculated climate start time.
-- Automatically skip Norwegian public holidays in recurring activities, including Easter-related movable holidays, May 1, May 17, Christmas and New Year. Holiday dates are calculated for each year, so recurring schedules do not need annual manual maintenance.
+- Automatically skip public holidays in recurring activities. Norway retains its original calendar; version 0.1.19 adds independent public-holiday calendars for Denmark, Sweden, Germany, France, Spain, Italy, the United Kingdom (individual nations) and the United States (federal).
 - Choose which holidays apply to each vehicle, and override the holiday policy for individual recurring activities: skip holidays, include all holidays, or allow selected holidays. One-off activities remain intentional departures.
+- Define named vacation periods per vehicle, with inclusive dates. Choose whether each activity runs only outside vacations, also during vacations, or only during a selected vacation.
 - Pause a recurring series for a date range, disable or re-enable activities, and cancel or restore a single date or one or both round-trip legs without deleting the series.
 - Permanently delete an entire one-off or recurring activity, including both round-trip legs, with explicit confirmation and retained execution history.
 
@@ -33,12 +34,13 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Optionally skip unnecessary preconditioning based on outdoor temperature using a Home Assistant temperature source or explicitly enabled MET forecasts. An activity can override the temperature rule without bypassing safety controls.
 - Use simulation and adapter preview to inspect scheduling behaviour before enabling physical operation.
 - Control scheduling with a per-profile safety inhibit and an optional Home Assistant guard entity.
+- Distinguish confirmed start and stop, stop-only confirmation, uncertainty and skipped departures in execution history. Temperature decisions are separate from actual vehicle feedback.
 - Inspect execution and confirmation status, including uncertain results; cancellation, pausing or deletion does not stop an already active climate session.
 - Physical climate scheduling is currently limited to the supervised pilot using the official Škoda integration.
 
-### Public holidays in Norway
+### Public holidays and calendar jurisdiction
 
-For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. The holiday calendar currently supports **Norway only**; the eight dashboard languages do not imply support for eight national holiday calendars. Holiday rules for round trips follow the outbound date, even when the return is the next day.
+For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. Version 0.1.18 supports Norway only. In 0.1.19, select the holiday jurisdiction in the vehicle profile independently of language and timezone. Additional calendars use offline data for 2020–2100; future dates are projections and regional or employer-specific holidays are not included unless explicitly stated. See [calendar scope and update policy](docs/holiday-calendars.md). Holiday rules for round trips follow the outbound date, even when the return is the next day.
 
 ## Installation (for the approved release only)
 
@@ -68,7 +70,7 @@ For an existing VCS installation, back up Home Assistant, inhibit physical sched
 
 Select **Add return** in the activity editor and enter a return departure time. Choose same day or next day explicitly. Both legs share profile, temperature, preconditioning duration, weekly recurrence, and holiday rules. The outbound date defines the shared occurrence, including for overnight returns. The overview and history identify individual departures; either leg or both can be cancelled before their planned climate starts. Existing independently planned trips remain unchanged. A session already started is not stopped by cancellation, and overlapping windows do not preempt a running session.
 
-If rolling back after creating or editing round trips, inhibit physical scheduling and restore the pre-upgrade Home Assistant backup rather than using an older build with newer activity data. Older versions do not understand return-leg fields or leg-specific cancellation state.
+Before rolling back, inhibit physical scheduling and restore the pre-upgrade Home Assistant backup rather than using an older build with newer activity data. Version 0.1.18 does not understand vacation-only activities or international holiday jurisdictions; downgrading code alone can change when a departure is eligible. Older versions may also not understand return-leg fields or leg-specific cancellation state.
 
 Do not use an unsupported vehicle as a physical test. Official Škoda is the only current physical pilot. Other choices exposed by the setup flow must not be interpreted as live-control support. Live mode requires explicit approval and current safety checks. No physical command is guaranteed to be accepted, confirmed or stopped by the vehicle. Verify actual climate state via the vehicle/app when results are uncertain. Do not use VCS safety controls as evidence of vehicle occupancy or safe parking. Do not leave an uncertain session unattended. A pause, cancellation or disable changes scheduling, not an already active session.
 

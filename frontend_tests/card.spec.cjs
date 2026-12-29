@@ -12,17 +12,22 @@ async function setup(page,width){
   await page.evaluate(({day,iso,uid})=>{
     const event={uid,summary:"En lang aktivitet for testing på smale skjermer",start:iso,weekdays:[1,2,3,4,5,6,7],enabled:true,temperature:23,minutes:20,cancelled_dates:[],paused_until:day};
     const row={uid,summary:event.summary,departure:iso,recurrence_id:day,editable:true,status:"paused"};
-    const profile={vehicle_id:"vehicle",name:"Testbil",timezone:"Europe/Oslo",events:[event],next_departures:[row],management_departures:[row],ignored_holidays:[],simulation_log:[{uid,summary:event.summary,planned_start:iso,recorded_at:iso,departure:iso,status:"stop_reported_off",temperature:23,minutes:20,stop_confirmed_at:iso}],mode:"disabled"};
+    const profile={vehicle_id:"vehicle",name:"Testbil",timezone:"Europe/Oslo",events:[event],next_departures:[row],management_departures:[row],ignored_holidays:[],vacations:[],simulation_log:[{uid,summary:event.summary,planned_start:iso,recorded_at:iso,departure:iso,status:"stop_reported_off",temperature:23,minutes:20,stop_confirmed_at:iso}],mode:"disabled"};
     window.requests=[];window.notices=[];window.rejectWrite=false;window.testProfile=profile;
     const card=document.createElement("vehicle-climate-scheduler-card");
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.18",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.19",frontend_status:"managed",profiles:window.testProfiles||[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
       if(window.rejectWrite)throw Error(window.writeError||"test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
       if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
+      if(req.type.endsWith("/save_vacation")){
+        const period={vacation_id:req.vacation_id||"holiday-1",name:req.name,start_date:req.start_date,end_date:req.end_date};
+        profile.vacations=profile.vacations.filter(v=>v.vacation_id!==period.vacation_id).concat(period);
+      }
+      if(req.type.endsWith("/delete_vacation"))profile.vacations=profile.vacations.filter(v=>v.vacation_id!==req.vacation_id);
       if(req.type.endsWith("/delete_departure")){
         profile.events=profile.events.filter(item=>item.uid!==req.uid);
         profile.next_departures=profile.next_departures.filter(item=>item.uid!==req.uid);
@@ -115,6 +120,34 @@ test("history outcome stays visible and details expand",async({page})=>{
   const details=await page.locator(".history-details").boundingBox();
   expect(details.y).toBeGreaterThanOrEqual(summary.y+summary.height-1);
   expect(details.width).toBeGreaterThanOrEqual(summary.width-1);
+});
+
+test("history distinguishes a confirmed climate session from stop-only and uncertain outcomes",async({page})=>{
+  await setup(page,320);
+  await page.evaluate(async()=>{
+    const p=window.testProfile;
+    const base=p.simulation_log[0];
+    p.simulation_log=[
+      {...base,uid:"vehicle:complete",summary:"Confirmed session",start_confirmed_at:base.recorded_at,stop_requested_at:base.recorded_at,reported_state:"off",ambient_reason:"ambient_needed"},
+      {...base,uid:"vehicle:stop-only",summary:"Stop only"},
+      {...base,uid:"vehicle:uncertain",summary:"Uncertain session",status:"live_stop_uncertain",start_confirmed_at:base.recorded_at,stop_confirmed_at:undefined}
+    ];
+    await document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:"Historikk",exact:true}).click();
+  const rows=page.locator(".history-row");
+  await expect(rows).toHaveCount(3);
+  const complete=rows.filter({hasText:"Confirmed session"});
+  const stopOnly=rows.filter({hasText:"Stop only"});
+  const uncertain=rows.filter({hasText:"Uncertain session"});
+  await expect(complete.getByText("Oppstart og stopp rapportert bekreftet",{exact:true})).toBeVisible();
+  await expect(stopOnly.getByText("Klimatisering rapportert avslått",{exact:true})).toBeVisible();
+  await expect(uncertain.getByText("Oppstart og stopp rapportert bekreftet",{exact:true})).toHaveCount(0);
+  await complete.locator("summary").click();
+  await expect(complete.getByText(/Oppstart bekreftet:/)).toBeVisible();
+  await expect(complete.getByText(/Stopp bekreftet:/)).toBeVisible();
+  await expect(complete.getByText("Temperaturregel: klimatisering tillatt (utenfor toleransen)",{exact:true})).toBeVisible();
+  await expect(complete.getByText("Sist rapporterte klimamodus: off",{exact:true})).toBeVisible();
 });
 
 test("inactive departures do not mask later active occurrence of the same series",async({page})=>{
@@ -391,4 +424,61 @@ test("round-trip labels follow user's language without changing stored history o
   await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>window.testProfile.simulation_log[1].summary)).toContain("Retur");
   expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+});
+
+
+test("vacation CRUD and activity scope on mobile",async({page})=>{
+  await setup(page,390);
+  await page.getByRole("button",{name:"Ferier",exact:true}).click();
+  await page.getByRole("button",{name:"Legg til ferie"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByLabel("Ferienavn").fill("Fjelltur");
+  await dialog.getByLabel("Startdato").fill(day);
+  await dialog.getByLabel("Sluttdato (inkludert)").fill(day);
+  await dialog.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
+  await page.getByRole("button",{name:/Rediger aktivitet:/}).click();
+  await page.getByRole("combobox",{name:"Feriebetingelse",exact:true}).selectOption("vacation_only");
+  const period=page.getByRole("combobox",{name:"Ferier",exact:true});
+  await expect(period).toBeVisible();
+  await period.selectOption("holiday-1");
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/planning_preview")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
+  await page.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/save_departure")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
+  await expect(page.getByRole("button",{name:"+ Ny aktivitet",exact:true})).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>!document.querySelector("vehicle-climate-scheduler-card").busy)).toBeTruthy();
+  await page.getByRole("button",{name:"Ferier",exact:true}).click();
+  await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Avbryt",exact:true}).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/delete_vacation")))).toHaveLength(0);
+  await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.getByText("Fjelltur",{exact:true})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/delete_vacation")))).toEqual([{type:"vehicle_climate_scheduler/delete_vacation",vehicle_id:"vehicle",vacation_id:"holiday-1"}]);
+});
+
+
+test("holiday matrix and exception editor isolate profiles with different calendars",async({page})=>{
+  await setup(page,430);
+  await page.evaluate(async()=>{
+    const p=window.testProfile;
+    p.country="NO";p.holidays=[{id:"constitution_day",date:"2027-05-17",jurisdiction:"NO"}];
+    p.holiday_choices=p.holidays;
+    const german={...structuredClone(p),vehicle_id:"german",name:"Tysk bil",country:"DE",
+      holidays:[{id:"DE:german_unity_day",date:"2027-10-03",jurisdiction:"DE",labels:{en:"German Unity Day",de:"Tag der Deutschen Einheit"}}]};
+    german.holiday_choices=german.holidays;
+    window.testProfiles=[p,german];
+    await document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:"Helligdager",exact:true}).click();
+  await expect(page.getByRole("checkbox",{name:"Testbil constitution_day",exact:true})).toBeVisible();
+  await expect(page.getByRole("checkbox",{name:"Tysk bil DE:german_unity_day",exact:true})).toBeVisible();
+  await expect(page.getByRole("checkbox",{name:"Testbil DE:german_unity_day",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("checkbox",{name:"Tysk bil constitution_day",exact:true})).toHaveCount(0);
+  await page.getByRole("checkbox",{name:"Tysk bil DE:german_unity_day",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/holiday")&&r.vehicle_id==="german"&&r.holiday_id==="DE:german_unity_day"&&r.active===false))).toBeTruthy();
 });

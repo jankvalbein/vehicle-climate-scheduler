@@ -43,7 +43,7 @@
           "mode": "Styringsmodus",
           "default_temperature": "Standardtemperatur (°C)",
           "default_minutes": "Standard klimatiseringstid (minutter)",
-          "country": "Land",
+          "country": "Land / region for helligdager",
           "timezone": "Tidssone (IANA, f.eks. Europe/Oslo)",
           "live_guard": "Ekstern sikkerhetssensor (valgfri tilleggssperre)",
           "live_confirmed": "Jeg godkjenner fysisk kalenderstyring og automatisk stopp med oppgitte begrensninger",

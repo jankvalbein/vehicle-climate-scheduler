@@ -43,7 +43,7 @@
           "mode": "Driftläge",
           "default_temperature": "Standardtemperatur (°C)",
           "default_minutes": "Standardtid för klimatisering (minuter)",
-          "country": "Land",
+          "country": "Land / region för helgdagar",
           "timezone": "Tidszon (IANA, t.ex. Europe/Oslo)",
           "live_guard": "Extern säkerhetssensor (valfri extra begränsning)",
           "live_confirmed": "Jag godkänner fysisk schemastyrning och automatiskt stopp med angivna begränsningar",

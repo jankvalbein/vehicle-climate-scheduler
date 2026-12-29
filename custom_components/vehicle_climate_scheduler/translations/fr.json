@@ -43,7 +43,7 @@
           "mode": "Mode de fonctionnement",
           "default_temperature": "Température par défaut (°C)",
           "default_minutes": "Durée de préconditionnement par défaut (minutes)",
-          "country": "Pays",
+          "country": "Pays / région des jours fériés",
           "timezone": "Fuseau horaire (IANA, p. ex. Europe/Oslo)",
           "live_guard": "Capteur de sécurité externe (restriction supplémentaire facultative)",
           "live_confirmed": "J’autorise la planification physique et l’arrêt automatique avec les restrictions indiquées",

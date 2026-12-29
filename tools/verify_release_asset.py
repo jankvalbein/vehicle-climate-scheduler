@@ -20,10 +20,11 @@ def verify(archive_path, version):
                 if p.is_file() and not p.is_symlink()
                 and not any(part.startswith(".") or part == "__pycache__"
                             for part in p.relative_to(SOURCE).parts)
-                and (p.suffix in allowed or p == SOURCE / "LICENSE")}
+                and (p.suffix in allowed or p.name in {"LICENSE", "CONTRIBUTORS"})}
     required = {"manifest.json", "__init__.py", "const.py", "LICENSE",
                 "vehicle-climate-scheduler-card.js", "brand/icon.png", "brand/icon@2x.png",
-                "translations/en.json", "translations/nb.json"}
+                "translations/en.json", "translations/nb.json", "holiday_calendars.py", "holiday_data/LICENSE", "holiday_data/CONTRIBUTORS",
+                *{f"holiday_data/{key}.json" for key in ("DK","SE","DE","FR","ES","IT","GB-ENG","GB-WLS","GB-SCT","GB-NIR","US")}}
     assert required <= expected.keys()
     with ZipFile(archive_path) as archive:
         assert archive.testzip() is None

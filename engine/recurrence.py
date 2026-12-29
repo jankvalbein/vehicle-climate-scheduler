@@ -7,11 +7,29 @@ from zoneinfo import ZoneInfo
 UTC = timezone.utc
 HolidayLookup = Callable[[date], frozenset[str]]
 
+VacationScope = Literal['outside', 'always', 'vacation_only']
+
+@dataclass(frozen=True)
+class VacationPeriod:
+    vacation_id: str
+    name: str
+    start_date: date
+    end_date: date
+
+    def __post_init__(self):
+        if not self.vacation_id or not self.name.strip() or self.end_date < self.start_date:
+            raise ValueError('Invalid vacation period')
+
 @dataclass(frozen=True)
 class Profile:
     vehicle_id: str
     timezone_name: str
     ignored_holidays: frozenset[str] = frozenset()
+    vacations: tuple[VacationPeriod, ...] = ()
+
+    def __post_init__(self):
+        if len({v.vacation_id for v in self.vacations}) != len(self.vacations):
+            raise ValueError('Duplicate vacation identity')
 
 @dataclass(frozen=True)
 class Schedule:
@@ -33,8 +51,14 @@ class Schedule:
     return_day_offset: int = 0
     cancelled_outbound_dates: frozenset[date] = frozenset()
     cancelled_return_dates: frozenset[date] = frozenset()
+    vacation_scope: VacationScope = 'outside'
+    vacation_id: str | None = None
 
     def __post_init__(self):
+        if self.vacation_scope not in ('outside', 'always', 'vacation_only'):
+            raise ValueError('Invalid vacation scope')
+        if (self.vacation_scope == 'vacation_only') != bool(self.vacation_id):
+            raise ValueError('Invalid vacation reference')
         if type(self.return_day_offset) is not int or self.return_day_offset not in (0, 1):
             raise ValueError('Invalid return day offset')
         if self.return_time is None:
@@ -53,6 +77,16 @@ class Schedule:
         if self.holiday_policy not in ('skip_all', 'include_all', 'skip_except_selected'):
             raise ValueError('Invalid holiday policy')
 
+def vacation_permits(profile: Profile, scope: VacationScope, vacation_id: str | None, day: date) -> bool:
+    """Decide each leg by its actual local departure day; missing selected period fails closed."""
+    active = {v.vacation_id for v in profile.vacations if v.start_date <= day <= v.end_date}
+    if scope == 'always':
+        return True
+    if scope == 'outside':
+        return not active
+    return scope == 'vacation_only' and vacation_id in active
+
+
 @dataclass(frozen=True)
 class Occurrence:
     vehicle_id: str
@@ -70,7 +104,8 @@ class Occurrence:
         return base if self.leg == 'outbound' else (*base, 'return')
 
 def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: datetime,
-                    holidays: HolidayLookup, limit: int = 5, horizon_days: int = 3660) -> tuple[Occurrence, ...]:
+                    holidays: HolidayLookup, limit: int = 5, horizon_days: int = 3660,
+                    include_vacation_suppressed: bool = False) -> tuple[Occurrence, ...]:
     """Return future departures in UTC. Skip DST gaps; use first fold. Bounded search."""
     if after.utcoffset() is None or limit < 1 or horizon_days < 1:
         raise ValueError('Invalid query')
@@ -103,7 +138,8 @@ def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: da
                     local = datetime.combine(day + shift, clock, zone)
                     departure = local.astimezone(UTC)
                     valid = departure.astimezone(zone).replace(tzinfo=None) == local.replace(tzinfo=None)
-                    if valid and departure > after:
+                    if valid and departure > after and (include_vacation_suppressed or
+                            vacation_permits(profile, s.vacation_scope, s.vacation_id, day + shift)):
                         effective = (holidays(day) - profile.ignored_holidays) if s.weekdays is not None and s.holiday_policy != 'include_all' else frozenset()
                         if not effective or s.holiday_policy == 'skip_except_selected' and effective <= s.allowed_holidays:
                             result.append(Occurrence(profile.vehicle_id, s.schedule_id, day, departure, departure - timedelta(minutes=s.minutes), s.temperature, leg))
