@@ -23,6 +23,11 @@ async function setup(page,width){
       if(window.rejectWrite)throw Error("test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
       if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
+      if(req.type.endsWith("/delete_departure")){
+        profile.events=profile.events.filter(item=>item.uid!==req.uid);
+        profile.next_departures=profile.next_departures.filter(item=>item.uid!==req.uid);
+        profile.management_departures=profile.management_departures.filter(item=>item.uid!==req.uid);
+      }
       if(req.action==="cancel"||req.action==="restore"){
         if(event.return_time){
           for(const leg of req.leg==="both"?["outbound","return"]:[req.leg]){
@@ -264,4 +269,31 @@ test("cancel both and undo restores both departures without duplicate activities
   await expect(page.getByRole("button",{name:/Administrer avreise: .*Utreise/})).toBeVisible();
   await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
   expect(await page.evaluate(()=>window.testProfile.events.length)).toBe(1);
+});
+
+test("permanent removal of disabled round-trip series requires explicit scope and confirmation",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page);
+  await page.evaluate(()=>{
+    const p=window.testProfile;
+    p.events[0].enabled=false;
+    for(const row of p.management_departures)row.status="disabled";
+    document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await expect(page.getByRole("dialog",{name:"Slette aktivitet?"})).toBeVisible();
+  await expect(page.getByText(/Hele serien og alle planlagte forekomster slettes/)).toBeVisible();
+  await expect(page.getByText(/Sletting kan ikke angres/)).toBeVisible();
+  await page.getByRole("button",{name:"Avbryt",exact:true}).click();
+  expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await expect(page.getByText("Ingen planlagte avreiser",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Vis inaktive avreiser|Skjul inaktive avreiser/})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.requests)).toEqual([{type:"vehicle_climate_scheduler/delete_departure",vehicle_id:"vehicle",uid:"vehicle:weekly"}]);
+  await page.getByRole("button",{name:"Historikk",exact:true}).click();
+  await expect(page.getByText("Klimatisering rapportert avslått")).toBeVisible();
 });

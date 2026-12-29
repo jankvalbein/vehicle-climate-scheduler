@@ -2,7 +2,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15; full data-preservation and subsequent-update acceptance remain pending. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
+**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15. The upgrade from 0.1.15 to 0.1.17, retained data, and round-trip activity management were subsequently operator-confirmed on that deployment. Broader compatibility remains unverified. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
 
 ## Features
 
@@ -55,6 +55,20 @@ Weather data: Norwegian Meteorological Institute, [CC BY 4.0](https://creativeco
 ## Reporting issues
 
 Report reproducible problems with Home Assistant and VCS versions, operating mode, relevant sanitized log excerpts and steps. Do not post vehicle identifiers, addresses, GPS coordinates, authentication credentials or unredacted diagnostic files.
+
+### Request support for another vehicle
+
+We welcome GitHub [issues](https://github.com/jankvalbein/vehicle-climate-scheduler/issues/new) requesting support for other vehicle makes or Home Assistant vehicle integrations that expose cabin climate controls. A request is not a commitment to implement support or a guarantee of compatibility. Currently, only the official Škoda integration is part of the supervised physical pilot.
+
+Please include:
+
+- Vehicle make, model and model year (not VIN or registration number).
+- Home Assistant and VCS versions; the vehicle integration's name, domain, version and repository/documentation link.
+- Available climate entity types, supported modes, temperature limits, start/stop actions and reported states.
+- If known from prior safe use, how the integration reports start, active state and stop, and any confirmation delays or limitations.
+- Relevant sanitized logs or documentation, and whether there is a safe simulation/test environment.
+
+Do not post credentials, tokens, VINs, registration numbers, personal addresses, GPS coordinates, or unredacted diagnostics. Do not enable physical control on an unsupported vehicle just to collect this information.
 
 ## License
 

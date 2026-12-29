@@ -107,10 +107,11 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const title=add("h3",t("Slette aktivitet?","Delete activity?"));title.id="vcs-delete-title";
     add("strong",activity.summary);add("p",profile.name);
     add("p",activity.weekdays?.length?t("Hele serien og alle planlagte forekomster slettes.","The entire series and all planned occurrences will be deleted."):activity.return_time?t("Både utreise og retur slettes.","Both outbound and return departures will be deleted."):t("Den planlagte avreisen slettes.","The planned departure will be deleted."));
+    add("p",t("Sletting kan ikke angres. Historikken beholdes, og en pågående klimasesjon stoppes ikke av slettingen.","Deletion cannot be undone. History is retained, and deletion does not stop an ongoing climate session."));
     add("p",t("Andre bilprofiler påvirkes ikke.","Other vehicle profiles are unaffected."));
     const actions=add("div","");actions.className="actions";
     const cancel=add("button",t("Avbryt","Cancel"),actions);cancel.autofocus=true;cancel.onclick=()=>dialog.close();
-    const confirm=add("button",t("Slett aktivitet","Delete activity"),actions);confirm.className="destructive";confirm.onclick=()=>{dialog.close();this.write({type:D+"/delete_departure",vehicle_id:profile.vehicle_id,uid:activity.uid});};
+    const confirm=add("button",activity.weekdays?.length?t("Slett hele serien","Delete entire series"):activity.return_time?t("Slett begge reiser","Delete both departures"):t("Slett aktivitet","Delete activity"),actions);confirm.className="destructive";confirm.onclick=()=>{dialog.close();this.write({type:D+"/delete_departure",vehicle_id:profile.vehicle_id,uid:activity.uid});};
     dialog.addEventListener("close",()=>dialog.remove(),{once:true});
     this.shadowRoot.append(dialog);dialog.showModal();cancel.focus();
   }
@@ -224,6 +225,8 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const enabled=activity.enabled!==false;
     actionButton(enabled?(recurring?t("Deaktiver serien","Disable series"):paired?t("Deaktiver begge reiser","Disable both departures"):t("Deaktiver avreisen","Disable departure")):(recurring?t("Reaktiver serien","Enable series"):paired?t("Aktiver begge reiser","Enable both departures"):t("Reaktiver avreisen","Enable departure")),()=>execute(enabled?"disable":"enable")).className=enabled?"danger":"primary";
     add("small",t("Endringene gjelder planlegging. En pågående klimasesjon stoppes ikke av disse valgene.","Changes affect scheduling. These actions do not stop an ongoing climate session."),group).className="muted";
+    const deleteLabel=recurring?t("Slett hele serien","Delete entire series"):paired?t("Slett begge reiser","Delete both departures"):t("Slett aktivitet","Delete activity");
+    actionButton(deleteLabel,()=>{if(this.busy||this.waiting)return;dialog.close();this.confirmDelete(activity,profile,t);}).className="danger";
     const footer=add("div");footer.className="actions";
     const close=actionButton(t("Lukk","Close"),()=>dialog.close(),footer);close.autofocus=true;
     dialog.addEventListener("cancel",e=>{if(this.busy)e.preventDefault();});
