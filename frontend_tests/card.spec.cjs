@@ -326,7 +326,9 @@ test("per-user language follows HA locale, regional variants and English fallbac
 
 for(const language of [
   {locale:"sv-SE",departures:"Avresor",activities:"Aktiviteter",manage:/Hantera aktivitet:/,deleteSeries:"Ta bort hela serien",confirm:"Ta bort aktivitet?",close:"Stäng",history:"Historik",climateOff:"Klimatisering rapporterad avstängd",holidays:"Helgdagar",christmas:/Juldagen/},
-  {locale:"da-DK",departures:"Afgange",activities:"Aktiviteter",manage:/Administrer aktivitet:/,deleteSeries:"Slet hele serien",confirm:"Slet aktivitet?",close:"Luk",history:"Historik",climateOff:"Klimatisering rapporteret slået fra",holidays:"Helligdage",christmas:/Juledag/}
+  {locale:"da-DK",departures:"Afgange",activities:"Aktiviteter",manage:/Administrer aktivitet:/,deleteSeries:"Slet hele serien",confirm:"Slet aktivitet?",close:"Luk",history:"Historik",climateOff:"Klimatisering rapporteret slået fra",holidays:"Helligdage",christmas:/Juledag/},
+  {locale:"de-DE",departures:"Abfahrten",activities:"Aktivitäten",manage:/Aktivität verwalten:/,deleteSeries:"Gesamte Serie löschen",confirm:"Aktivität löschen?",close:"Schließen",history:"Verlauf",climateOff:"Klimatisierung als ausgeschaltet gemeldet",holidays:"Feiertage",christmas:/Erster Weihnachtstag/},
+  {locale:"fr-FR",departures:"Départs",activities:"Activités",manage:/Gérer l’activité :/,deleteSeries:"Supprimer toute la série",confirm:"Supprimer l’activité ?",close:"Fermer",history:"Historique",climateOff:"Climatisation signalée arrêtée",holidays:"Jours fériés",christmas:/Noël/}
 ]){
   test("localized management and safety status fit at 320px: "+language.locale,async({page})=>{
     await setup(page,320);

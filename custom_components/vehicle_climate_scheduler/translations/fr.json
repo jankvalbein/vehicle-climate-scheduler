@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un profil de véhicule",
+        "description": "Choisissez un véhicule ou créez un profil de simulation. Aucune commande physique n’est envoyée.",
+        "data": {
+          "name": "Nom du véhicule",
+          "entity_id": "Véhicule",
+          "confirmed": "Je confirme le bon véhicule et la climatisation électrique de l’habitacle"
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier la liaison de climatisation",
+        "description": "Choisissez le bon véhicule. Le calendrier et l’historique sont conservés.",
+        "data": {
+          "entity_id": "Véhicule",
+          "confirmed": "Je confirme le bon véhicule et la climatisation électrique de l’habitacle"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Saisissez un nom de véhicule",
+      "confirm_vehicle": "Confirmez le véhicule",
+      "invalid_vehicle": "Véhicule indisponible ou déjà associé",
+      "invalid_limits": "Vérifiez les limites et le pas de température",
+      "incompatible_limits": "Les limites sont incompatibles avec le véhicule ou les activités existantes"
+    },
+    "abort": {
+      "reconfigure_successful": "Liaison de climatisation mise à jour",
+      "legacy_binding_unavailable": "Un ancien profil de véhicule n’a pas pu être vérifié. L’association est bloquée pour éviter les liaisons en double."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres du véhicule",
+        "description": "Paramètres techniques. La planification physique est un projet pilote pour l’intégration officielle Škoda. Le blocage de sécurité intégré est activé initialement. Le dernier état explicitement choisi est enregistré par véhicule et conservé après redémarrage ou rechargement. Un changement de véhicule réactive le blocage. Ne levez le blocage qu’après avoir vérifié le véhicule. Un capteur de sécurité externe facultatif ajoute une restriction : seul l’état désactivé autorise la commande. Connaître la position du véhicule ne prouve pas qu’il est stationné en sécurité. Vérifiez manuellement les sessions de climatisation incertaines. Intégration officielle Škoda : 10–30 minutes et jusqu’à 6 minutes pour confirmer l’état.\n\nVéhicule connecté : {vehicle}\nPlage de température signalée : {reported_min}–{reported_max} °C. Pas signalé : {reported_step}.\nPour changer de véhicule, utilisez Reconfigurer dans le menu à trois points du profil.\n\nL’autorisation physique précédente est conservée pour le même véhicule et le même capteur de sécurité. Règle de température : choisissez le préconditionnement systématique, une source fixe, les zones HA ou une prévision MET automatique. Les paramètres de température correspondants apparaissent à l’étape suivante.",
+        "data": {
+          "minimum": "Température minimale (°C)",
+          "maximum": "Température maximale (°C)",
+          "step": "Pas de température (°C)",
+          "mode": "Mode de fonctionnement",
+          "default_temperature": "Température par défaut (°C)",
+          "default_minutes": "Durée de préconditionnement par défaut (minutes)",
+          "country": "Pays",
+          "timezone": "Fuseau horaire (IANA, p. ex. Europe/Oslo)",
+          "live_guard": "Capteur de sécurité externe (restriction supplémentaire facultative)",
+          "live_confirmed": "J’autorise la planification physique et l’arrêt automatique avec les restrictions indiquées",
+          "ambient_mode": "Règle de température"
+        }
+      },
+      "ambient_zones": {
+        "title": "Sources de température par zone",
+        "description": "Choisissez une source de température locale pour chaque zone HA pertinente. En dehors des zones associées, le préconditionnement est ignoré. Aucune requête météo externe."
+      },
+      "ambient_fixed": {
+        "title": "Source de température fixe",
+        "description": "Choisissez une entité météo ou un capteur mesurant réellement la température extérieure. Les entités météo apparaissent en premier. La source sélectionnée est utilisée quelle que soit la position du véhicule. Exemple : une cible de 23 °C et une tolérance de 10 °C ignorent la climatisation si la température extérieure est comprise entre 13 et 33 °C inclus. La température extérieure n’est pas celle de l’habitacle. Sans données valides, la climatisation est ignorée. La dérogation par activité contourne uniquement la règle de température.",
+        "data": {
+          "ambient_entity": "Source de température",
+          "ambient_tolerance": "Tolérance de température (°C)"
+        }
+      },
+      "ambient_zone_settings": {
+        "title": "Règle de température de zone HA",
+        "description": "Exemple : une cible de 23 °C et une tolérance de 10 °C ignorent la climatisation si la température extérieure est comprise entre 13 et 33 °C inclus. La température extérieure n’est pas celle de l’habitacle. Sans données valides, la climatisation est ignorée. La dérogation par activité contourne uniquement la règle de température.",
+        "data": {
+          "ambient_tolerance": "Tolérance de température (°C)"
+        }
+      },
+      "ambient_met": {
+        "title": "Météo automatique à la position du véhicule",
+        "description": "MET fournit des prévisions pour la dernière position signalée du véhicule. MET reçoit des coordonnées arrondies et l’adresse IP publique. Les coordonnées arrondies et les prévisions sont mises en cache localement. Aucun identifiant de véhicule n’est envoyé. Lisez les [conditions d’utilisation]({met_terms_url}). Données météo de l’Institut météorologique norvégien (CC BY 4.0). Exemple : une cible de 23 °C et une tolérance de 10 °C ignorent la climatisation si la température extérieure est comprise entre 13 et 33 °C inclus. La température extérieure n’est pas celle de l’habitacle. Sans données valides, la climatisation est ignorée. La dérogation par activité contourne uniquement la règle de température.",
+        "data": {
+          "met_confirmed": "J’accepte les conditions et j’autorise les requêtes météo externes pour ce véhicule",
+          "ambient_tolerance": "Tolérance de température (°C)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Saisissez un nom de véhicule",
+      "confirm_vehicle": "Confirmez le véhicule",
+      "invalid_vehicle": "Véhicule indisponible ou déjà associé",
+      "invalid_limits": "Vérifiez les limites et le pas de température",
+      "incompatible_limits": "Les limites sont incompatibles avec le véhicule ou les activités existantes",
+      "invalid_duration": "La durée doit être comprise entre 1 et 120 minutes",
+      "invalid_timezone": "Fuseau horaire invalide",
+      "timezone_has_events": "Le fuseau horaire ne peut pas être modifié tant que le profil contient des activités.",
+      "live_requirements": "La planification physique nécessite une intégration Škoda compatible, une confirmation explicite et un capteur de sécurité externe valide s’il est sélectionné.",
+      "physical_duration": "La durée physique doit être de 10–30 minutes pour l’intégration officielle Škoda.",
+      "ambient_invalid_mode": "Mode de température invalide.",
+      "ambient_invalid_tolerance": "Choisissez une tolérance de 0 à 30 °C.",
+      "ambient_invalid_source": "Choisissez une source de température disponible.",
+      "ambient_no_tracker": "Aucun traceur de véhicule unique trouvé.",
+      "ambient_invalid_mapping": "Choisissez au moins une zone et une source de température valides.",
+      "met_consent_required": "Autorisez les requêtes météo externes pour activer MET."
+    },
+    "abort": {
+      "profile_unavailable": "Le profil du véhicule n’est pas chargé"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "État de la planification",
+        "state": {
+          "setup_only": "Non activé",
+          "simulation": "Simulation",
+          "preview": "Test de l’adaptateur",
+          "live": "Planification physique"
+        }
+      },
+      "next_departure": {
+        "name": "Prochain départ"
+      },
+      "next_climate_start": {
+        "name": "Prochain début de climatisation"
+      },
+      "operating_mode": {
+        "name": "Mode de fonctionnement",
+        "state": {
+          "off": "Désactivé",
+          "simulation": "Simulation",
+          "preview": "Test de l’adaptateur",
+          "live": "Planification physique"
+        }
+      },
+      "session_status": {
+        "name": "État de la session de climatisation",
+        "state": {
+          "idle": "Aucune session VCS active",
+          "start_pending": "Démarrage en attente",
+          "reported_active": "Climatisation signalée active",
+          "stop_pending": "Arrêt en attente",
+          "uncertain": "Incertain – vérifier le véhicule"
+        }
+      }
+    },
+    "switch": {
+      "safety_inhibit": {
+        "name": "Blocage de sécurité"
+      }
+    }
+  }
+}
