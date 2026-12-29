@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.19 (candidate, not released)
+
+- Distinguish confirmed climate start and stop from stop-only confirmation and uncertain execution; clarify temperature-policy decisions and keep technical evidence available.
+- Add named, inclusive vacation periods per vehicle, activity-specific vacation rules, and historical skipped-vacation outcomes. Round-trip legs use their own departure date for vacation checks.
+- Add offline public-holiday calendars for Denmark, Sweden, Germany, France, Spain, Italy, the four UK nations and US federal holidays; retain the original Norwegian rules. Calendar jurisdiction is independent of language and timezone.
+- Local acceptance and release approval are pending. Physical operation remains a supervised Škoda pilot.
+
 ## 0.1.18 (activity deletion and localization)
 
 - Permanently delete an entire activity, including both legs of round trips, with an explicit confirmation. Retain execution history and ongoing-session ownership; date-specific cancellation remains reversible.
