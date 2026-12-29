@@ -3,7 +3,8 @@ from datetime import datetime, timedelta
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
-from .const import DOMAIN
+from .const import DOMAIN, profile_ready_signal
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from .dispatch import climate_session_marker
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -30,6 +31,8 @@ class ProfileEntity(SensorEntity):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, profile_ready_signal(self._entry.entry_id), self.async_write_ha_state))
         self.async_on_remove(async_track_time_interval(self.hass, self._refresh, timedelta(seconds=15)))
 
     async def _refresh(self, _now):

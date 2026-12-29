@@ -7,8 +7,9 @@ from zoneinfo import ZoneInfo
 from homeassistant.components.calendar import CalendarEntity, CalendarEntityFeature, CalendarEvent
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
-from .const import DOMAIN
+from .const import DOMAIN, profile_ready_signal
 from .safety import SafetyControl, guard_permits
 from .dispatch import PHYSICAL_PROVIDERS, physical_duration_valid, climate_reported_off, duration_limits, SCHEDULING_MARGIN_SECONDS
 from homeassistant.helpers.event import async_track_time_interval
@@ -756,6 +757,9 @@ class DepartureCalendar(CalendarEntity):
         if self._recovery_dirty:
             await self._save(self._events)
         self.async_on_remove(async_track_time_interval(self.hass, self._tick, timedelta(seconds=15)))
+        # Platforms can finish in either order, especially after asynchronous
+        # holiday loading. Refresh entities that were added before the calendar.
+        async_dispatcher_send(self.hass, profile_ready_signal(self._vehicle_id))
 
     async def async_will_remove_from_hass(self):
         self._active = False

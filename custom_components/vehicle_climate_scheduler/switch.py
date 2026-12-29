@@ -1,7 +1,8 @@
 """Native safety inhibit control with profile-bound persistent preference."""
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.exceptions import HomeAssistantError
-from .const import DOMAIN
+from .const import DOMAIN, profile_ready_signal
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([SafetyInhibitSwitch(entry)])
@@ -19,6 +20,11 @@ class SafetyInhibitSwitch(SwitchEntity):
             "identifiers": {(DOMAIN, entry.entry_id)},
             "name": entry.title, "manufacturer": "Vehicle Climate Scheduler",
         }
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, profile_ready_signal(self._entry.entry_id), self.async_write_ha_state))
 
     @property
     def calendar(self):

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 import pytest
@@ -228,6 +229,58 @@ async def test_native_preference_survives_reload(live, inhibited):
     assert new._live_session is None
     assert new._live_armed_at is not None
     assert hass.states.get(switch_id).state == ("on" if inhibited else "off")
+
+@pytest.mark.parametrize("inhibited", [True, False])
+async def test_dependent_entities_refresh_when_calendar_finishes_last(live, inhibited):
+    """Force the platform order that occurred in the release gate."""
+    from homeassistant.helpers import entity_registry as er
+    from custom_components.vehicle_climate_scheduler import calendar as calendar_platform
+    from custom_components.vehicle_climate_scheduler.sensor import ProfileEntity
+    from custom_components.vehicle_climate_scheduler.switch import SafetyInhibitSwitch
+
+    hass, entry, cal, start, departure = live
+    registry = er.async_get(hass)
+    switch_id = registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_safety_inhibit")
+    status_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_status")
+    await hass.services.async_call("switch", "turn_on" if inhibited else "turn_off",
+        {"entity_id": switch_id}, blocking=True)
+
+    switch_added = SafetyInhibitSwitch.async_added_to_hass
+    sensor_added = ProfileEntity.async_added_to_hass
+    calendar_setup = calendar_platform.async_setup_entry
+    ready = asyncio.Event()
+    added = set()
+
+    async def add_switch(self):
+        await switch_added(self)
+        added.add("switch")
+        if len(added) == 6:
+            ready.set()
+
+    async def add_sensor(self):
+        await sensor_added(self)
+        added.add(self._key)
+        if len(added) == 6:
+            ready.set()
+
+    async def delayed_calendar(*args, **kwargs):
+        await asyncio.wait_for(ready.wait(), timeout=5)
+        assert hass.states.get(switch_id).state == "unavailable"
+        assert hass.states.get(status_id).state == "unavailable"
+        return await calendar_setup(*args, **kwargs)
+
+    with patch.object(SafetyInhibitSwitch, "async_added_to_hass", add_switch), \
+         patch.object(ProfileEntity, "async_added_to_hass", add_sensor), \
+         patch.object(calendar_platform, "async_setup_entry", delayed_calendar):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    new = entry.runtime_data["calendar"]
+    assert new.safety.inhibited is inhibited
+    assert new._start_permitted() is (not inhibited)
+    assert hass.states.get(switch_id).state == ("on" if inhibited else "off")
+    assert hass.states.get(status_id).state == "live"
+
 
 async def test_saved_permission_for_other_vehicle_is_rejected(live):
     hass, entry, cal, start, departure = live
