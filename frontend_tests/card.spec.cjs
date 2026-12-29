@@ -18,7 +18,7 @@ async function setup(page,width){
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.16",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.17",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
       if(window.rejectWrite)throw Error("test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
@@ -249,4 +249,19 @@ test("duplicate copies return settings without original UID",async({page})=>{
   await expect(page.getByLabel("Avreise for retur")).toHaveValue("20:15");
   await page.getByRole("button",{name:"Lagre",exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/save_departure")).at(-1))).toMatchObject({uid:"",return_time:"20:15",return_day_offset:0});
+});
+
+test("cancel both and undo restores both departures without duplicate activities",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  await page.getByRole("button",{name:/Administrer avreise: .*Utreise/}).click();
+  await page.getByRole("button",{name:"Avlys begge reiser"}).click();
+  await expect(page.locator(".undo-notice")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Vis inaktive avreiser (2)"})).toBeVisible();
+  await page.getByRole("button",{name:"Angre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.action).map(r=>[r.action,r.leg]))).toEqual([["cancel","both"],["restore","both"]]);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Utreise/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  expect(await page.evaluate(()=>window.testProfile.events.length)).toBe(1);
 });

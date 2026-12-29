@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.17 (round-trip planning)
+
+- Plan outbound and return departures in one activity, with same-day or next-day return.
+- Independently cancel or restore a leg, or control both legs together; keep the existing series pause and enable controls.
+- Show both departures chronologically with distinct execution history; retain legacy activity identity and data.
+- Add recurrence, calendar persistence, browser and mocked physical dispatch regressions. Physical pilot and local Marketplace acceptance remain pending.
+
 ## 0.1.16 (managed update verification)
 
 - Document built-in Marketplace installation and upgrades, with a direct My Home Assistant link.

@@ -8,7 +8,8 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 
 - One-off and recurring departures, with independent profiles for multiple vehicles.
 - Per-profile departure temperature, duration, timezone and holiday handling.
-- Date-specific cancellation/restoration, series pause and disable controls.
+- Optional round-trip activities with separate outbound and return departures, including a next-day return, in 0.1.17 and later.
+- Date-specific cancellation/restoration for an individual leg or both legs, plus series pause and disable controls.
 - Upcoming departure overview, activity management and decision history.
 - Optional ambient temperature rules using Home Assistant temperature sources or opt-in MET forecasts.
 - Native per-profile safety inhibit, simulation and adapter preview.
@@ -36,6 +37,12 @@ For an existing VCS installation, back up Home Assistant, inhibit physical sched
 3. Configure the profile's timezone, country, temperature and duration. Start in Simulation.
 4. Add the Vehicle Climate Scheduler dashboard card. Its type is `custom:vehicle-climate-scheduler-card`. Storage-managed dashboard resources are registered by the integration; YAML-mode dashboard resources require manual setup.
 5. Create a departure and inspect the upcoming departures and history. Validate simulation before considering physical mode.
+
+### Round-trip planning
+
+Select **Add return** in the activity editor and enter a return departure time. Choose same day or next day explicitly. Both legs share profile, temperature, preconditioning duration, weekly recurrence, and holiday rules. The outbound date defines the shared occurrence, including for overnight returns. The overview and history identify individual departures; either leg or both can be cancelled before their planned climate starts. Existing independently planned trips remain unchanged. A session already started is not stopped by cancellation, and overlapping windows do not preempt a running session.
+
+If rolling back after creating or editing round trips, inhibit physical scheduling and restore the pre-upgrade Home Assistant backup rather than using an older build with newer activity data. Older versions do not understand return-leg fields or leg-specific cancellation state.
 
 Do not use an unsupported vehicle as a physical test. Official Škoda is the only current physical pilot. Other choices exposed by the setup flow must not be interpreted as live-control support. Live mode requires explicit approval and current safety checks. No physical command is guaranteed to be accepted, confirmed or stopped by the vehicle. Verify actual climate state via the vehicle/app when results are uncertain. Do not use VCS safety controls as evidence of vehicle occupancy or safe parking. Do not leave an uncertain session unattended. A pause, cancellation or disable changes scheduling, not an already active session.
 
