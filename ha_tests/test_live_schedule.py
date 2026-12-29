@@ -515,3 +515,46 @@ async def test_management_windows_keep_active_after_many_suppressed_occurrences(
     assert any(r["uid"]==later and r["status"]=="scheduled" for r in rows)
     assert len({(r["uid"],r["departure"]) for r in rows})==len(rows)
     assert rows==sorted(rows,key=lambda r:r["departure"])
+
+def set_return(cal, departure, offset):
+    """Add a second leg to the same saved activity, preserving first-leg key."""
+    back = departure+timedelta(minutes=offset)
+    local = back.astimezone(cal._zone)
+    original = departure.astimezone(cal._zone)
+    cal._events[0].update(return_time=local.time().isoformat(),
+                          return_day_offset=(local.date()-original.date()).days)
+    return back
+
+async def test_round_trip_live_legs_have_independent_journal_and_no_duplicate(live):
+    hass, entry, cal, start, departure = live
+    back = set_return(cal, departure, 90)
+    uid = cal._events[0]["uid"]
+    anchor = departure.astimezone(cal._zone).date().isoformat()
+    await start_session(hass, cal, start)
+    assert cal._live_session["key"] == uid+"|"+departure.isoformat()
+    async def stop(hass, binding, row, permitted):
+        assert permitted()
+        hass.states.async_set(ENTITY, "off", {"temperature":21,"hvac_action":"off"})
+        return "stop_reported_off"
+    with patch(MODULE+".dispatch.stop_climate", new_callable=AsyncMock, side_effect=stop) as action:
+        await cal._live_tick(departure)
+        assert action.await_count == 1
+    await start_session(hass, cal, back-timedelta(minutes=30))
+    assert cal._live_session["key"] == uid+"|"+anchor+"|return"
+    with patch(MODULE+".dispatch.stop_climate", new_callable=AsyncMock, side_effect=stop) as action:
+        await cal._live_tick(back)
+        await cal._live_tick(back+timedelta(seconds=15))
+        assert action.await_count == 1
+    assert len(cal._journal)==2
+    assert all(row["status"]=="stop_reported_off" for row in cal._journal.values())
+
+async def test_overlapping_return_never_preempts_outbound_session(live):
+    hass, entry, cal, start, departure = live
+    back = set_return(cal, departure, 10)
+    await start_session(hass, cal, start)
+    outbound_key = cal._live_session["key"]
+    with patch(MODULE+".dispatch.dispatch_climate", new_callable=AsyncMock) as dispatch, patch(MODULE+".dispatch.stop_climate", new_callable=AsyncMock) as stop:
+        await cal._live_tick(back-timedelta(minutes=30))
+        dispatch.assert_not_awaited()
+        stop.assert_not_awaited()
+        assert cal._live_session["key"] == outbound_key

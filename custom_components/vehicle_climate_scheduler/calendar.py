@@ -1,6 +1,6 @@
 """Persistent departure calendar with bounded weekly recurrence; no actuators."""
 from asyncio import Lock, CancelledError
-from datetime import datetime, timedelta, date, timezone
+from datetime import datetime, timedelta, date, time, timezone
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
@@ -121,6 +121,30 @@ class DepartureCalendar(CalendarEntity):
         self._attr_unique_id = f"{entry.entry_id}_departures"
         self._attr_device_info = {"identifiers": {(DOMAIN, entry.entry_id)}, "name": entry.title, "manufacturer": "Vehicle Climate Scheduler"}
 
+    def _schedule(self, event, include_suppressed=False):
+        local = datetime.fromisoformat(event["start"]).astimezone(self._zone)
+        def dates(field):
+            return frozenset() if include_suppressed else frozenset(date.fromisoformat(d) for d in event.get(field, []))
+        return Schedule(self._vehicle_id, event["uid"], local.date(), local.time(),
+            temperature=event.get("temperature", 21.0), minutes=event.get("minutes", 30),
+            holiday_policy=event.get("holiday_policy", "skip_all"),
+            allowed_holidays=frozenset(event.get("allowed_holidays", [])),
+            weekdays=frozenset(event["weekdays"]) if event.get("weekdays") else None,
+            end_date=date.fromisoformat(event["end_date"]) if event.get("end_date") else None,
+            cancelled_dates=dates("cancelled_dates"),
+            paused_from=date.fromisoformat(event["paused_from"]) if event.get("paused_from") and not include_suppressed else None,
+            paused_until=date.fromisoformat(event["paused_until"]) if event.get("paused_until") and not include_suppressed else None,
+            return_time=time.fromisoformat(event["return_time"]) if event.get("return_time") else None,
+            return_day_offset=event.get("return_day_offset", 0),
+            cancelled_outbound_dates=dates("cancelled_outbound_dates"),
+            cancelled_return_dates=dates("cancelled_return_dates"))
+
+    def _occurrence_leg(self, occurrence):
+        return "return" if (occurrence.recurrence_id or "").endswith("|return") else "outbound"
+
+    def _occurrence_anchor(self, occurrence):
+        return (occurrence.recurrence_id or occurrence.start.astimezone(self._zone).date().isoformat()).split("|", 1)[0]
+
     def _calendar_events(self, start, end, include_suppressed=False):
         result = []
         for e in self._events:
@@ -129,19 +153,29 @@ class DepartureCalendar(CalendarEntity):
             if not e["uid"].startswith(self._vehicle_id + ":"):
                 raise HomeAssistantError("Event ownership mismatch")
             original = datetime.fromisoformat(e["start"])
-            if not e.get("weekdays"):
+            if not e.get("weekdays") and not e.get("return_time"):
                 finish = datetime.fromisoformat(e["end"])
-                if original < end and finish > start:
+                anchor = original.astimezone(self._zone).date().isoformat()
+                if original < end and finish > start and (include_suppressed or anchor not in e.get("cancelled_dates", [])):
                     result.append(CalendarEvent(start=original, end=finish, summary=e["summary"], uid=e["uid"], description=e.get("description")))
                 continue
-            local = original.astimezone(self._zone)
-            schedule = Schedule(self._vehicle_id, e["uid"], local.date(), local.time(), temperature=e.get("temperature", 21.0), minutes=e.get("minutes", 30), holiday_policy=e.get("holiday_policy", "skip_all"), allowed_holidays=frozenset(e.get("allowed_holidays", [])), weekdays=frozenset(e["weekdays"]), end_date=date.fromisoformat(e["end_date"]) if e.get("end_date") else None, cancelled_dates=frozenset() if include_suppressed else frozenset(date.fromisoformat(d) for d in e.get("cancelled_dates", [])), paused_from=date.fromisoformat(e["paused_from"]) if e.get("paused_from") and not include_suppressed else None, paused_until=date.fromisoformat(e["paused_until"]) if e.get("paused_until") and not include_suppressed else None)
+            schedule = self._schedule(e, include_suppressed)
             lower = start - timedelta(minutes=1)
             days = max(1, (end.date() - lower.date()).days + 2)
-            occurrences = next_departures(self._profile, (schedule,), lower, norwegian_holidays, limit=days+2, horizon_days=days)
+            occurrences = next_departures(self._profile, (schedule,), lower, norwegian_holidays, limit=2*(days+2), horizon_days=days)
             for o in occurrences:
                 if o.departure < end and o.departure + timedelta(minutes=1) > start:
-                    result.append(CalendarEvent(start=o.departure, end=o.departure+timedelta(minutes=1), summary=e["summary"], uid=e["uid"], recurrence_id=o.original_date.isoformat(), rrule=e["rrule"], description=e.get("description")))
+                    identity = o.original_date.isoformat() if e.get("weekdays") else None
+                    if o.leg == "return":
+                        identity = o.original_date.isoformat() + "|return"
+                    summary = e["summary"]
+                    if e.get("return_time"):
+                        norwegian = self.hass.config.language.split("-")[0] in ("nb", "nn", "no")
+                        label = ("Retur" if norwegian else "Return") if o.leg == "return" else ("Utreise" if norwegian else "Outbound")
+                        summary = f"{summary} · {label}"
+                    result.append(CalendarEvent(start=o.departure, end=o.departure+timedelta(minutes=1),
+                        summary=summary, uid=e["uid"], recurrence_id=identity,
+                        rrule=e.get("rrule") if o.leg == "outbound" else None, description=e.get("description")))
         return sorted(result, key=lambda e: e.start)
 
     @property
@@ -265,6 +299,13 @@ class DepartureCalendar(CalendarEntity):
             await self._save([*self._events, event])
 
     async def async_delete_event(self, uid, recurrence_id=None, recurrence_range=None):
+        paired = next((e for e in self._events if e["uid"] == uid and e.get("return_time")), None)
+        if paired and recurrence_id and not recurrence_range:
+            day, _, suffix = recurrence_id.partition("|")
+            if suffix not in ("", "return"):
+                raise HomeAssistantError("Invalid recurrence identity")
+            await self.control_activity(uid, "cancel", day, "return" if suffix else "outbound")
+            return
         async with self._lock:
             event = next((e for e in self._events if e["uid"] == uid), None)
             if event is None or not uid.startswith(self._vehicle_id + ":") or recurrence_range:
@@ -290,16 +331,22 @@ class DepartureCalendar(CalendarEntity):
             if occurrence.start <= now:
                 continue
             event = settings[occurrence.uid]
-            day = occurrence.recurrence_id
+            paired = bool(event.get("return_time"))
+            leg = self._occurrence_leg(occurrence)
+            day = self._occurrence_anchor(occurrence) if paired else occurrence.recurrence_id
             planned = occurrence.start-timedelta(minutes=event.get("minutes",30))
-            key = occurrence.uid+"|"+(day or occurrence.start.isoformat())
-            status = ("cancelled" if day and day in event.get("cancelled_dates",[]) else
+            key = occurrence.uid+"|"+(occurrence.recurrence_id or occurrence.start.isoformat())
+            cancelled = day and (day in event.get("cancelled_dates", []) or day in event.get(f"cancelled_{leg}_dates", []))
+            status = ("cancelled" if cancelled else
                       "disabled" if not event.get("enabled",True) else
                       "paused" if day and event.get("paused_from") and event.get("paused_until")
                       and event["paused_from"] <= day <= event["paused_until"] else "scheduled")
-            rows.append({"uid":occurrence.uid,"recurrence_id":day,"summary":occurrence.summary,
+            row = {"uid":occurrence.uid,"recurrence_id":day,"summary":occurrence.summary,
                 "departure":occurrence.start.isoformat(),"status":status,
-                "editable":bool(day and planned > now and key not in self._journal)})
+                "editable":bool(day and planned > now and key not in self._journal)}
+            if paired:
+                row.update(leg=leg, occurrence_id=key)
+            rows.append(row)
         # Include the first occurrence of every activity, even if a daily
         # series would otherwise fill the bounded expanded overview.
         # Keep independent bounded windows so suppressed rows never crowd
@@ -310,7 +357,7 @@ class DepartureCalendar(CalendarEntity):
         for group in (active, inactive):
             first = {}
             for row in group:
-                first.setdefault(row["uid"], row)
+                first.setdefault((row["uid"], row.get("leg")), row)
             selected = group[:30]
             for row in first.values():
                 if row not in selected:
@@ -318,7 +365,7 @@ class DepartureCalendar(CalendarEntity):
             visible.extend(selected)
         return sorted(visible,key=lambda r:r["departure"])
 
-    async def control_activity(self, uid, action, day=""):
+    async def control_activity(self, uid, action, day="", leg="both"):
         """Modify future scheduling only; never send a vehicle command."""
         async with self._lock:
             if not self._active or not uid.startswith(self._vehicle_id+":"):
@@ -329,23 +376,47 @@ class DepartureCalendar(CalendarEntity):
             now = dt_util.utcnow()
             today = now.astimezone(self._zone).date()
             updated = dict(event)
+            if action not in ("cancel", "restore") and leg != "both":
+                raise HomeAssistantError("Series actions apply to both legs")
             if action in ("cancel","restore"):
                 try:
                     target = date.fromisoformat(day)
                 except ValueError as exc:
                     raise HomeAssistantError("Invalid occurrence date") from exc
+                paired = bool(event.get("return_time"))
+                if leg not in ("both", "outbound", "return") or (not paired and leg != "both"):
+                    raise HomeAssistantError("Invalid departure leg")
                 lower = datetime.combine(target,datetime.min.time(),self._zone)
-                upper = lower+timedelta(days=1)
-                occurrence = next((o for o in self._calendar_events(lower,upper,include_suppressed=True)
-                    if o.uid == uid and o.recurrence_id == target.isoformat()),None)
-                if (occurrence is None or occurrence.start-timedelta(minutes=event.get("minutes",30)) <= now
-                        or uid+"|"+target.isoformat() in self._journal):
+                upper = lower+timedelta(days=2 if paired else 1)
+                occurrences = [o for o in self._calendar_events(lower,upper,include_suppressed=True)
+                    if o.uid == uid and (self._occurrence_anchor(o) == target.isoformat() if paired else o.recurrence_id == target.isoformat())
+                    and (leg == "both" or self._occurrence_leg(o) == leg)]
+                if (not occurrences or (paired and leg == "both" and len(occurrences) != 2)
+                        or any(o.start-timedelta(minutes=event.get("minutes",30)) <= now
+                            or uid+"|"+(o.recurrence_id or o.start.isoformat()) in self._journal for o in occurrences)):
                     raise HomeAssistantError("occurrence_already_started_or_invalid")
-                dates = set(event.get("cancelled_dates",[]))
-                if action == "cancel":
-                    dates.add(target.isoformat())
+                anchor = target.isoformat()
+                dates = set(event.get("cancelled_dates", []))
+                if not paired:
+                    if action == "cancel":
+                        dates.add(anchor)
+                    else:
+                        dates.discard(anchor)
                 else:
-                    dates.discard(target.isoformat())
+                    outbound = set(event.get("cancelled_outbound_dates", []))
+                    back = set(event.get("cancelled_return_dates", []))
+                    if anchor in dates:
+                        dates.discard(anchor)
+                        outbound.add(anchor)
+                        back.add(anchor)
+                    selected = (outbound, back) if leg == "both" else (outbound,) if leg == "outbound" else (back,)
+                    for cancelled in selected:
+                        if action == "cancel":
+                            cancelled.add(anchor)
+                        else:
+                            cancelled.discard(anchor)
+                    updated["cancelled_outbound_dates"] = sorted(outbound)
+                    updated["cancelled_return_dates"] = sorted(back)
                 updated["cancelled_dates"] = sorted(dates)
             elif action == "pause":
                 try:
@@ -402,6 +473,18 @@ class DepartureCalendar(CalendarEntity):
             raise HomeAssistantError("invalid_planning_duration")
         threshold = now + timedelta(seconds=SCHEDULING_MARGIN_SECONDS)
         departure = datetime.fromisoformat(event["start"])
+        if event.get("return_time") and not event.get("weekdays"):
+            schedule = self._schedule(event, include_suppressed=True)
+            occurrences = next_departures(self._profile, (schedule,), departure-timedelta(days=1),
+                norwegian_holidays, limit=2, horizon_days=3)
+            if len(occurrences) != 2:
+                raise HomeAssistantError("invalid_return_departure")
+            if any(o.departure <= now for o in occurrences):
+                raise HomeAssistantError("departure_in_past")
+            if any(o.start < threshold for o in occurrences):
+                raise HomeAssistantError("start_too_early")
+            return {"departure": occurrences[0].departure.isoformat(), "planned_start": occurrences[0].start.isoformat(),
+                    "return_departure": occurrences[1].departure.isoformat(), "return_planned_start": occurrences[1].start.isoformat()}
         if not event.get("weekdays"):
             if departure <= now:
                 raise HomeAssistantError("departure_in_past")
@@ -409,21 +492,21 @@ class DepartureCalendar(CalendarEntity):
             if planned_start < threshold:
                 raise HomeAssistantError("start_too_early")
             return {"departure": departure.isoformat(), "planned_start": planned_start.isoformat()}
-        local = departure.astimezone(self._zone)
-        schedule = Schedule(self._vehicle_id, event["uid"], local.date(), local.time(),
-            temperature=event.get("temperature", self.default_temperature()), minutes=minutes,
-            weekdays=frozenset(event["weekdays"]),
-            end_date=date.fromisoformat(event["end_date"]) if event.get("end_date") else None,
-            holiday_policy=event.get("holiday_policy", "skip_all"),
-            allowed_holidays=frozenset(event.get("allowed_holidays", [])),
-            cancelled_dates=frozenset(date.fromisoformat(d) for d in event.get("cancelled_dates", [])), paused_from=date.fromisoformat(event["paused_from"]) if event.get("paused_from") else None, paused_until=date.fromisoformat(event["paused_until"]) if event.get("paused_until") else None)
+        schedule = self._schedule(event)
         occurrences = next_departures(self._profile, (schedule,),
             threshold + timedelta(minutes=minutes) - timedelta(microseconds=1),
-            norwegian_holidays, limit=1)
+            norwegian_holidays, limit=3 if schedule.return_time else 1)
         if not occurrences:
             raise HomeAssistantError("no_future_occurrence")
         first = occurrences[0]
-        return {"departure": first.departure.isoformat(), "planned_start": first.start.isoformat()}
+        result = {"departure": first.departure.isoformat(), "planned_start": first.start.isoformat()}
+        if schedule.return_time:
+            result["first_leg"] = first.leg
+            if first.leg == "outbound":
+                back = next((o for o in occurrences if o.leg == "return" and o.original_date == first.original_date), None)
+                if back:
+                    result.update(return_departure=back.departure.isoformat(), return_planned_start=back.start.isoformat())
+        return result
 
     def ordered_activities(self):
         # Legacy records have no creation timestamp. Preserve their relative
@@ -447,7 +530,7 @@ class DepartureCalendar(CalendarEntity):
         remaining = [event for event in self._events
                      if event.get("weekdays") or event.get("rrule")
                      or event["uid"] in protected
-                     or datetime.fromisoformat(event["start"]) > cutoff]
+                     or datetime.fromisoformat(event["start"]) + timedelta(days=event.get("return_day_offset", 0) if event.get("return_time") else 0) > cutoff]
         if len(remaining) != len(self._events):
             await self._save(remaining)
 
@@ -482,7 +565,43 @@ class DepartureCalendar(CalendarEntity):
             self.validate_planning(next(e for e in updated if e["uid"] == uid))
             await self._save(updated)
 
-    async def save_departure(self, uid, summary, start_date, departure_time, weekdays, end_date, temperature, minutes, enabled, holiday_policy, allowed_holidays, ambient_override=None):
+    def apply_return_options(self, event, return_time=None, return_day_offset=None):
+        """Missing fields preserve existing data; explicit empty clock removes return."""
+        if return_time is None and return_day_offset is None:
+            return
+        if return_time == "":
+            if return_day_offset not in (None, 0):
+                raise HomeAssistantError("Invalid return day offset")
+            if event.get("return_time"):
+                outbound = set(event.pop("cancelled_outbound_dates", [])) | set(event.get("cancelled_dates", []))
+                if event.get("weekdays"):
+                    if outbound:
+                        event["cancelled_dates"] = sorted(outbound)
+                elif datetime.fromisoformat(event["start"]).astimezone(self._zone).date().isoformat() in outbound:
+                    event["enabled"] = False
+                    event.pop("cancelled_dates", None)
+            event.pop("cancelled_return_dates", None)
+            event.pop("return_time", None)
+            event.pop("return_day_offset", None)
+            return
+        if return_time is not None:
+            try:
+                clock = time.fromisoformat(return_time)
+                if clock.tzinfo is not None:
+                    raise ValueError("Return time must be local")
+            except (ValueError, TypeError) as exc:
+                raise HomeAssistantError("Invalid return time") from exc
+            event["return_time"] = clock.isoformat()
+        if return_day_offset is not None:
+            if type(return_day_offset) is not int or return_day_offset not in (0, 1):
+                raise HomeAssistantError("Invalid return day offset")
+            event["return_day_offset"] = return_day_offset
+        try:
+            self._schedule(event)
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise HomeAssistantError(str(exc)) from exc
+
+    async def save_departure(self, uid, summary, start_date, departure_time, weekdays, end_date, temperature, minutes, enabled, holiday_policy, allowed_holidays, ambient_override=None, return_time=None, return_day_offset=None):
         if ambient_override is not None and type(ambient_override) is not bool:
             raise HomeAssistantError("Invalid temperature override")
         from math import isfinite
@@ -512,6 +631,11 @@ class DepartureCalendar(CalendarEntity):
                 raise HomeAssistantError("Unknown departure")
             identity = uid or f"{self._vehicle_id}:{uuid4()}"
             event = dict(previous or {}, ambient_override=(previous or {}).get("ambient_override", False) if ambient_override is None else ambient_override, uid=identity, summary=summary.strip() or "Planned departure", start=start.isoformat(), end=(start+timedelta(minutes=1)).isoformat(), weekdays=sorted(set(weekdays)), end_date=end_date or None, temperature=temperature, minutes=minutes, enabled=enabled, holiday_policy=holiday_policy, allowed_holidays=allowed_holidays)
+            self.apply_return_options(event, return_time, return_day_offset)
+            try:
+                self._schedule(event)
+            except (ValueError, TypeError, OverflowError) as exc:
+                raise HomeAssistantError(str(exc)) from exc
             if previous is None:
                 event["created_at"] = dt_util.utcnow().isoformat()
             if weekdays:
@@ -522,7 +646,9 @@ class DepartureCalendar(CalendarEntity):
                 event.pop("paused_from", None)
                 event.pop("paused_until", None)
             if previous and (previous["start"] != event["start"] or previous.get("weekdays", []) != event["weekdays"]):
-                event["cancelled_dates"] = []
+                for field in ("cancelled_dates", "cancelled_outbound_dates", "cancelled_return_dates"):
+                    if field in event or field == "cancelled_dates":
+                        event[field] = []
             self.validate_planning(event)
             await self._save([event if e["uid"] == identity else e for e in self._events] if previous else [*self._events, event])
 

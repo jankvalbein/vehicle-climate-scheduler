@@ -29,8 +29,19 @@ class Schedule:
     cancelled_dates: frozenset[date] = frozenset()
     paused_from: date | None = None
     paused_until: date | None = None
+    return_time: time | None = None
+    return_day_offset: int = 0
+    cancelled_outbound_dates: frozenset[date] = frozenset()
+    cancelled_return_dates: frozenset[date] = frozenset()
 
     def __post_init__(self):
+        if type(self.return_day_offset) is not int or self.return_day_offset not in (0, 1):
+            raise ValueError('Invalid return day offset')
+        if self.return_time is None:
+            if self.return_day_offset or self.cancelled_outbound_dates or self.cancelled_return_dates:
+                raise ValueError('Return options require a return departure')
+        elif self.return_time.tzinfo is not None or (self.return_day_offset == 0 and self.return_time <= self.departure_time):
+            raise ValueError('Return must depart after outbound in local time')
         if not self.vehicle_id or not self.schedule_id or self.minutes <= 0:
             raise ValueError('Invalid identity or duration')
         if self.departure_time.tzinfo is not None or self.end_date is not None and self.end_date < self.start_date:
@@ -50,10 +61,13 @@ class Occurrence:
     departure: datetime
     start: datetime
     temperature: float
+    leg: Literal['outbound', 'return'] = 'outbound'
 
     @property
     def key(self):
-        return self.vehicle_id, self.schedule_id, self.original_date
+        # Keep the existing key for outbound/legacy occurrences across upgrades.
+        base = self.vehicle_id, self.schedule_id, self.original_date
+        return base if self.leg == 'outbound' else (*base, 'return')
 
 def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: datetime,
                     holidays: HolidayLookup, limit: int = 5, horizon_days: int = 3660) -> tuple[Occurrence, ...]:
@@ -72,18 +86,27 @@ def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: da
     for s in schedules:
         if not s.enabled:
             continue
-        day = max(first, s.start_date)
-        end = min(last, s.end_date or last, s.start_date if s.weekdays is None else last)
-        count = 0
-        while day <= end and count < limit:
-            if (s.paused_from is None or not s.paused_from <= day <= s.paused_until) and day not in s.cancelled_dates and (s.weekdays is None or day.isoweekday() in s.weekdays):
-                local = datetime.combine(day, s.departure_time, zone)
-                departure = local.astimezone(UTC)
-                valid = departure.astimezone(zone).replace(tzinfo=None) == local.replace(tzinfo=None)
-                if valid and departure > after:
-                    effective = (holidays(day) - profile.ignored_holidays) if s.weekdays is not None and s.holiday_policy != 'include_all' else frozenset()
-                    if not effective or s.holiday_policy == 'skip_except_selected' and effective <= s.allowed_holidays:
-                        result.append(Occurrence(profile.vehicle_id, s.schedule_id, day, departure, departure - timedelta(minutes=s.minutes), s.temperature))
-                        count += 1
-            day += timedelta(days=1)
-    return tuple(sorted(result, key=lambda o: (o.departure, o.schedule_id))[:limit])
+        # Recurrence, pause, whole-activity cancellation and holiday policy use
+        # the outbound date as the shared occurrence anchor, even overnight.
+        # Enumerate each leg separately so an overnight return cannot obscure
+        # a nearer outbound departure when the caller requests a small limit.
+        legs = [('outbound', s.departure_time, 0, s.cancelled_outbound_dates)]
+        if s.return_time is not None:
+            legs.append(('return', s.return_time, s.return_day_offset, s.cancelled_return_dates))
+        for leg, clock, offset, cancelled in legs:
+            shift = timedelta(days=offset)
+            day = max(first - shift, s.start_date)
+            end = min(last - shift, s.end_date or last, s.start_date if s.weekdays is None else last)
+            count = 0
+            while day <= end and count < limit:
+                if (s.paused_from is None or not s.paused_from <= day <= s.paused_until) and day not in s.cancelled_dates and day not in cancelled and (s.weekdays is None or day.isoweekday() in s.weekdays):
+                    local = datetime.combine(day + shift, clock, zone)
+                    departure = local.astimezone(UTC)
+                    valid = departure.astimezone(zone).replace(tzinfo=None) == local.replace(tzinfo=None)
+                    if valid and departure > after:
+                        effective = (holidays(day) - profile.ignored_holidays) if s.weekdays is not None and s.holiday_policy != 'include_all' else frozenset()
+                        if not effective or s.holiday_policy == 'skip_except_selected' and effective <= s.allowed_holidays:
+                            result.append(Occurrence(profile.vehicle_id, s.schedule_id, day, departure, departure - timedelta(minutes=s.minutes), s.temperature, leg))
+                            count += 1
+                day += timedelta(days=1)
+    return tuple(sorted(result, key=lambda o: (o.departure, o.schedule_id, o.leg))[:limit])
