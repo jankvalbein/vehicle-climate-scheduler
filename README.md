@@ -1,5 +1,7 @@
 # Vehicle Climate Scheduler (VCS)
 
+![Vehicle Climate Scheduler — smart climate scheduling for Home Assistant](docs/assets/banner.jpg)
+
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
 **Release status:** Version 0.1.18 is published and has passed the owner's local Marketplace upgrade acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
