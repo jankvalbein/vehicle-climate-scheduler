@@ -70,6 +70,12 @@ Please include:
 
 Do not post credentials, tokens, VINs, registration numbers, personal addresses, GPS coordinates, or unredacted diagnostics. Do not enable physical control on an unsupported vehicle just to collect this information.
 
+### Contributing translations
+
+The card's source dictionaries are in `frontend_translations/`; Home Assistant's native configuration strings are in `custom_components/vehicle_climate_scheduler/translations/`. The dashboard follows the current user's Home Assistant language, using English for unsupported languages (Norwegian aliases use Bokmål). Date and time presentation continues to use the user's regional settings and vehicle timezone. Additional language support is under development.
+
+For a new locale, copy both English dictionaries, translate the values (not the keys), and retain all named placeholders such as `{date}`. Run `python tools/sync_frontend_locales.py` to regenerate the bundled card, then `python -m unittest discover -s tests -v`. The browser tests cover language switching and fallbacks. The generated card is bundled locally; no runtime translation service is used. Submit translation corrections via GitHub issues or pull requests. User-authored activity names and technical diagnostics are not translated.
+
 ## License
 
 VCS software and original project documentation are licensed under the [MIT License](LICENSE), approved by the owner. Third-party material and weather data remain subject to their own terms. The public repository is separate from the private development archive.

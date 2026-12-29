@@ -297,3 +297,29 @@ test("permanent removal of disabled round-trip series requires explicit scope an
   await page.getByRole("button",{name:"Historikk",exact:true}).click();
   await expect(page.getByText("Klimatisering rapportert avslått")).toBeVisible();
 });
+
+test("per-user language follows HA locale, regional variants and English fallback without changing activity names",async({page})=>{
+  await setup(page,390);
+  const changeLanguage=async(language)=>page.evaluate(language=>{
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language}};
+  },language);
+  await expect(page.getByRole("button",{name:"Avreiser",exact:true})).toBeVisible();
+  for(const language of ["en-GB","nl-NL","invalid_locale!"]){
+    await changeLanguage(language);
+    await expect(page.getByRole("button",{name:"Departures",exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Activities",exact:true}).click();
+    await expect(page.getByText("En lang aktivitet for testing på smale skjermer",{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Holidays",exact:true}).click();
+    await expect(page.getByText(/Christmas Day/)).toBeVisible();
+    await page.getByRole("button",{name:"Departures",exact:true}).click();
+  }
+  for(const language of ["NB_no","nn-NO","no"]){
+    await changeLanguage(language);
+    await expect(page.getByRole("button",{name:"Avreiser",exact:true})).toBeVisible();
+  }
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten",exact:true}).click();
+  await expect(page.locator(".undo-notice")).toContainText(/Forekomsten .* er avlyst\./);
+});
