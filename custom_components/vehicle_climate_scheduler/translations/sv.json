@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till bilprofil",
+        "description": "Välj en bil eller skapa en simuleringsprofil. Inga fysiska kommandon skickas.",
+        "data": {
+          "name": "Bilens namn",
+          "entity_id": "Fordon",
+          "confirmed": "Jag bekräftar rätt fordon och elektrisk kupéklimatisering"
+        }
+      },
+      "reconfigure": {
+        "title": "Ändra klimatkoppling",
+        "description": "Välj rätt fordon. Kalender och historik bevaras.",
+        "data": {
+          "entity_id": "Fordon",
+          "confirmed": "Jag bekräftar rätt fordon och elektrisk kupéklimatisering"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Ange bilens namn",
+      "confirm_vehicle": "Bekräfta fordonet",
+      "invalid_vehicle": "Fordonet är otillgängligt eller redan tilldelat",
+      "invalid_limits": "Kontrollera temperaturgränser och steg",
+      "incompatible_limits": "Gränserna är inte förenliga med fordonet eller befintliga aktiviteter"
+    },
+    "abort": {
+      "reconfigure_successful": "Klimatkopplingen har uppdaterats",
+      "legacy_binding_unavailable": "En äldre bilprofil kunde inte verifieras. Fordonstilldelning blockeras för att förhindra dubbla kopplingar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bilinställningar",
+        "description": "Tekniska inställningar. Fysisk schemastyrning är en pilot för officiella Škoda-integrationen. Den inbyggda säkerhetsspärren är aktiverad från början. Det senast uttryckligen valda tillståndet sparas per bil och bevaras vid omstart och omladdning. Byte av fordon aktiverar spärren igen. Upphäv spärren endast efter kontroll av fordonet. En valfri extern säkerhetssensor lägger till ett villkor: endast av tillåter styrning. En känd fordonsposition bevisar inte säker parkering. Kontrollera osäkra klimatsessioner manuellt. Officiella Škoda-integrationen: 10–30 minuter och upp till 6 minuter för statusbekräftelse.\n\nAnslutet fordon: {vehicle}\nRapporterat temperaturintervall: {reported_min}–{reported_max} °C. Rapporterat steg: {reported_step}.\nByt fordon via Konfigurera om i profilens trepunktsmeny.\n\nTidigare godkännande av fysisk styrning behålls för samma fordon och säkerhetssensor. Temperaturregel: välj alltid klimatisera, fast källa, HA-zoner eller automatisk MET-prognos. Relevanta temperaturinställningar visas i nästa steg.",
+        "data": {
+          "minimum": "Lägsta temperatur (°C)",
+          "maximum": "Högsta temperatur (°C)",
+          "step": "Temperatursteg (°C)",
+          "mode": "Driftläge",
+          "default_temperature": "Standardtemperatur (°C)",
+          "default_minutes": "Standardtid för klimatisering (minuter)",
+          "country": "Land",
+          "timezone": "Tidszon (IANA, t.ex. Europe/Oslo)",
+          "live_guard": "Extern säkerhetssensor (valfri extra begränsning)",
+          "live_confirmed": "Jag godkänner fysisk schemastyrning och automatiskt stopp med angivna begränsningar",
+          "ambient_mode": "Temperaturregel"
+        }
+      },
+      "ambient_zones": {
+        "title": "Temperaturkällor per zon",
+        "description": "Välj en lokal temperaturkälla för varje relevant HA-zon. Utanför tilldelade zoner hoppas klimatisering över. Inga externa väderförfrågningar."
+      },
+      "ambient_fixed": {
+        "title": "Fast temperaturkälla",
+        "description": "Välj en väderenhet eller en sensor som faktiskt mäter utetemperatur. Väderenheter visas först. Den valda källan används oavsett fordonets position. Exempel: mål 23 °C och tolerans 10 °C gör att klimatisering hoppas över vid utetemperaturer från 13 till 33 °C inklusive gränserna. Utetemperatur är inte kupétemperatur. Utan giltiga data hoppas klimatiseringen över. Överstyrning per aktivitet åsidosätter endast temperaturregeln.",
+        "data": {
+          "ambient_entity": "Temperaturkälla",
+          "ambient_tolerance": "Temperaturtolerans (°C)"
+        }
+      },
+      "ambient_zone_settings": {
+        "title": "Temperaturregel för HA-zon",
+        "description": "Exempel: mål 23 °C och tolerans 10 °C gör att klimatisering hoppas över vid utetemperaturer från 13 till 33 °C inklusive gränserna. Utetemperatur är inte kupétemperatur. Utan giltiga data hoppas klimatiseringen över. Överstyrning per aktivitet åsidosätter endast temperaturregeln.",
+        "data": {
+          "ambient_tolerance": "Temperaturtolerans (°C)"
+        }
+      },
+      "ambient_met": {
+        "title": "Automatiskt väder vid fordonets position",
+        "description": "MET tillhandahåller prognosdata för fordonets senast rapporterade position. MET tar emot avrundade koordinater och den publika IP-adressen. Avrundade koordinater och prognoser lagras lokalt i cacheminnet. Inga fordonsidentifierare skickas. Läs [användarvillkoren]({met_terms_url}). Väderdata från Meteorologisk institutt (CC BY 4.0). Exempel: mål 23 °C och tolerans 10 °C gör att klimatisering hoppas över vid utetemperaturer från 13 till 33 °C inklusive gränserna. Utetemperatur är inte kupétemperatur. Utan giltiga data hoppas klimatiseringen över. Överstyrning per aktivitet åsidosätter endast temperaturregeln.",
+        "data": {
+          "met_confirmed": "Jag godkänner villkoren och tillåter externa väderförfrågningar för detta fordon",
+          "ambient_tolerance": "Temperaturtolerans (°C)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Ange bilens namn",
+      "confirm_vehicle": "Bekräfta fordonet",
+      "invalid_vehicle": "Fordonet är otillgängligt eller redan tilldelat",
+      "invalid_limits": "Kontrollera temperaturgränser och steg",
+      "incompatible_limits": "Gränserna är inte förenliga med fordonet eller befintliga aktiviteter",
+      "invalid_duration": "Varaktigheten måste vara mellan 1 och 120 minuter",
+      "invalid_timezone": "Ogiltig tidszon",
+      "timezone_has_events": "Tidszonen kan inte ändras när profilen har aktiviteter.",
+      "live_requirements": "Fysisk schemastyrning kräver en Škoda-integration som stöds, uttrycklig bekräftelse och en giltig extern säkerhetssensor om en sådan har valts.",
+      "physical_duration": "Fysisk varaktighet måste vara 10–30 minuter för officiella Škoda-integrationen.",
+      "ambient_invalid_mode": "Ogiltigt temperaturläge.",
+      "ambient_invalid_tolerance": "Välj en tolerans från 0 till 30 °C.",
+      "ambient_invalid_source": "Välj en tillgänglig temperaturkälla.",
+      "ambient_no_tracker": "Ingen entydig fordonsspårare hittades.",
+      "ambient_invalid_mapping": "Välj minst en giltig zon och temperaturkälla.",
+      "met_consent_required": "Godkänn externa väderförfrågningar för att aktivera MET."
+    },
+    "abort": {
+      "profile_unavailable": "Bilprofilen är inte inläst"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Schemastatus",
+        "state": {
+          "setup_only": "Inte aktiverad",
+          "simulation": "Simulering",
+          "preview": "Adaptertest",
+          "live": "Fysisk schemastyrning"
+        }
+      },
+      "next_departure": {
+        "name": "Nästa avresa"
+      },
+      "next_climate_start": {
+        "name": "Nästa klimatstart"
+      },
+      "operating_mode": {
+        "name": "Driftläge",
+        "state": {
+          "off": "Inaktiverad",
+          "simulation": "Simulering",
+          "preview": "Adaptertest",
+          "live": "Fysisk schemastyrning"
+        }
+      },
+      "session_status": {
+        "name": "Klimatsessionens status",
+        "state": {
+          "idle": "Ingen aktiv VCS-session",
+          "start_pending": "Start väntar",
+          "reported_active": "Klimatisering rapporterad aktiv",
+          "stop_pending": "Stopp väntar",
+          "uncertain": "Osäkert – kontrollera bilen"
+        }
+      }
+    },
+    "switch": {
+      "safety_inhibit": {
+        "name": "Säkerhetsspärr"
+      }
+    }
+  }
+}

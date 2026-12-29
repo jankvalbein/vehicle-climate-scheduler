@@ -1,0 +1,146 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fahrzeugprofil hinzufügen",
+        "description": "Fahrzeug auswählen oder ein Simulationsprofil erstellen. Es werden keine physischen Befehle gesendet.",
+        "data": {
+          "name": "Fahrzeugname",
+          "entity_id": "Fahrzeug",
+          "confirmed": "Ich bestätige das richtige Fahrzeug und die elektrische Innenraumklimatisierung"
+        }
+      },
+      "reconfigure": {
+        "title": "Klimaanbindung ändern",
+        "description": "Das richtige Fahrzeug auswählen. Kalender und Verlauf bleiben erhalten.",
+        "data": {
+          "entity_id": "Fahrzeug",
+          "confirmed": "Ich bestätige das richtige Fahrzeug und die elektrische Innenraumklimatisierung"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Fahrzeugnamen eingeben",
+      "confirm_vehicle": "Fahrzeug bestätigen",
+      "invalid_vehicle": "Fahrzeug nicht verfügbar oder bereits zugeordnet",
+      "invalid_limits": "Temperaturgrenzen und Schrittweite prüfen",
+      "incompatible_limits": "Grenzwerte sind mit Fahrzeug oder bestehenden Aktivitäten nicht kompatibel"
+    },
+    "abort": {
+      "reconfigure_successful": "Klimaanbindung aktualisiert",
+      "legacy_binding_unavailable": "Ein älteres Fahrzeugprofil konnte nicht überprüft werden. Die Fahrzeugzuordnung ist gesperrt, um doppelte Anbindungen zu verhindern."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Fahrzeugeinstellungen",
+        "description": "Technische Einstellungen. Physische Kalendersteuerung ist ein Pilotprojekt für die offizielle Škoda-Integration. Die integrierte Sicherheitssperre ist zunächst aktiv. Der zuletzt ausdrücklich gewählte Zustand wird pro Fahrzeug gespeichert und bleibt bei Neustart oder Neuladen erhalten. Ein Fahrzeugwechsel aktiviert die Sperre erneut. Die Sperre erst nach Prüfung des Fahrzeugs aufheben. Ein optionaler externer Sicherheitssensor bietet eine zusätzliche Einschränkung: Nur der Zustand aus erlaubt die Steuerung. Ein bekannter Standort beweist nicht, dass das Fahrzeug sicher geparkt ist. Ungewisse Klimatisierungssitzungen manuell prüfen. Offizielle Škoda-Integration: 10–30 Minuten und bis zu 6 Minuten für die Statusbestätigung.\n\nVerbundenes Fahrzeug: {vehicle}\nGemeldeter Temperaturbereich: {reported_min}–{reported_max} °C. Gemeldete Schrittweite: {reported_step}.\nZum Fahrzeugwechsel im Drei-Punkte-Menü des Profils Neu konfigurieren wählen.\n\nDie bisherige Genehmigung der physischen Steuerung bleibt für dasselbe Fahrzeug und denselben Sicherheitssensor erhalten. Temperaturregel: immer klimatisieren, feste Quelle, HA-Zonen oder automatische MET-Prognose wählen. Die relevanten Temperatureinstellungen erscheinen im nächsten Schritt.",
+        "data": {
+          "minimum": "Mindesttemperatur (°C)",
+          "maximum": "Höchsttemperatur (°C)",
+          "step": "Temperaturschritt (°C)",
+          "mode": "Betriebsmodus",
+          "default_temperature": "Standardtemperatur (°C)",
+          "default_minutes": "Standarddauer der Klimatisierung (Minuten)",
+          "country": "Land",
+          "timezone": "Zeitzone (IANA, z. B. Europe/Oslo)",
+          "live_guard": "Externer Sicherheitssensor (optionale zusätzliche Einschränkung)",
+          "live_confirmed": "Ich genehmige die physische Steuerung und den automatischen Stopp mit den genannten Einschränkungen",
+          "ambient_mode": "Temperaturregel"
+        }
+      },
+      "ambient_zones": {
+        "title": "Temperaturquellen pro Zone",
+        "description": "Für jede relevante HA-Zone eine lokale Temperaturquelle auswählen. Außerhalb zugeordneter Zonen wird die Klimatisierung übersprungen. Keine externen Wetterabfragen."
+      },
+      "ambient_fixed": {
+        "title": "Feste Temperaturquelle",
+        "description": "Eine Wetterentität oder einen Sensor auswählen, der tatsächlich die Außentemperatur misst. Wetterentitäten werden zuerst angezeigt. Die gewählte Quelle wird unabhängig vom Fahrzeugstandort verwendet. Beispiel: Bei einer Zieltemperatur von 23 °C und einer Toleranz von 10 °C wird die Klimatisierung bei Außentemperaturen von 13 bis einschließlich 33 °C übersprungen. Außentemperatur ist nicht Innenraumtemperatur. Ohne gültige Daten wird die Klimatisierung übersprungen. Die Übersteuerung pro Aktivität umgeht nur die Temperaturregel.",
+        "data": {
+          "ambient_entity": "Temperaturquelle",
+          "ambient_tolerance": "Temperaturtoleranz (°C)"
+        }
+      },
+      "ambient_zone_settings": {
+        "title": "Temperaturregel für HA-Zone",
+        "description": "Beispiel: Bei einer Zieltemperatur von 23 °C und einer Toleranz von 10 °C wird die Klimatisierung bei Außentemperaturen von 13 bis einschließlich 33 °C übersprungen. Außentemperatur ist nicht Innenraumtemperatur. Ohne gültige Daten wird die Klimatisierung übersprungen. Die Übersteuerung pro Aktivität umgeht nur die Temperaturregel.",
+        "data": {
+          "ambient_tolerance": "Temperaturtoleranz (°C)"
+        }
+      },
+      "ambient_met": {
+        "title": "Automatisches Wetter am Fahrzeugstandort",
+        "description": "MET liefert Prognosedaten für den zuletzt gemeldeten Fahrzeugstandort. MET erhält gerundete Koordinaten und die öffentliche IP-Adresse. Gerundete Koordinaten und Prognosen werden lokal zwischengespeichert. Es werden keine Fahrzeugkennungen gesendet. Die [Nutzungsbedingungen]({met_terms_url}) lesen. Wetterdaten vom Norwegischen Meteorologischen Institut (CC BY 4.0). Beispiel: Bei einer Zieltemperatur von 23 °C und einer Toleranz von 10 °C wird die Klimatisierung bei Außentemperaturen von 13 bis einschließlich 33 °C übersprungen. Außentemperatur ist nicht Innenraumtemperatur. Ohne gültige Daten wird die Klimatisierung übersprungen. Die Übersteuerung pro Aktivität umgeht nur die Temperaturregel.",
+        "data": {
+          "met_confirmed": "Ich akzeptiere die Bedingungen und genehmige externe Wetterabfragen für dieses Fahrzeug",
+          "ambient_tolerance": "Temperaturtoleranz (°C)"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Fahrzeugnamen eingeben",
+      "confirm_vehicle": "Fahrzeug bestätigen",
+      "invalid_vehicle": "Fahrzeug nicht verfügbar oder bereits zugeordnet",
+      "invalid_limits": "Temperaturgrenzen und Schrittweite prüfen",
+      "incompatible_limits": "Grenzwerte sind mit Fahrzeug oder bestehenden Aktivitäten nicht kompatibel",
+      "invalid_duration": "Dauer muss zwischen 1 und 120 Minuten liegen",
+      "invalid_timezone": "Ungültige Zeitzone",
+      "timezone_has_events": "Zeitzone kann nicht geändert werden, solange das Profil Aktivitäten enthält.",
+      "live_requirements": "Physische Steuerung erfordert eine unterstützte Škoda-Integration, eine ausdrückliche Bestätigung und, falls ausgewählt, einen gültigen externen Sicherheitssensor.",
+      "physical_duration": "Dauer der physischen Steuerung für die offizielle Škoda-Integration muss 10–30 Minuten betragen.",
+      "ambient_invalid_mode": "Ungültiger Temperaturmodus.",
+      "ambient_invalid_tolerance": "Toleranz von 0 bis 30 °C auswählen.",
+      "ambient_invalid_source": "Verfügbare Temperaturquelle auswählen.",
+      "ambient_no_tracker": "Kein eindeutiger Fahrzeugtracker gefunden.",
+      "ambient_invalid_mapping": "Mindestens eine gültige Zone und Temperaturquelle auswählen.",
+      "met_consent_required": "Externe Wetterabfragen genehmigen, um MET zu aktivieren."
+    },
+    "abort": {
+      "profile_unavailable": "Fahrzeugprofil nicht geladen"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Planungsstatus",
+        "state": {
+          "setup_only": "Nicht aktiviert",
+          "simulation": "Simulation",
+          "preview": "Adaptertest",
+          "live": "Physische Steuerung"
+        }
+      },
+      "next_departure": {
+        "name": "Nächste Abfahrt"
+      },
+      "next_climate_start": {
+        "name": "Nächster Klimatisierungsbeginn"
+      },
+      "operating_mode": {
+        "name": "Betriebsmodus",
+        "state": {
+          "off": "Deaktiviert",
+          "simulation": "Simulation",
+          "preview": "Adaptertest",
+          "live": "Physische Steuerung"
+        }
+      },
+      "session_status": {
+        "name": "Klimatisierungsstatus",
+        "state": {
+          "idle": "Keine aktive VCS-Sitzung",
+          "start_pending": "Start ausstehend",
+          "reported_active": "Klimatisierung als aktiv gemeldet",
+          "stop_pending": "Stopp ausstehend",
+          "uncertain": "Ungewiss – Fahrzeug prüfen"
+        }
+      }
+    },
+    "switch": {
+      "safety_inhibit": {
+        "name": "Sicherheitssperre"
+      }
+    }
+  }
+}

@@ -558,3 +558,26 @@ async def test_overlapping_return_never_preempts_outbound_session(live):
         dispatch.assert_not_awaited()
         stop.assert_not_awaited()
         assert cal._live_session["key"] == outbound_key
+
+async def test_permanent_deletion_does_not_stop_active_session_or_restart_it(live):
+    hass, entry, cal, start, departure = live
+    await start_session(hass, cal, start)
+    uid = cal._events[0]["uid"]
+    row = cal._live_session
+    async def stop(hass, binding, current, permitted):
+        assert current is row
+        assert permitted()
+        return "stop_reported_off"
+    with patch(MODULE+".dispatch.dispatch_climate", new_callable=AsyncMock) as dispatch, patch(MODULE+".dispatch.stop_climate", new_callable=AsyncMock, side_effect=stop) as action:
+        await cal.async_delete_event(uid)
+        action.assert_not_awaited()
+        dispatch.assert_not_awaited()
+        assert cal._live_session is row
+        assert cal._journal[row["key"]] is row
+        assert not cal._events
+        await cal._live_tick(departure)
+        assert action.await_count == 1
+        await cal._live_tick(departure+timedelta(seconds=15))
+        assert action.await_count == 1
+        dispatch.assert_not_awaited()
+    assert cal._journal[row["key"]]["status"] == "stop_reported_off"

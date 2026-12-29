@@ -18,11 +18,16 @@ async function setup(page,width){
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.17",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.18",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
-      if(window.rejectWrite)throw Error("test rejected");
+      if(window.rejectWrite)throw Error(window.writeError||"test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
       if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
+      if(req.type.endsWith("/delete_departure")){
+        profile.events=profile.events.filter(item=>item.uid!==req.uid);
+        profile.next_departures=profile.next_departures.filter(item=>item.uid!==req.uid);
+        profile.management_departures=profile.management_departures.filter(item=>item.uid!==req.uid);
+      }
       if(req.action==="cancel"||req.action==="restore"){
         if(event.return_time){
           for(const leg of req.leg==="both"?["outbound","return"]:[req.leg]){
@@ -86,6 +91,16 @@ test("rejected cancellation does not report success",async({page})=>{
   await page.getByRole("button",{name:/Administrer avreise:/}).click();
   await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
   await expect(page.getByRole("alert")).toHaveText("test rejected");
+  expect(await page.evaluate(()=>window.notices.length)).toBe(0);
+  await expect(page.locator(".undo-notice")).toHaveCount(0);
+});
+test("known backend validation error is localized without reporting success",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>{window.rejectWrite=true;window.writeError="Invalid occurrence date";});
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
+  await expect(page.getByRole("alert")).toHaveText("Ugyldig dato for enkeltforekomst.");
   expect(await page.evaluate(()=>window.notices.length)).toBe(0);
   await expect(page.locator(".undo-notice")).toHaveCount(0);
 });
@@ -185,7 +200,7 @@ async function makeRoundTrip(page,{recurring=true,returnCancelled=false}={}){
     event.return_time="20:15:00";event.return_day_offset=0;event.paused_until=null;
     event.weekdays=recurring?[1,2,3,4,5,6,7]:[];
     event.cancelled_return_dates=returnCancelled?[row.recurrence_id]:[];
-    row.leg="outbound";row.summary=event.summary+" · Utreise";row.status="scheduled";
+    row.leg="outbound";row.activity_summary=event.summary;row.summary=event.summary+" · Utreise";row.status="scheduled";
     const back={...row,leg:"return",summary:event.summary+" · Retur",departure:new Date(Date.parse(row.departure)+6*3600000).toISOString(),status:returnCancelled?"cancelled":"scheduled"};
     p.management_departures.push(back);
     document.querySelector("vehicle-climate-scheduler-card").refresh(true);
@@ -264,4 +279,116 @@ test("cancel both and undo restores both departures without duplicate activities
   await expect(page.getByRole("button",{name:/Administrer avreise: .*Utreise/})).toBeVisible();
   await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
   expect(await page.evaluate(()=>window.testProfile.events.length)).toBe(1);
+});
+
+test("permanent removal of disabled round-trip series requires explicit scope and confirmation",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page);
+  await page.evaluate(()=>{
+    const p=window.testProfile;
+    p.events[0].enabled=false;
+    for(const row of p.management_departures)row.status="disabled";
+    document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await expect(page.getByRole("dialog",{name:"Slette aktivitet?"})).toBeVisible();
+  await expect(page.getByText(/Hele serien og alle planlagte forekomster slettes/)).toBeVisible();
+  await expect(page.getByText(/Sletting kan ikke angres/)).toBeVisible();
+  await page.getByRole("button",{name:"Avbryt",exact:true}).click();
+  expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await page.getByRole("button",{name:"Slett hele serien",exact:true}).click();
+  await expect(page.getByText("Ingen planlagte avreiser",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Vis inaktive avreiser|Skjul inaktive avreiser/})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.requests)).toEqual([{type:"vehicle_climate_scheduler/delete_departure",vehicle_id:"vehicle",uid:"vehicle:weekly"}]);
+  await page.getByRole("button",{name:"Historikk",exact:true}).click();
+  await expect(page.getByText("Klimatisering rapportert avslått")).toBeVisible();
+});
+
+test("per-user language follows HA locale, regional variants and English fallback without changing activity names",async({page})=>{
+  await setup(page,390);
+  const changeLanguage=async(language)=>page.evaluate(language=>{
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language}};
+  },language);
+  await expect(page.getByRole("button",{name:"Avreiser",exact:true})).toBeVisible();
+  for(const language of ["en-GB","nl-NL","invalid_locale!"]){
+    await changeLanguage(language);
+    await expect(page.getByRole("button",{name:"Departures",exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Activities",exact:true}).click();
+    await expect(page.getByText("En lang aktivitet for testing på smale skjermer",{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:"Holidays",exact:true}).click();
+    await expect(page.getByText(/Christmas Day/)).toBeVisible();
+    await page.getByRole("button",{name:"Departures",exact:true}).click();
+  }
+  for(const language of ["NB_no","nn-NO","no"]){
+    await changeLanguage(language);
+    await expect(page.getByRole("button",{name:"Avreiser",exact:true})).toBeVisible();
+  }
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten",exact:true}).click();
+  await expect(page.locator(".undo-notice")).toContainText(/Forekomsten .* er avlyst\./);
+});
+
+for(const language of [
+  {locale:"sv-SE",departures:"Avresor",activities:"Aktiviteter",manage:/Hantera aktivitet:/,deleteSeries:"Ta bort hela serien",confirm:"Ta bort aktivitet?",close:"Stäng",history:"Historik",climateOff:"Klimatisering rapporterad avstängd",holidays:"Helgdagar",christmas:/Juldagen/},
+  {locale:"da-DK",departures:"Afgange",activities:"Aktiviteter",manage:/Administrer aktivitet:/,deleteSeries:"Slet hele serien",confirm:"Slet aktivitet?",close:"Luk",history:"Historik",climateOff:"Klimatisering rapporteret slået fra",holidays:"Helligdage",christmas:/Juledag/},
+  {locale:"de-DE",departures:"Abfahrten",activities:"Aktivitäten",manage:/Aktivität verwalten:/,deleteSeries:"Gesamte Serie löschen",confirm:"Aktivität löschen?",close:"Schließen",history:"Verlauf",climateOff:"Klimatisierung als ausgeschaltet gemeldet",holidays:"Feiertage",christmas:/Erster Weihnachtstag/},
+  {locale:"fr-FR",departures:"Départs",activities:"Activités",manage:/Gérer l’activité :/,deleteSeries:"Supprimer toute la série",confirm:"Supprimer l’activité ?",close:"Fermer",history:"Historique",climateOff:"Climatisation signalée arrêtée",holidays:"Jours fériés",christmas:/Noël/},
+  {locale:"es-ES",departures:"Salidas",activities:"Actividades",manage:/Gestionar actividad:/,deleteSeries:"Eliminar toda la serie",confirm:"¿Eliminar actividad?",close:"Cerrar",history:"Historial",climateOff:"Climatización notificada como apagada",holidays:"Festivos",christmas:/Navidad/},
+  {locale:"it-IT",departures:"Partenze",activities:"Attività",manage:/Gestisci attività:/,deleteSeries:"Elimina l’intera serie",confirm:"Eliminare l’attività?",close:"Chiudi",history:"Cronologia",climateOff:"Climatizzazione segnalata spenta",holidays:"Festività",christmas:/Natale/}
+]){
+  test("localized management and safety status fit at 320px: "+language.locale,async({page})=>{
+    await setup(page,320);
+    await page.evaluate(locale=>{
+      const card=document.querySelector("vehicle-climate-scheduler-card");
+      card.hass={...card._hass,locale:{...card._hass.locale,language:locale}};
+    },language.locale);
+    await expect(page.getByRole("button",{name:language.departures,exact:true})).toBeVisible();
+    await page.getByRole("button",{name:language.activities,exact:true}).click();
+    await page.getByRole("button",{name:language.manage}).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.getByRole("button",{name:language.deleteSeries,exact:true}).click();
+    await expect(page.getByRole("dialog",{name:language.confirm})).toBeVisible();
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:language.history,exact:true}).click();
+    await expect(page.getByText(language.climateOff,{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:language.holidays,exact:true}).click();
+    await expect(page.getByText(language.christmas)).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+  });
+}
+
+test("round-trip labels follow user's language without changing stored history or activity title",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  await page.evaluate(()=>{
+    const p=window.testProfile;
+    p.simulation_log.push({...p.simulation_log[0],summary:p.events[0].summary+" · Retur",activity_summary:p.events[0].summary,leg:"return",recorded_at:new Date(Date.parse(p.simulation_log[0].recorded_at)+1000).toISOString()});
+    p.simulation_log.push({...p.simulation_log[0],summary:"Legacy · Retur",recorded_at:new Date(Date.parse(p.simulation_log[0].recorded_at)+2000).toISOString()});
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language:"de-DE"}};
+    return card.refresh(true);
+  });
+  await expect(page.getByRole("button",{name:/Abfahrt verwalten: .*Hinfahrt/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Abfahrt verwalten: .*Rückfahrt/})).toBeVisible();
+  await page.getByRole("button",{name:"Verlauf",exact:true}).click();
+  await expect(page.getByText("En lang aktivitet for testing på smale skjermer · Rückfahrt",{exact:true})).toBeVisible();
+  await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
+  await page.evaluate(()=>{
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language:"es-ES"}};
+  });
+  await expect(page.getByText("En lang aktivitet for testing på smale skjermer · Regreso",{exact:true})).toBeVisible();
+  await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>window.testProfile.simulation_log[1].summary)).toContain("Retur");
+  expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
 });

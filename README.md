@@ -2,7 +2,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15; full data-preservation and subsequent-update acceptance remain pending. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
+**Release status:** Early public distribution. Installation over an existing deployment via Marketplace was operator-confirmed in 0.1.15. The upgrade from 0.1.15 to 0.1.17, retained data, and round-trip activity management were subsequently operator-confirmed on that deployment. Broader compatibility remains unverified. Physical control is a supervised Škoda pilot, not a general vehicle compatibility guarantee.
 
 ## Features
 
@@ -11,6 +11,8 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Optional round-trip activities with separate outbound and return departures, including a next-day return, in 0.1.17 and later.
 - Date-specific cancellation/restoration for an individual leg or both legs, plus series pause and disable controls.
 - Upcoming departure overview, activity management and decision history.
+- From 0.1.18: permanent activity deletion with confirmation, retaining history; ordinary date-specific cancellations remain reversible.
+- From 0.1.18: dashboard follows the Home Assistant user language (English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian; English fallback). Native calendar generated leg labels use the system language. Translation feedback from fluent speakers is welcome.
 - Optional ambient temperature rules using Home Assistant temperature sources or opt-in MET forecasts.
 - Native per-profile safety inhibit, simulation and adapter preview.
 
@@ -55,6 +57,26 @@ Weather data: Norwegian Meteorological Institute, [CC BY 4.0](https://creativeco
 ## Reporting issues
 
 Report reproducible problems with Home Assistant and VCS versions, operating mode, relevant sanitized log excerpts and steps. Do not post vehicle identifiers, addresses, GPS coordinates, authentication credentials or unredacted diagnostic files.
+
+### Request support for another vehicle
+
+We welcome GitHub [issues](https://github.com/jankvalbein/vehicle-climate-scheduler/issues/new) requesting support for other vehicle makes or Home Assistant vehicle integrations that expose cabin climate controls. A request is not a commitment to implement support or a guarantee of compatibility. Currently, only the official Škoda integration is part of the supervised physical pilot.
+
+Please include:
+
+- Vehicle make, model and model year (not VIN or registration number).
+- Home Assistant and VCS versions; the vehicle integration's name, domain, version and repository/documentation link.
+- Available climate entity types, supported modes, temperature limits, start/stop actions and reported states.
+- If known from prior safe use, how the integration reports start, active state and stop, and any confirmation delays or limitations.
+- Relevant sanitized logs or documentation, and whether there is a safe simulation/test environment.
+
+Do not post credentials, tokens, VINs, registration numbers, personal addresses, GPS coordinates, or unredacted diagnostics. Do not enable physical control on an unsupported vehicle just to collect this information.
+
+### Contributing translations
+
+The card's source dictionaries are in `frontend_translations/`; Home Assistant's native configuration strings are in `custom_components/vehicle_climate_scheduler/translations/`. The dashboard follows the current user's Home Assistant language, using English for unsupported languages (Norwegian aliases use Bokmål). Date and time presentation continues to use the user's regional settings and vehicle timezone. The new language catalog currently includes English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian. Translations have automated consistency checks; fluent-speaker reviews and corrections are welcome via GitHub.
+
+For a new locale, copy both English dictionaries, translate the values (not the keys), and retain all named placeholders such as `{date}`. Run `python tools/sync_frontend_locales.py` to regenerate the bundled card, then `python -m unittest discover -s tests -v`. The browser tests cover language switching and fallbacks. The generated card is bundled locally; no runtime translation service is used. Submit translation corrections via GitHub issues or pull requests. User-authored activity names and technical diagnostics are not translated.
 
 ## License
 

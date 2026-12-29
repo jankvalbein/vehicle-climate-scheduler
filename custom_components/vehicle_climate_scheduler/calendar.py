@@ -12,7 +12,8 @@ from .const import DOMAIN
 from .safety import SafetyControl, guard_permits
 from .dispatch import PHYSICAL_PROVIDERS, physical_duration_valid, climate_reported_off, duration_limits, SCHEDULING_MARGIN_SECONDS
 from homeassistant.helpers.event import async_track_time_interval
-from .simulation import due_records
+from .simulation import due_records, occurrence_display_metadata
+from .localization import leg_label
 from .recurrence import Profile, Schedule, next_departures
 from .holidays_no import norwegian_holidays, holidays_for_year
 
@@ -170,8 +171,7 @@ class DepartureCalendar(CalendarEntity):
                         identity = o.original_date.isoformat() + "|return"
                     summary = e["summary"]
                     if e.get("return_time"):
-                        norwegian = self.hass.config.language.split("-")[0] in ("nb", "nn", "no")
-                        label = ("Retur" if norwegian else "Return") if o.leg == "return" else ("Utreise" if norwegian else "Outbound")
+                        label = leg_label(self.hass.config.language, o.leg)
                         summary = f"{summary} · {label}"
                     result.append(CalendarEvent(start=o.departure, end=o.departure+timedelta(minutes=1),
                         summary=summary, uid=e["uid"], recurrence_id=identity,
@@ -345,7 +345,7 @@ class DepartureCalendar(CalendarEntity):
                 "departure":occurrence.start.isoformat(),"status":status,
                 "editable":bool(day and planned > now and key not in self._journal)}
             if paired:
-                row.update(leg=leg, occurrence_id=key)
+                row.update(occurrence_display_metadata(occurrence, event), occurrence_id=key)
             rows.append(row)
         # Include the first occurrence of every activity, even if a daily
         # series would otherwise fill the bounded expanded overview.
@@ -795,7 +795,7 @@ class DepartureCalendar(CalendarEntity):
             config = settings[event.uid]
             start = event.start - timedelta(minutes=config.get("minutes", 30))
             key = event.uid + "|" + (event.recurrence_id or event.start.isoformat())
-            info = {"summary": event.summary, "departure": event.start.isoformat(), "planned_start": start.isoformat(), "temperature": config.get("temperature", 21.0), "minutes": config.get("minutes", 30)}
+            info = {"summary": event.summary, "departure": event.start.isoformat(), "planned_start": start.isoformat(), "temperature": config.get("temperature", 21.0), "minutes": config.get("minutes", 30), **occurrence_display_metadata(event, config)}
             if key in self._journal and self._journal[key]["status"] == "simulated" and start <= now:
                 row = self._journal[key]
                 active.append(dict(info, temperature=row["temperature"], recorded_at=row["recorded_at"], status="running", remaining_minutes=max(0, int((event.start-now).total_seconds()+59)//60)))
@@ -970,7 +970,7 @@ class DepartureCalendar(CalendarEntity):
                    "departure": event.start.isoformat(), "planned_start": start.isoformat(),
                    "recorded_at": now.isoformat(), "temperature": config.get("temperature", 21),
                    "minutes": minutes, "climate_binding": dict(self._climate_binding),
-                   "live_run": True, "status": "dispatch_pending"}
+                   "live_run": True, "status": "dispatch_pending", **occurrence_display_metadata(event, config)}
             if now - start > timedelta(seconds=30):
                 row["status"] = "live_skipped_window"
                 row["error_code"] = "missed_start_window"
