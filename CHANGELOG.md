@@ -1,18 +1,18 @@
 # Changelog
 
-## 0.1.19 (candidate, not released)
+## 0.1.19 (vacation planning, international holidays and history)
 
 - Distinguish confirmed climate start and stop from stop-only confirmation and uncertain execution; clarify temperature-policy decisions and keep technical evidence available.
 - Add named, inclusive vacation periods per vehicle, activity-specific vacation rules, and historical skipped-vacation outcomes. Round-trip legs use their own departure date for vacation checks.
 - Add offline public-holiday calendars for Denmark, Sweden, Germany, France, Spain, Italy, the four UK nations and US federal holidays; retain the original Norwegian rules. Calendar jurisdiction is independent of language and timezone.
-- Local acceptance and release approval are pending. Physical operation remains a supervised Škoda pilot.
+- Owner publication approval is complete; local Marketplace upgrade acceptance is pending. Physical operation remains a supervised Škoda pilot.
 
 ## 0.1.18 (activity deletion and localization)
 
 - Permanently delete an entire activity, including both legs of round trips, with an explicit confirmation. Retain execution history and ongoing-session ownership; date-specific cancellation remains reversible.
 - Follow the Home Assistant user language for the dashboard and system language for native calendar leg labels. Include English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian; unsupported languages fall back to English in the dashboard.
 - Localize generated labels, known planning validation errors, and undo feedback without rewriting activity names or historical records. Unexpected diagnostics remain available verbatim.
-- Document vehicle compatibility requests. Local Marketplace upgrade acceptance and fluent-speaker translation review remain pending.
+- Document vehicle compatibility requests. Local Marketplace upgrade acceptance passed, including Norwegian Bokmål, Danish and English; further fluent-speaker translation review remains welcome.
 
 ## 0.1.17 (round-trip planning)
 
