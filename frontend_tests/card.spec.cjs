@@ -323,3 +323,31 @@ test("per-user language follows HA locale, regional variants and English fallbac
   await page.getByRole("button",{name:"Avlys denne forekomsten",exact:true}).click();
   await expect(page.locator(".undo-notice")).toContainText(/Forekomsten .* er avlyst\./);
 });
+
+for(const language of [
+  {locale:"sv-SE",departures:"Avresor",activities:"Aktiviteter",manage:/Hantera aktivitet:/,deleteSeries:"Ta bort hela serien",confirm:"Ta bort aktivitet?",close:"Stäng",history:"Historik",climateOff:"Klimatisering rapporterad avstängd",holidays:"Helgdagar",christmas:/Juldagen/},
+  {locale:"da-DK",departures:"Afgange",activities:"Aktiviteter",manage:/Administrer aktivitet:/,deleteSeries:"Slet hele serien",confirm:"Slet aktivitet?",close:"Luk",history:"Historik",climateOff:"Klimatisering rapporteret slået fra",holidays:"Helligdage",christmas:/Juledag/}
+]){
+  test("localized management and safety status fit at 320px: "+language.locale,async({page})=>{
+    await setup(page,320);
+    await page.evaluate(locale=>{
+      const card=document.querySelector("vehicle-climate-scheduler-card");
+      card.hass={...card._hass,locale:{...card._hass.locale,language:locale}};
+    },language.locale);
+    await expect(page.getByRole("button",{name:language.departures,exact:true})).toBeVisible();
+    await page.getByRole("button",{name:language.activities,exact:true}).click();
+    await page.getByRole("button",{name:language.manage}).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.getByRole("button",{name:language.deleteSeries,exact:true}).click();
+    await expect(page.getByRole("dialog",{name:language.confirm})).toBeVisible();
+    expect(await page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button",{name:language.history,exact:true}).click();
+    await expect(page.getByText(language.climateOff,{exact:true})).toBeVisible();
+    await page.getByRole("button",{name:language.holidays,exact:true}).click();
+    await expect(page.getByText(language.christmas)).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+    expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+  });
+}
