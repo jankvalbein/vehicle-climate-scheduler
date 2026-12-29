@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.18 (activity deletion and localization)
+
+- Permanently delete an entire activity, including both legs of round trips, with an explicit confirmation. Retain execution history and ongoing-session ownership; date-specific cancellation remains reversible.
+- Follow the Home Assistant user language for the dashboard and system language for native calendar leg labels. Include English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian; unsupported languages fall back to English in the dashboard.
+- Localize generated labels, known planning validation errors, and undo feedback without rewriting activity names or historical records. Unexpected diagnostics remain available verbatim.
+- Document vehicle compatibility requests. Local Marketplace upgrade acceptance and fluent-speaker translation review remain pending.
+
 ## 0.1.17 (round-trip planning)
 
 - Plan outbound and return departures in one activity, with same-day or next-day return.

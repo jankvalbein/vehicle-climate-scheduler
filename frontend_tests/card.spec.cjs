@@ -18,9 +18,9 @@ async function setup(page,width){
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.17",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.18",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
-      if(window.rejectWrite)throw Error("test rejected");
+      if(window.rejectWrite)throw Error(window.writeError||"test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
       if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
       if(req.type.endsWith("/delete_departure")){
@@ -91,6 +91,16 @@ test("rejected cancellation does not report success",async({page})=>{
   await page.getByRole("button",{name:/Administrer avreise:/}).click();
   await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
   await expect(page.getByRole("alert")).toHaveText("test rejected");
+  expect(await page.evaluate(()=>window.notices.length)).toBe(0);
+  await expect(page.locator(".undo-notice")).toHaveCount(0);
+});
+test("known backend validation error is localized without reporting success",async({page})=>{
+  await setup(page,390);
+  await page.evaluate(()=>{window.rejectWrite=true;window.writeError="Invalid occurrence date";});
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise:/}).click();
+  await page.getByRole("button",{name:"Avlys denne forekomsten"}).click();
+  await expect(page.getByRole("alert")).toHaveText("Ugyldig dato for enkeltforekomst.");
   expect(await page.evaluate(()=>window.notices.length)).toBe(0);
   await expect(page.locator(".undo-notice")).toHaveCount(0);
 });

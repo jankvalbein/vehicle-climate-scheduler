@@ -11,6 +11,8 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Optional round-trip activities with separate outbound and return departures, including a next-day return, in 0.1.17 and later.
 - Date-specific cancellation/restoration for an individual leg or both legs, plus series pause and disable controls.
 - Upcoming departure overview, activity management and decision history.
+- From 0.1.18: permanent activity deletion with confirmation, retaining history; ordinary date-specific cancellations remain reversible.
+- From 0.1.18: dashboard follows the Home Assistant user language (English, Norwegian Bokmål, Swedish, Danish, German, French, Spanish and Italian; English fallback). Native calendar generated leg labels use the system language. Translation feedback from fluent speakers is welcome.
 - Optional ambient temperature rules using Home Assistant temperature sources or opt-in MET forecasts.
 - Native per-profile safety inhibit, simulation and adapter preview.
 

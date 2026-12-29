@@ -1,5 +1,5 @@
 const D="vehicle_climate_scheduler";
-const VERSION="0.1.17";
+const VERSION="0.1.18";
 // BEGIN GENERATED VCS MESSAGES
 const VCS_MESSAGES={
   "da": {
@@ -78,6 +78,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Slutdato (valgfri, inklusive)",
     "end_pause": "Afslut pause",
     "error": "Fejl",
+    "error_departure_not_found": "Afgangen blev ikke fundet. Opdater og prøv igen.",
+    "error_end_date_recurring": "Slutdato er kun tilladt for gentagne afgange.",
+    "error_invalid_holiday": "Ugyldig helligdag eller helligdagsregel.",
+    "error_invalid_local_time": "Ugyldig lokal afgangstid eller datointerval.",
+    "error_invalid_occurrence_date": "Ugyldig dato for forekomsten.",
+    "error_invalid_pause": "Ugyldig pausedato eller pauseperiode.",
+    "error_invalid_settings": "Ugyldige afgangsindstillinger. Kontrollér aktivitetsindstillingerne.",
+    "error_invalid_temperature_duration": "Ugyldig temperatur eller varighed.",
+    "error_temperature_limits": "Temperaturen er ikke længere inden for bilprofilens grænser.",
+    "error_vehicle_unavailable": "Bilprofilen er utilgængelig. Opdater og prøv igen.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Eksterne vejropslag er ikke godkendt for denne bil",
     "first_departure_prefix": "Første afgang: ",
     "first_departure_return_prefix": "Første afgang (retur): ",
@@ -328,6 +338,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Enddatum (optional, einschließlich)",
     "end_pause": "Pause beenden",
     "error": "Fehler",
+    "error_departure_not_found": "Abfahrt nicht gefunden. Aktualisieren und erneut versuchen.",
+    "error_end_date_recurring": "Ein Enddatum ist nur für wiederkehrende Abfahrten zulässig.",
+    "error_invalid_holiday": "Ungültiger Feiertag oder ungültige Feiertagsregel.",
+    "error_invalid_local_time": "Ungültige lokale Abfahrtszeit oder ungültiger Datumsbereich.",
+    "error_invalid_occurrence_date": "Ungültiges Datum des Termins.",
+    "error_invalid_pause": "Ungültiges Pausendatum oder Pausenintervall.",
+    "error_invalid_settings": "Ungültige Abfahrtseinstellungen. Aktivitätseinstellungen prüfen.",
+    "error_invalid_temperature_duration": "Ungültige Temperatur oder Dauer.",
+    "error_temperature_limits": "Temperatur liegt nicht mehr innerhalb der Fahrzeugprofilgrenzen.",
+    "error_vehicle_unavailable": "Fahrzeugprofil nicht verfügbar. Aktualisieren und erneut versuchen.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Externe Wetterabfragen sind für dieses Fahrzeug nicht genehmigt",
     "first_departure_prefix": "Erste Abfahrt: ",
     "first_departure_return_prefix": "Erste Abfahrt (Rückfahrt): ",
@@ -578,6 +598,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "End date (optional, inclusive)",
     "end_pause": "End pause",
     "error": "Error",
+    "error_departure_not_found": "Departure not found. Refresh and try again.",
+    "error_end_date_recurring": "An end date is only allowed for recurring departures.",
+    "error_invalid_holiday": "Invalid holiday or holiday policy.",
+    "error_invalid_local_time": "Invalid local departure time or date range.",
+    "error_invalid_occurrence_date": "Invalid occurrence date.",
+    "error_invalid_pause": "Invalid pause date or interval.",
+    "error_invalid_settings": "Invalid departure settings. Check the activity settings.",
+    "error_invalid_temperature_duration": "Invalid temperature or duration.",
+    "error_temperature_limits": "Temperature no longer fits the vehicle profile limits.",
+    "error_vehicle_unavailable": "Vehicle profile is unavailable. Refresh and try again.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "External weather lookup not authorized for this vehicle",
     "first_departure_prefix": "First departure: ",
     "first_departure_return_prefix": "First departure (return): ",
@@ -828,6 +858,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Fecha de fin (opcional, inclusive)",
     "end_pause": "Finalizar pausa",
     "error": "Error",
+    "error_departure_not_found": "No se encontró la salida. Actualice e inténtelo de nuevo.",
+    "error_end_date_recurring": "La fecha de fin solo se permite para salidas recurrentes.",
+    "error_invalid_holiday": "Festivo o regla de festivos no válido.",
+    "error_invalid_local_time": "Hora local de salida o intervalo de fechas no válido.",
+    "error_invalid_occurrence_date": "Fecha de la ocurrencia no válida.",
+    "error_invalid_pause": "Fecha o intervalo de pausa no válido.",
+    "error_invalid_settings": "Ajustes de salida no válidos. Revise los ajustes de la actividad.",
+    "error_invalid_temperature_duration": "Temperatura o duración no válida.",
+    "error_temperature_limits": "La temperatura ya no está dentro de los límites del perfil del vehículo.",
+    "error_vehicle_unavailable": "Perfil del vehículo no disponible. Actualice e inténtelo de nuevo.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Las consultas meteorológicas externas no están autorizadas para este vehículo",
     "first_departure_prefix": "Primera salida: ",
     "first_departure_return_prefix": "Primera salida (regreso): ",
@@ -1078,6 +1118,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Date de fin (facultative, incluse)",
     "end_pause": "Terminer la pause",
     "error": "Erreur",
+    "error_departure_not_found": "Départ introuvable. Actualisez et réessayez.",
+    "error_end_date_recurring": "Une date de fin est uniquement autorisée pour les départs récurrents.",
+    "error_invalid_holiday": "Jour férié ou règle de jour férié non valide.",
+    "error_invalid_local_time": "Heure locale de départ ou période non valide.",
+    "error_invalid_occurrence_date": "Date d’occurrence non valide.",
+    "error_invalid_pause": "Date ou période de pause non valide.",
+    "error_invalid_settings": "Paramètres de départ non valides. Vérifiez les paramètres de l’activité.",
+    "error_invalid_temperature_duration": "Température ou durée non valide.",
+    "error_temperature_limits": "La température ne respecte plus les limites du profil du véhicule.",
+    "error_vehicle_unavailable": "Profil du véhicule indisponible. Actualisez et réessayez.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Les requêtes météo externes ne sont pas autorisées pour ce véhicule",
     "first_departure_prefix": "Premier départ : ",
     "first_departure_return_prefix": "Premier départ (retour) : ",
@@ -1328,6 +1378,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Data di fine (facoltativa, inclusa)",
     "end_pause": "Termina pausa",
     "error": "Errore",
+    "error_departure_not_found": "Partenza non trovata. Aggiorna e riprova.",
+    "error_end_date_recurring": "La data di fine è consentita solo per partenze ricorrenti.",
+    "error_invalid_holiday": "Festività o regola per le festività non valida.",
+    "error_invalid_local_time": "Ora locale di partenza o intervallo di date non valido.",
+    "error_invalid_occurrence_date": "Data dell’occorrenza non valida.",
+    "error_invalid_pause": "Data o intervallo di pausa non valido.",
+    "error_invalid_settings": "Impostazioni di partenza non valide. Controlla le impostazioni dell’attività.",
+    "error_invalid_temperature_duration": "Temperatura o durata non valida.",
+    "error_temperature_limits": "La temperatura non rientra più nei limiti del profilo del veicolo.",
+    "error_vehicle_unavailable": "Profilo del veicolo non disponibile. Aggiorna e riprova.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Le richieste meteo esterne non sono autorizzate per questo veicolo",
     "first_departure_prefix": "Prima partenza: ",
     "first_departure_return_prefix": "Prima partenza (ritorno): ",
@@ -1578,6 +1638,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Sluttdato (valgfri, inklusive)",
     "end_pause": "Avslutt pause",
     "error": "Feil",
+    "error_departure_not_found": "Avreisen finnes ikke. Oppdater og prøv igjen.",
+    "error_end_date_recurring": "Sluttdato kan bare brukes på gjentakende avreiser.",
+    "error_invalid_holiday": "Ugyldig helligdag eller helligdagsregel.",
+    "error_invalid_local_time": "Ugyldig lokal avreisetid eller datointervall.",
+    "error_invalid_occurrence_date": "Ugyldig dato for enkeltforekomst.",
+    "error_invalid_pause": "Ugyldig pausedato eller pauseperiode.",
+    "error_invalid_settings": "Ugyldige avreiseinnstillinger. Kontroller aktivitetsinnstillingene.",
+    "error_invalid_temperature_duration": "Ugyldig temperatur eller varighet.",
+    "error_temperature_limits": "Temperaturen er ikke lenger innenfor bilprofilens grenser.",
+    "error_vehicle_unavailable": "Bilprofilen er utilgjengelig. Oppdater og prøv igjen.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Eksternt væroppslag er ikke godkjent for denne bilen",
     "first_departure_prefix": "Første avreise: ",
     "first_departure_return_prefix": "Første avreise (retur): ",
@@ -1828,6 +1898,16 @@ const VCS_MESSAGES={
     "end_date_optional_inclusive": "Slutdatum (valfritt, inklusive)",
     "end_pause": "Avsluta paus",
     "error": "Fel",
+    "error_departure_not_found": "Avresan hittades inte. Uppdatera och försök igen.",
+    "error_end_date_recurring": "Slutdatum är endast tillåtet för återkommande avresor.",
+    "error_invalid_holiday": "Ogiltig helgdag eller helgdagsregel.",
+    "error_invalid_local_time": "Ogiltig lokal avresetid eller datumintervall.",
+    "error_invalid_occurrence_date": "Ogiltigt förekomstdatum.",
+    "error_invalid_pause": "Ogiltigt pausdatum eller pausintervall.",
+    "error_invalid_settings": "Ogiltiga avreseinställningar. Kontrollera aktivitetens inställningar.",
+    "error_invalid_temperature_duration": "Ogiltig temperatur eller varaktighet.",
+    "error_temperature_limits": "Temperaturen ligger inte längre inom fordonsprofilens gränser.",
+    "error_vehicle_unavailable": "Fordonsprofilen är inte tillgänglig. Uppdatera och försök igen.",
     "external_weather_lookup_not_authorized_for_this_vehicle": "Extern väderhämtning är inte godkänd för denna bil",
     "first_departure_prefix": "Första avresa: ",
     "first_departure_return_prefix": "Första avresa (retur): ",
@@ -2021,6 +2101,45 @@ function translator(hass){
     return message.replace(/\{([a-zA-Z0-9_]+)\}/g,(placeholder,name)=>Object.hasOwn(params,name)?String(params[name]):placeholder);
   };
 }
+const VALIDATION_MESSAGES={
+  "Unknown departure": "error_departure_not_found",
+  "Unknown or unsupported departure": "error_departure_not_found",
+  "Vehicle not loaded": "error_vehicle_unavailable",
+  "Vehicle profile unavailable": "error_vehicle_unavailable",
+  "Profile unloaded": "error_vehicle_unavailable",
+  "Invalid occurrence date": "error_invalid_occurrence_date",
+  "Invalid pause date": "error_invalid_pause",
+  "Invalid pause interval": "error_invalid_pause",
+  "Invalid local departure time": "error_invalid_local_time",
+  "Invalid local time or date range": "error_invalid_local_time",
+  "Invalid departure settings": "error_invalid_settings",
+  "Invalid identity or duration": "error_invalid_settings",
+  "Invalid departure leg": "error_invalid_settings",
+  "Unknown activity action": "error_invalid_settings",
+  "Series actions apply to both legs": "error_invalid_settings",
+  "Invalid temperature override": "error_invalid_settings",
+  "Unknown holiday": "error_invalid_holiday",
+  "Invalid holiday policy": "error_invalid_holiday",
+  "Temperature no longer fits profile limits": "error_temperature_limits",
+  "Invalid temperature or duration": "error_invalid_temperature_duration",
+  "End date applies only to recurring departures": "error_end_date_recurring",
+  "Invalid weekdays": "error_invalid_settings",
+  "Invalid return day offset": "choose_a_return_time_after_outbound_or_select_next_day",
+  "Return options require a return departure": "choose_a_return_time_after_outbound_or_select_next_day",
+  "Invalid return time": "return_time_is_not_valid_on_the_selected_date",
+  "Return time must be local": "return_time_is_not_valid_on_the_selected_date",
+  "Return must depart after outbound in local time": "return_must_be_after_the_outbound_departure",
+  "invalid_planning_duration": "duration_is_not_allowed_in_this_operating_mode",
+  "departure_in_past": "departure_is_in_the_past",
+  "start_too_early": "climate_start_must_be_at_least_60_seconds_in_the_future",
+  "no_future_occurrence": "no_eligible_future_occurrences",
+  "invalid_return_departure": "return_time_is_not_valid_on_the_selected_date",
+  "occurrence_already_started_or_invalid": "no_valid_occurrence_on_this_date_or_scheduled_climate_start_has_passed"
+};
+function localizedError(error,t){
+  const message=error?.message||String(error);
+  return Object.hasOwn(VALIDATION_MESSAGES,message)?t(VALIDATION_MESSAGES[message]):message;
+}
 function departureSummary(row,t){
   if(typeof row.activity_summary==="string"&&["return","outbound"].includes(row.leg))
     return row.activity_summary+" · "+t(row.leg);
@@ -2108,7 +2227,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     }catch(e){
       if(!this.isConnected||generation!==(this.connectionGeneration||0))return;
       this.failures=(this.failures||0)+1;
-      this.waiting=true;this.error=e.message||String(e);
+      this.waiting=true;this.error=localizedError(e,translator(this._hass));
       if(!this.editor&&!this.profileEditing&&!this.shadowRoot.querySelector("dialog[open]"))this.render();
     }finally{
       this.refreshing=false;
@@ -2125,7 +2244,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
       this.clearUndo();this.notify(message);
       this.editor=null;this.profileEditing=false;this.pendingRender=true;this.render();
       await this.refresh(true);
-    }catch(e){this.error=explain?explain(e):(e.message||String(e));this.renderError();}
+    }catch(e){this.error=explain?explain(e):localizedError(e,translator(this._hass));this.renderError();}
     finally{this.busy=false;this.scheduleRefresh(1000);}
   }
   confirmDelete(activity,profile,t){
@@ -2173,7 +2292,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         if(action==="cancel")this.offerUndo(profile,activity,day,t,leg);
         await this.refresh(true);
       }catch(e){
-        err.textContent=({occurrence_already_started_or_invalid:t("no_valid_occurrence_on_this_date_or_scheduled_climate_start_has_passed"),start_too_early:t("climate_start_is_too_soon"),departure_in_past:t("departure_is_in_the_past")}[e.message]||e.message||String(e));
+        err.textContent=e?.message==="start_too_early"?t("climate_start_is_too_soon"):localizedError(e,t);
       }finally{this.busy=false;controls.forEach((c,i)=>c.disabled=previous[i]);if(this.undoNotice&&!dialog.open)this.render();this.scheduleRefresh(1000);}
     };
     const actionButton=(label,fn,parent=group)=>{const b=add("button",label,parent);b.onclick=fn;return b;};
@@ -2277,7 +2396,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
       await this._hass.callWS({type:D+"/control_activity",vehicle_id:notice.profileId,uid:notice.uid,action:"restore",day:notice.day,...(notice.paired?{leg:notice.leg}:{})});
       this.notify(t("occurrence_restored",{date:dateOnly(this._hass,notice.day)}));
       this.pendingRender=true;await this.refresh(true);
-    }catch(e){this.notify(t("could_not_undo_cancellation_prefix")+(e.message||String(e)));}
+    }catch(e){this.notify(t("could_not_undo_cancellation_prefix")+localizedError(e,t));}
     finally{this.busy=false;this.scheduleRefresh(1000);}
   }
   notify(message){
@@ -2388,7 +2507,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     }
     const select=el("select",undefined,card);for(const p of profiles){const o=el("option",p.name,select);o.value=p.vehicle_id;}select.value=profiles.some(p=>p.vehicle_id===this.vehicle)?this.vehicle:(profiles[0]?.vehicle_id||"");this.vehicle=select.value;select.onchange=()=>{this.vehicle=select.value;this.editor=null;this.render();};
     const p=profiles.find(p=>p.vehicle_id===this.vehicle);if(!p)return;
-    if(!this.editor){button(t("add_new_activity"),card,async()=>{if(this.busy)return;this.busy=true;try{const defaults=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id});if(this.vehicle!==p.vehicle_id||this.tab!=="activities")return;this.editor={start:defaults.departure,minutes:defaults.minutes,automatic:true};this.error="";this.render();}catch(err){this.error=err.message||String(err);this.renderError();}finally{this.busy=false;}},"primary");
+    if(!this.editor){button(t("add_new_activity"),card,async()=>{if(this.busy)return;this.busy=true;try{const defaults=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id});if(this.vehicle!==p.vehicle_id||this.tab!=="activities")return;this.editor={start:defaults.departure,minutes:defaults.minutes,automatic:true};this.error="";this.render();}catch(err){this.error=localizedError(err,t);this.renderError();}finally{this.busy=false;}},"primary");
       for(const e of p.events){const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);el("strong",e.summary,info);if(e.return_time)el("div",t("round_trip")+" · "+e.return_time.slice(0,5)+(e.return_day_offset===1?t("next_day"):""),info).className="muted";el("div",format(e.start,p)+" · "+(e.weekdays?.length?t("weekly"):t("once"))+" · "+(e.temperature??21)+" °C / "+(e.minutes??30)+" min"+(e.enabled===false?t("disabled_2"):""),info).className="muted";const controls=el("div",undefined,row);controls.className="activity-controls";const edit=button("",controls,()=>{this.editor=e;this.render();},"edit-action");edit.setAttribute("aria-label",t("edit_activity_prefix")+e.summary);edit.title=t("edit");el("span",t("edit"),edit).className="edit-label";const editIcon=el("ha-icon",undefined,edit);editIcon.setAttribute("icon","mdi:pencil");editIcon.className="edit-icon";editIcon.setAttribute("aria-hidden","true");const menu=button("⋮",controls,()=>this.activityDialog(e,p,t),"menu");menu.setAttribute("aria-label",t("manage_activity_prefix")+e.summary);if(e.paused_until)el("div",t("pause_through_prefix")+dateOnly(this._hass,e.paused_until),info).className="muted";
       }return;}
     const e=this.editor, panel=el("section",undefined,card);panel.className="panel";el("h3",e.uid?t("edit_activity"):t("new_activity"),panel);
@@ -2439,7 +2558,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     let automatic=!!e.automatic, generation=0, defaultPending=0, previewPending=false, saveButton;
     const syncSave=()=>{if(saveButton)saveButton.disabled=!!(defaultPending||previewPending);};
     const preview=el("p","",panel);preview.className="muted";preview.style.whiteSpace="pre-line";
-    const explain=err=>({invalid_planning_duration:t("duration_is_not_allowed_in_this_operating_mode"),departure_in_past:t("departure_is_in_the_past"),start_too_early:t("climate_start_must_be_at_least_60_seconds_in_the_future"),no_future_occurrence:t("no_eligible_future_occurrences"),invalid_return_departure:t("return_time_is_not_valid_on_the_selected_date"),"Return must depart after outbound in local time":t("return_must_be_after_the_outbound_departure")}[err.message]||err.message||String(err));
+    const explain=err=>localizedError(err,t);
     const payload=()=>({vehicle_id:p.vehicle_id,uid:e.uid||"",start_date:date.value,departure_time:time.value,weekdays:repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[],end_date:repeat.checked?end.value:"",minutes:Number(minutes.value),holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload()});
     const updatePreview=async()=>{const token=++generation;if(!panel.isConnected)return;previewPending=true;syncSave();try{if(!date.value||!time.value||!minutes.checkValidity()||invalidReturn()||(repeat.checked&&!payload().weekdays.length)){preview.textContent=invalidReturn()?t("choose_a_return_time_after_outbound_or_select_next_day"):t("choose_valid_date_time_duration_and_weekdays");return;}const result=await this._hass.callWS({type:D+"/planning_preview",...payload()});if(token!==generation||!panel.isConnected)return;if(!result){preview.textContent=t("the_activity_remains_disabled");return;}preview.textContent=(result.first_leg==="return"?t("first_departure_return_prefix"):t("first_departure_prefix"))+format(result.departure,p)+" · "+t("climate_start_prefix")+format(result.planned_start,p)+(result.return_departure?"\n"+t("return_prefix")+format(result.return_departure,p)+" · "+t("climate_start_prefix")+format(result.return_planned_start,p):"");}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{if(token===generation){previewPending=false;syncSave();}}};
     const suggest=async()=>{if(!minutes.checkValidity())return;const token=++generation;defaultPending++;syncSave();try{const result=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id,minutes:Number(minutes.value)});if(token!==generation||!automatic||!panel.isConnected)return;date.value=result.start_date;time.value=result.departure_time;await updatePreview();}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{defaultPending--;if(token===generation)previewPending=false;syncSave();}};
