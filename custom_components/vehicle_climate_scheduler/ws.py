@@ -48,7 +48,7 @@ async def settings(hass, connection, msg):
         return
     connection.send_result(msg["id"])
 
-@websocket_api.websocket_command({vol.Required("type"): DOMAIN+"/save_departure", vol.Required("vehicle_id"): str, vol.Optional("uid", default=""): str, vol.Required("summary"): str, vol.Required("start_date"): str, vol.Required("departure_time"): str, vol.Required("weekdays"): [vol.All(int, vol.Range(min=1,max=7))], vol.Required("end_date"): str, vol.Required("temperature"): vol.Coerce(float), vol.Required("minutes"): int, vol.Required("enabled"): bool, vol.Required("holiday_policy"): str, vol.Required("allowed_holidays"): [str], vol.Optional("ambient_override"): bool})
+@websocket_api.websocket_command({vol.Required("type"): DOMAIN+"/save_departure", vol.Required("vehicle_id"): str, vol.Optional("uid", default=""): str, vol.Required("summary"): str, vol.Required("start_date"): str, vol.Required("departure_time"): str, vol.Required("weekdays"): [vol.All(int, vol.Range(min=1,max=7))], vol.Required("end_date"): str, vol.Required("temperature"): vol.Coerce(float), vol.Required("minutes"): int, vol.Required("enabled"): bool, vol.Required("holiday_policy"): str, vol.Required("allowed_holidays"): [str], vol.Optional("ambient_override"): bool, vol.Optional("return_time"): str, vol.Optional("return_day_offset"): int})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def save_departure(hass, connection, msg):
@@ -95,7 +95,7 @@ async def planning_defaults(hass, connection, msg):
         return
     connection.send_result(msg["id"], result)
 
-@websocket_api.websocket_command({vol.Required("type"): DOMAIN+"/planning_preview", vol.Required("vehicle_id"): str, vol.Optional("uid", default=""): str, vol.Required("start_date"): str, vol.Required("departure_time"): str, vol.Required("weekdays"): [vol.All(int, vol.Range(min=1,max=7))], vol.Required("end_date"): str, vol.Required("minutes"): int, vol.Required("holiday_policy"): str, vol.Required("allowed_holidays"): [str]})
+@websocket_api.websocket_command({vol.Required("type"): DOMAIN+"/planning_preview", vol.Required("vehicle_id"): str, vol.Optional("uid", default=""): str, vol.Required("start_date"): str, vol.Required("departure_time"): str, vol.Required("weekdays"): [vol.All(int, vol.Range(min=1,max=7))], vol.Required("end_date"): str, vol.Required("minutes"): int, vol.Required("holiday_policy"): str, vol.Required("allowed_holidays"): [str], vol.Optional("return_time"): str, vol.Optional("return_day_offset"): int})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def planning_preview(hass, connection, msg):
@@ -112,13 +112,22 @@ async def planning_preview(hass, connection, msg):
         if clock.tzinfo is not None or start.astimezone(cal._zone).replace(tzinfo=None) != local.replace(tzinfo=None):
             raise ValueError("Invalid local departure time")
         prior = next((e for e in cal._events if e["uid"] == msg["uid"]), {})
-        cancelled = prior.get("cancelled_dates", []) if prior.get("start") == start.isoformat() and prior.get("weekdays", []) == sorted(set(msg["weekdays"])) else []
-        result = cal.validate_planning({"uid": msg["uid"] or "preview", "start": start.isoformat(),
+        same_anchor = prior.get("start") == start.isoformat() and prior.get("weekdays", []) == sorted(set(msg["weekdays"]))
+        event = {"uid": msg["uid"] or "preview", "start": start.isoformat(),
             "weekdays": msg["weekdays"], "end_date": msg["end_date"] or None,
             "minutes": msg["minutes"], "holiday_policy": msg["holiday_policy"],
-            "allowed_holidays": msg["allowed_holidays"], "cancelled_dates": cancelled,
+            "allowed_holidays": msg["allowed_holidays"],
             "paused_from": prior.get("paused_from") if msg["weekdays"] else None,
-            "paused_until": prior.get("paused_until") if msg["weekdays"] else None})
+            "paused_until": prior.get("paused_until") if msg["weekdays"] else None}
+        for field in ("return_time", "return_day_offset"):
+            if field in prior:
+                event[field] = prior[field]
+        if same_anchor:
+            for field in ("cancelled_dates", "cancelled_outbound_dates", "cancelled_return_dates"):
+                if field in prior:
+                    event[field] = prior[field]
+        cal.apply_return_options(event, msg.get("return_time"), msg.get("return_day_offset"))
+        result = cal.validate_planning(event)
     except (HomeAssistantError, ValueError, TypeError, OverflowError) as exc:
         connection.send_error(msg["id"], "invalid_request", str(exc))
         return
@@ -130,7 +139,7 @@ async def planning_preview(hass, connection, msg):
     vol.Required("vehicle_id"): str,
     vol.Required("uid"): str,
     vol.Required("action"): vol.In(["cancel","restore","pause","resume","disable","enable"]),
-    vol.Optional("day",default=""): str})
+    vol.Optional("day",default=""): str, vol.Optional("leg",default="both"): vol.In(["both","outbound","return"])})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def control_activity(hass, connection, msg):
@@ -139,7 +148,7 @@ async def control_activity(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Vehicle not loaded")
         return
     try:
-        await target[1].control_activity(msg["uid"],msg["action"],msg["day"])
+        await target[1].control_activity(msg["uid"],msg["action"],msg["day"],msg["leg"])
     except HomeAssistantError as exc:
         connection.send_error(msg["id"], "invalid_request", str(exc))
         return
