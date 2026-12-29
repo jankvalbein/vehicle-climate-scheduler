@@ -52,7 +52,7 @@
   "delete_both_departures": "Beide Abfahrten löschen",
   "delete_entire_series": "Gesamte Serie löschen",
   "delete_vacation": "Urlaub löschen",
-  "delete_vacation_warning": "Beim Löschen werden normale Aktivitäten wieder aufgenommen. Nur diesem Urlaub zugeordnete Aktivitäten bleiben inaktiv.",
+  "delete_vacation_warning": "Beim Löschen entfällt die Urlaubsregel für diesen Zeitraum. Andere Urlaubszeiten gelten weiterhin; nur dem gelöschten Zeitraum zugeordnete Aktivitäten bleiben inaktiv.",
   "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Das Löschen kann nicht rückgängig gemacht werden. Der Verlauf bleibt erhalten; eine laufende Klimatisierung wird dadurch nicht beendet.",
   "departure": "Abfahrt",
   "departure_is_in_the_past": "Die Abfahrt liegt in der Vergangenheit.",

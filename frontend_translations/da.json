@@ -52,7 +52,7 @@
   "delete_both_departures": "Slet begge afgange",
   "delete_entire_series": "Slet hele serien",
   "delete_vacation": "Slet ferie",
-  "delete_vacation_warning": "Sletning genoptager normale aktiviteter. Aktiviteter, der kun er knyttet til denne ferie, forbliver inaktive.",
+  "delete_vacation_warning": "Sletning fjerner feriereglen for denne periode. Andre ferieperioder gælder stadig, og aktiviteter, der kun er knyttet til den slettede periode, forbliver inaktive.",
   "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Sletning kan ikke fortrydes. Historikken bevares, og sletningen stopper ikke en igangværende klimatisering.",
   "departure": "Afgang",
   "departure_is_in_the_past": "Afgangen er passeret.",

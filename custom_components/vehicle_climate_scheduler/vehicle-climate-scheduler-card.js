@@ -56,7 +56,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Slet begge afgange",
     "delete_entire_series": "Slet hele serien",
     "delete_vacation": "Slet ferie",
-    "delete_vacation_warning": "Sletning genoptager normale aktiviteter. Aktiviteter, der kun er knyttet til denne ferie, forbliver inaktive.",
+    "delete_vacation_warning": "Sletning fjerner feriereglen for denne periode. Andre ferieperioder gælder stadig, og aktiviteter, der kun er knyttet til den slettede periode, forbliver inaktive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Sletning kan ikke fortrydes. Historikken bevares, og sletningen stopper ikke en igangværende klimatisering.",
     "departure": "Afgang",
     "departure_is_in_the_past": "Afgangen er passeret.",
@@ -334,7 +334,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Beide Abfahrten löschen",
     "delete_entire_series": "Gesamte Serie löschen",
     "delete_vacation": "Urlaub löschen",
-    "delete_vacation_warning": "Beim Löschen werden normale Aktivitäten wieder aufgenommen. Nur diesem Urlaub zugeordnete Aktivitäten bleiben inaktiv.",
+    "delete_vacation_warning": "Beim Löschen entfällt die Urlaubsregel für diesen Zeitraum. Andere Urlaubszeiten gelten weiterhin; nur dem gelöschten Zeitraum zugeordnete Aktivitäten bleiben inaktiv.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Das Löschen kann nicht rückgängig gemacht werden. Der Verlauf bleibt erhalten; eine laufende Klimatisierung wird dadurch nicht beendet.",
     "departure": "Abfahrt",
     "departure_is_in_the_past": "Die Abfahrt liegt in der Vergangenheit.",
@@ -612,7 +612,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Delete both departures",
     "delete_entire_series": "Delete entire series",
     "delete_vacation": "Delete vacation",
-    "delete_vacation_warning": "Deleting this period resumes ordinary activities. Activities linked only to this vacation stay inactive.",
+    "delete_vacation_warning": "Deleting this period removes its vacation restriction. Other vacation periods still apply; activities linked only to the deleted period remain inactive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Deletion cannot be undone. History is retained, and deletion does not stop an ongoing climate session.",
     "departure": "Departure",
     "departure_is_in_the_past": "Departure is in the past.",
@@ -890,7 +890,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Eliminar ambas salidas",
     "delete_entire_series": "Eliminar toda la serie",
     "delete_vacation": "Eliminar vacaciones",
-    "delete_vacation_warning": "Al eliminar el periodo se reanudan las actividades normales. Las actividades vinculadas solo a estas vacaciones permanecen inactivas.",
+    "delete_vacation_warning": "Al eliminar el periodo se elimina su regla de vacaciones. Los demás periodos siguen aplicándose y las actividades vinculadas solo al periodo eliminado permanecen inactivas.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "La eliminación no se puede deshacer. Se conserva el historial y no se detiene ninguna climatización en curso.",
     "departure": "Salida",
     "departure_is_in_the_past": "La salida ya ha pasado.",
@@ -1168,7 +1168,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Supprimer les deux départs",
     "delete_entire_series": "Supprimer toute la série",
     "delete_vacation": "Supprimer les vacances",
-    "delete_vacation_warning": "La suppression réactive les activités ordinaires. Les activités liées uniquement à ces vacances restent inactives.",
+    "delete_vacation_warning": "La suppression retire la règle de vacances de cette période. Les autres périodes restent applicables et les activités liées uniquement à la période supprimée restent inactives.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "La suppression est irréversible. L’historique est conservé et la suppression n’arrête pas une climatisation en cours.",
     "departure": "Départ",
     "departure_is_in_the_past": "Le départ est déjà passé.",
@@ -1446,7 +1446,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Elimina entrambe le partenze",
     "delete_entire_series": "Elimina l’intera serie",
     "delete_vacation": "Elimina vacanza",
-    "delete_vacation_warning": "L’eliminazione ripristina le attività ordinarie. Le attività legate solo a questa vacanza restano inattive.",
+    "delete_vacation_warning": "L’eliminazione rimuove la regola vacanze di questo periodo. Gli altri periodi restano validi e le attività legate solo al periodo eliminato restano inattive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "L’eliminazione è irreversibile. La cronologia viene conservata e le sessioni di climatizzazione in corso non vengono interrotte.",
     "departure": "Partenza",
     "departure_is_in_the_past": "La partenza è già trascorsa.",
@@ -1724,7 +1724,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Slett begge reiser",
     "delete_entire_series": "Slett hele serien",
     "delete_vacation": "Slett ferie",
-    "delete_vacation_warning": "Sletting gjenopptar ordinære aktiviteter. Aktiviteter som kun er knyttet til denne ferien, forblir inaktive.",
+    "delete_vacation_warning": "Sletting fjerner ferieregelen for denne perioden. Andre ferieperioder gjelder fortsatt, og aktiviteter som kun er knyttet til den slettede perioden, forblir inaktive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Sletting kan ikke angres. Historikken beholdes, og en pågående klimasesjon stoppes ikke av slettingen.",
     "departure": "Avreise",
     "departure_is_in_the_past": "Avreisen er passert.",
@@ -2002,7 +2002,7 @@ const VCS_MESSAGES={
     "delete_both_departures": "Ta bort båda avresorna",
     "delete_entire_series": "Ta bort hela serien",
     "delete_vacation": "Ta bort semester",
-    "delete_vacation_warning": "Borttagning återupptar vanliga aktiviteter. Aktiviteter kopplade enbart till denna semester förblir inaktiva.",
+    "delete_vacation_warning": "Borttagning tar bort semesterregeln för denna period. Andra semesterperioder gäller fortfarande och aktiviteter som enbart är kopplade till den borttagna perioden förblir inaktiva.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Borttagningen kan inte ångras. Historiken bevaras och en pågående klimatsession stoppas inte.",
     "departure": "Avresa",
     "departure_is_in_the_past": "Avresan har passerat.",
@@ -2725,11 +2725,11 @@ class VehicleClimateSchedulerCard extends HTMLElement {
       }
     }
     const vacationLabel=el("label",t("vacation_scope"),fields);vacationLabel.className="field";
-    const vacationScope=el("select",undefined,vacationLabel);
+    const vacationScope=el("select",undefined,vacationLabel);vacationScope.setAttribute("aria-label",t("vacation_scope"));
     for(const [value,key] of [["outside","vacation_outside"],["always","vacation_always"],["vacation_only","vacation_only"]]){const o=el("option",t(key),vacationScope);o.value=value;}
     vacationScope.value=e.vacation_scope||"outside";
     const periodLabel=el("label",t("vacations"),fields);periodLabel.className="field";
-    const vacation=el("select",undefined,periodLabel);const unset=el("option",t("choose_vacation"),vacation);unset.value="";
+    const vacation=el("select",undefined,periodLabel);vacation.setAttribute("aria-label",t("vacations"));const unset=el("option",t("choose_vacation"),vacation);unset.value="";
     for(const v of p.vacations||[]){const o=el("option",v.name,vacation);o.value=v.vacation_id;}
     if(e.vacation_id&&!(p.vacations||[]).some(v=>v.vacation_id===e.vacation_id)){const o=el("option",t("unknown_vacation"),vacation);o.value=e.vacation_id;}
     vacation.value=e.vacation_id||"";

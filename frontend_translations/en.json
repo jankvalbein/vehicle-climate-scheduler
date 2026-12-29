@@ -52,7 +52,7 @@
   "delete_both_departures": "Delete both departures",
   "delete_entire_series": "Delete entire series",
   "delete_vacation": "Delete vacation",
-  "delete_vacation_warning": "Deleting this period resumes ordinary activities. Activities linked only to this vacation stay inactive.",
+  "delete_vacation_warning": "Deleting this period removes its vacation restriction. Other vacation periods still apply; activities linked only to the deleted period remain inactive.",
   "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Deletion cannot be undone. History is retained, and deletion does not stop an ongoing climate session.",
   "departure": "Departure",
   "departure_is_in_the_past": "Departure is in the past.",

@@ -52,7 +52,7 @@
   "delete_both_departures": "Ta bort båda avresorna",
   "delete_entire_series": "Ta bort hela serien",
   "delete_vacation": "Ta bort semester",
-  "delete_vacation_warning": "Borttagning återupptar vanliga aktiviteter. Aktiviteter kopplade enbart till denna semester förblir inaktiva.",
+  "delete_vacation_warning": "Borttagning tar bort semesterregeln för denna period. Andra semesterperioder gäller fortfarande och aktiviteter som enbart är kopplade till den borttagna perioden förblir inaktiva.",
   "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Borttagningen kan inte ångras. Historiken bevaras och en pågående klimatsession stoppas inte.",
   "departure": "Avresa",
   "departure_is_in_the_past": "Avresan har passerat.",

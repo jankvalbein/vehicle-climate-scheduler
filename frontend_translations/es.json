@@ -52,7 +52,7 @@
   "delete_both_departures": "Eliminar ambas salidas",
   "delete_entire_series": "Eliminar toda la serie",
   "delete_vacation": "Eliminar vacaciones",
-  "delete_vacation_warning": "Al eliminar el periodo se reanudan las actividades normales. Las actividades vinculadas solo a estas vacaciones permanecen inactivas.",
+  "delete_vacation_warning": "Al eliminar el periodo se elimina su regla de vacaciones. Los demás periodos siguen aplicándose y las actividades vinculadas solo al periodo eliminado permanecen inactivas.",
   "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "La eliminación no se puede deshacer. Se conserva el historial y no se detiene ninguna climatización en curso.",
   "departure": "Salida",
   "departure_is_in_the_past": "La salida ya ha pasado.",

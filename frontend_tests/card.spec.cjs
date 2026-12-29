@@ -439,11 +439,15 @@ test("vacation CRUD and activity scope on mobile",async({page})=>{
   await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
   await page.getByRole("button",{name:/Rediger aktivitet:/}).click();
-  await page.getByLabel("Feriebetingelse").selectOption("vacation_only");
-  await page.getByLabel("Ferier",{exact:true}).selectOption("holiday-1");
+  await page.getByRole("combobox",{name:"Feriebetingelse",exact:true}).selectOption("vacation_only");
+  const period=page.getByRole("combobox",{name:"Ferier",exact:true});
+  await expect(period).toBeVisible();
+  await period.selectOption("holiday-1");
   await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/planning_preview")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
   await page.getByRole("button",{name:"Lagre",exact:true}).click();
   await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/save_departure")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
+  await expect(page.getByRole("button",{name:"+ Ny aktivitet",exact:true})).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>!document.querySelector("vehicle-climate-scheduler-card").busy)).toBeTruthy();
   await page.getByRole("button",{name:"Ferier",exact:true}).click();
   await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Avbryt",exact:true}).click();
