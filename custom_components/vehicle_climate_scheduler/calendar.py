@@ -202,7 +202,7 @@ class DepartureCalendar(CalendarEntity):
     def _occurrence_anchor(self, occurrence):
         return (occurrence.recurrence_id or occurrence.start.astimezone(self._zone).date().isoformat()).split("|", 1)[0]
 
-    def _calendar_events(self, start, end, include_suppressed=False):
+    def _calendar_events(self, start, end, include_suppressed=False, include_vacation_suppressed=False):
         result = []
         for e in self._events:
             if not include_suppressed and not e.get("enabled", True):
@@ -213,14 +213,14 @@ class DepartureCalendar(CalendarEntity):
             if not e.get("weekdays") and not e.get("return_time"):
                 finish = datetime.fromisoformat(e["end"])
                 anchor = original.astimezone(self._zone).date().isoformat()
-                if original < end and finish > start and (include_suppressed or (anchor not in e.get("cancelled_dates", []) and self._vacation_permits(e, original))):
+                if original < end and finish > start and (include_suppressed or (anchor not in e.get("cancelled_dates", []) and (include_vacation_suppressed or self._vacation_permits(e, original)))):
                     result.append(CalendarEvent(start=original, end=finish, summary=e["summary"], uid=e["uid"], description=e.get("description")))
                 continue
             schedule = self._schedule(e, include_suppressed)
             lower = start - timedelta(minutes=1)
             days = max(1, (end.date() - lower.date()).days + 2)
             occurrences = next_departures(self._profile, (schedule,), lower, norwegian_holidays, limit=2*(days+2), horizon_days=days,
-                include_vacation_suppressed=include_suppressed)
+                include_vacation_suppressed=include_suppressed or include_vacation_suppressed)
             for o in occurrences:
                 if o.departure < end and o.departure + timedelta(minutes=1) > start:
                     identity = o.original_date.isoformat() if e.get("weekdays") else None
@@ -583,7 +583,7 @@ class DepartureCalendar(CalendarEntity):
         terminal = {"simulated", "adapter_preview", "preview_failed",
             "stop_reported_off", "already_off", "live_already_off",
             "live_skipped_guard", "live_skipped_duration", "live_skipped_window", "live_skipped_ambient", "skipped_conflict",
-            "skipped_before_arming", "skipped_expired"}
+            "skipped_before_arming", "skipped_expired", "skipped_vacation"}
         protected = {key.split("|", 1)[0] for key, row in self._journal.items()
                      if row.get("status") not in terminal}
         if self._live_session:
@@ -821,6 +821,39 @@ class DepartureCalendar(CalendarEntity):
             self._met_task = self.hass.async_create_task(refresh(), "VCS weather prefetch")
             return
 
+    async def _record_vacation_skips(self, now):
+        """Record normal activities withheld during vacation, never invent an actuator attempt."""
+        armed = self._live_armed_at or self._script_armed_at
+        if armed is None and self._armed_at:
+            armed = datetime.fromisoformat(self._armed_at)
+        if armed is None or armed > now or not self._profile.vacations:
+            return
+        settings = {e["uid"]: e for e in self._events}
+        records = {}
+        for event in self._calendar_events(now, now+timedelta(hours=2, minutes=1),
+                                           include_vacation_suppressed=True):
+            config = settings[event.uid]
+            if config.get("vacation_scope", "outside") != "outside" or self._vacation_permits(config, event.start):
+                continue
+            minutes = config.get("minutes", 30)
+            start = event.start-timedelta(minutes=minutes)
+            key = event.uid+"|"+(event.recurrence_id or event.start.isoformat())
+            if key in self._journal or start < armed or not start <= now < event.start:
+                continue
+            records[key] = {"key":key, "vehicle_id":self._vehicle_id, "summary":event.summary,
+                "departure":event.start.isoformat(), "planned_start":start.isoformat(),
+                "recorded_at":now.isoformat(), "temperature":config.get("temperature",21),
+                "minutes":minutes, "status":"skipped_vacation",
+                **occurrence_display_metadata(event, config)}
+        if records:
+            previous = self._journal
+            self._journal = dict(previous, **records)
+            try:
+                await self._save(self._events)
+            except Exception:
+                self._journal = previous
+                raise
+
     async def _tick(self, _now):
         async with self._lock:
             if not self._active:
@@ -841,6 +874,7 @@ class DepartureCalendar(CalendarEntity):
                     except Exception:
                         self._journal = previous
                         raise
+            await self._record_vacation_skips(dt_util.utcnow())
             self.async_write_ha_state()
             self._schedule_met_prefetch(dt_util.utcnow())
 

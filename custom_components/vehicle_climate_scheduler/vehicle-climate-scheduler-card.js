@@ -14,6 +14,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Adaptertest godkendt – ingen kommando sendt",
     "add_new_activity": "+ Ny aktivitet",
     "add_return": "Tilføj returrejse",
+    "add_vacation": "Tilføj ferie",
     "all_days": "Alle dage",
     "allowed_prefix": "Tilladt: ",
     "already_off": "Allerede slået fra",
@@ -36,6 +37,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Markeret = helligdagsreglen gælder. Ikke markeret = almindelig dag.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Valgene gælder permanent, også kommende år. Året ændrer kun de viste datoer.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Vælg et returtidspunkt efter udrejsen, eller vælg næste dag.",
+    "choose_vacation": "Vælg en ferieperiode.",
     "choose_valid_date_time_duration_and_weekdays": "Vælg gyldig dato, tid, varighed og ugedage.",
     "climate_action_returned_vehicle_unconfirmed": "Klimahandling returneret – bilens status ubekræftet",
     "climate_continuity_changed_manual_control_retained": "Klimasessionens kontinuitet ændret; manuel styring bevares",
@@ -53,6 +55,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Slet aktivitet",
     "delete_both_departures": "Slet begge afgange",
     "delete_entire_series": "Slet hele serien",
+    "delete_vacation": "Slet ferie",
+    "delete_vacation_warning": "Sletning genoptager normale aktiviteter. Aktiviteter, der kun er knyttet til denne ferie, forbliver inaktive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Sletning kan ikke fortrydes. Historikken bevares, og sletningen stopper ikke en igangværende klimatisering.",
     "departure": "Afgang",
     "departure_is_in_the_past": "Afgangen er passeret.",
@@ -71,6 +75,7 @@ const VCS_MESSAGES={
     "edit": "Rediger",
     "edit_activity": "Rediger aktivitet",
     "edit_activity_prefix": "Rediger aktivitet: ",
+    "edit_vacation": "Rediger ferie",
     "enable_both_departures": "Aktivér begge afgange",
     "enable_departure": "Aktivér afgangen",
     "enable_series": "Aktivér serien",
@@ -123,6 +128,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Ugyldig temperatur eller enhed",
     "invalid_temperature_policy": "Ugyldig temperaturregel",
     "invalid_temperature_source": "Ugyldig temperaturkilde",
+    "invalid_vacation_period": "Ugyldigt ferienavn eller datointerval.",
+    "invalid_vacation_scope": "Ugyldig ferieregel.",
     "invalid_zone_mapping": "Ugyldig zonetilknytning",
     "loading": "Indlæser…",
     "location_report_is_stale": "Positionsdata er for gamle",
@@ -217,6 +224,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Udeladt – sikkerhedsspærre",
     "skipped_start_window_missed": "Udeladt – startvindue er passeret",
     "skipped_temperature_policy": "Udeladt – temperaturregel",
+    "skipped_vacation": "Sprunget over: ferieregel (ingen kommando sendt)",
     "start_confirmed_prefix": "Start bekræftet: ",
     "start_date": "Startdato",
     "start_recorded_awaiting_confirmation": "Start registreret – afventer bekræftelse",
@@ -247,6 +255,15 @@ const VCS_MESSAGES={
     "undo": "Fortryd",
     "undo_cancellation": "Fortryd aflysning",
     "unknown": "ukendt",
+    "unknown_vacation": "Ferieperioden mangler eller er ukendt",
+    "vacation_always": "Også i ferien",
+    "vacation_end_date": "Slutdato (inklusive)",
+    "vacation_name": "Ferienavn",
+    "vacation_only": "Kun i valgt ferie",
+    "vacation_outside": "Kun uden for ferie",
+    "vacation_scope": "Ferieregel",
+    "vacation_suppressed": "Udeladt af ferieregel",
+    "vacations": "Ferier",
     "vehicle_location_unavailable": "Bilens position er utilgængelig",
     "vehicle_tracker_cannot_be_uniquely_identified": "Bilens sporingsenhed kan ikke identificeres entydigt",
     "waiting_for_climate_start": "Afventer klimastart",
@@ -275,6 +292,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Adaptertest erfolgreich – kein Befehl gesendet",
     "add_new_activity": "+ Neue Aktivität",
     "add_return": "Rückfahrt hinzufügen",
+    "add_vacation": "Urlaub hinzufügen",
     "all_days": "Alle Tage",
     "allowed_prefix": "Zulässig: ",
     "already_off": "Bereits ausgeschaltet",
@@ -297,6 +315,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Markiert = Feiertagsregel gilt. Nicht markiert = gewöhnlicher Tag.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Die Auswahl gilt dauerhaft, auch in Folgejahren. Das Jahr ändert nur die angezeigten Daten.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Rückfahrzeit nach der Hinfahrt wählen oder den nächsten Tag auswählen.",
+    "choose_vacation": "Urlaubszeitraum auswählen.",
     "choose_valid_date_time_duration_and_weekdays": "Gültiges Datum, Uhrzeit, Dauer und Wochentage auswählen.",
     "climate_action_returned_vehicle_unconfirmed": "Klimatisierungsaktion zurückgekehrt – Fahrzeugstatus unbestätigt",
     "climate_continuity_changed_manual_control_retained": "Kontinuität der Klimatisierung geändert; manuelle Kontrolle bleibt erforderlich",
@@ -314,6 +333,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Aktivität löschen",
     "delete_both_departures": "Beide Abfahrten löschen",
     "delete_entire_series": "Gesamte Serie löschen",
+    "delete_vacation": "Urlaub löschen",
+    "delete_vacation_warning": "Beim Löschen werden normale Aktivitäten wieder aufgenommen. Nur diesem Urlaub zugeordnete Aktivitäten bleiben inaktiv.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Das Löschen kann nicht rückgängig gemacht werden. Der Verlauf bleibt erhalten; eine laufende Klimatisierung wird dadurch nicht beendet.",
     "departure": "Abfahrt",
     "departure_is_in_the_past": "Die Abfahrt liegt in der Vergangenheit.",
@@ -332,6 +353,7 @@ const VCS_MESSAGES={
     "edit": "Bearbeiten",
     "edit_activity": "Aktivität bearbeiten",
     "edit_activity_prefix": "Aktivität bearbeiten: ",
+    "edit_vacation": "Urlaub bearbeiten",
     "enable_both_departures": "Beide Abfahrten aktivieren",
     "enable_departure": "Abfahrt aktivieren",
     "enable_series": "Serie aktivieren",
@@ -384,6 +406,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Ungültige Temperatur oder Einheit",
     "invalid_temperature_policy": "Ungültige Temperaturregel",
     "invalid_temperature_source": "Ungültige Temperaturquelle",
+    "invalid_vacation_period": "Ungültiger Urlaubsname oder Datumsbereich.",
+    "invalid_vacation_scope": "Ungültige Urlaubsregel.",
     "invalid_zone_mapping": "Ungültige Zonenzuordnung",
     "loading": "Wird geladen…",
     "location_report_is_stale": "Positionsdaten veraltet",
@@ -478,6 +502,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Übersprungen – Sicherheitssperre",
     "skipped_start_window_missed": "Übersprungen – Startzeitfenster verstrichen",
     "skipped_temperature_policy": "Übersprungen – Temperaturregel",
+    "skipped_vacation": "Übersprungen: Urlaubsregel (kein Befehl gesendet)",
     "start_confirmed_prefix": "Start bestätigt: ",
     "start_date": "Startdatum",
     "start_recorded_awaiting_confirmation": "Start erfasst – Bestätigung ausstehend",
@@ -508,6 +533,15 @@ const VCS_MESSAGES={
     "undo": "Rückgängig",
     "undo_cancellation": "Absage rückgängig machen",
     "unknown": "unbekannt",
+    "unknown_vacation": "Urlaubszeitraum fehlt oder ist unbekannt",
+    "vacation_always": "Auch im Urlaub",
+    "vacation_end_date": "Enddatum (einschließlich)",
+    "vacation_name": "Urlaubsname",
+    "vacation_only": "Nur im ausgewählten Urlaub",
+    "vacation_outside": "Nur außerhalb des Urlaubs",
+    "vacation_scope": "Urlaubsregel",
+    "vacation_suppressed": "Durch Urlaubsregel ausgeschlossen",
+    "vacations": "Urlaubszeiten",
     "vehicle_location_unavailable": "Fahrzeugstandort nicht verfügbar",
     "vehicle_tracker_cannot_be_uniquely_identified": "Fahrzeugtracker nicht eindeutig identifizierbar",
     "waiting_for_climate_start": "Warten auf Klimatisierungsbeginn",
@@ -536,6 +570,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Adapter preview passed – no command sent",
     "add_new_activity": "+ New activity",
     "add_return": "Add return",
+    "add_vacation": "Add vacation",
     "all_days": "All days",
     "allowed_prefix": "Allowed: ",
     "already_off": "Already off",
@@ -558,6 +593,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Checked = holiday rule applies. Unchecked = ordinary day.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Choices apply permanently, including future years. Year only changes displayed dates.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Choose a return time after outbound, or select next day.",
+    "choose_vacation": "Select a vacation period.",
     "choose_valid_date_time_duration_and_weekdays": "Choose valid date, time, duration and weekdays.",
     "climate_action_returned_vehicle_unconfirmed": "Climate action returned – vehicle unconfirmed",
     "climate_continuity_changed_manual_control_retained": "Climate continuity changed; manual control retained",
@@ -575,6 +611,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Delete activity",
     "delete_both_departures": "Delete both departures",
     "delete_entire_series": "Delete entire series",
+    "delete_vacation": "Delete vacation",
+    "delete_vacation_warning": "Deleting this period resumes ordinary activities. Activities linked only to this vacation stay inactive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Deletion cannot be undone. History is retained, and deletion does not stop an ongoing climate session.",
     "departure": "Departure",
     "departure_is_in_the_past": "Departure is in the past.",
@@ -593,6 +631,7 @@ const VCS_MESSAGES={
     "edit": "Edit",
     "edit_activity": "Edit activity",
     "edit_activity_prefix": "Edit activity: ",
+    "edit_vacation": "Edit vacation",
     "enable_both_departures": "Enable both departures",
     "enable_departure": "Enable departure",
     "enable_series": "Enable series",
@@ -645,6 +684,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Invalid temperature or unit",
     "invalid_temperature_policy": "Invalid temperature policy",
     "invalid_temperature_source": "Invalid temperature source",
+    "invalid_vacation_period": "Invalid vacation name or date range.",
+    "invalid_vacation_scope": "Invalid vacation scheduling option.",
     "invalid_zone_mapping": "Invalid zone mapping",
     "loading": "Loading…",
     "location_report_is_stale": "Location report is stale",
@@ -739,6 +780,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Skipped – safety guard",
     "skipped_start_window_missed": "Skipped – start window missed",
     "skipped_temperature_policy": "Skipped – temperature policy",
+    "skipped_vacation": "Skipped: vacation rule (no command sent)",
     "start_confirmed_prefix": "Start confirmed: ",
     "start_date": "Start date",
     "start_recorded_awaiting_confirmation": "Start recorded – awaiting confirmation",
@@ -769,6 +811,15 @@ const VCS_MESSAGES={
     "undo": "Undo",
     "undo_cancellation": "Undo cancellation",
     "unknown": "unknown",
+    "unknown_vacation": "Vacation period missing or unknown",
+    "vacation_always": "Also during vacation",
+    "vacation_end_date": "End date (inclusive)",
+    "vacation_name": "Vacation name",
+    "vacation_only": "Only during selected vacation",
+    "vacation_outside": "Outside vacation only",
+    "vacation_scope": "Vacation scheduling",
+    "vacation_suppressed": "Excluded by vacation rule",
+    "vacations": "Vacations",
     "vehicle_location_unavailable": "Vehicle location unavailable",
     "vehicle_tracker_cannot_be_uniquely_identified": "Vehicle tracker cannot be uniquely identified",
     "waiting_for_climate_start": "Waiting for climate start",
@@ -797,6 +848,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Prueba del adaptador superada – no se ha enviado ningún comando",
     "add_new_activity": "+ Nueva actividad",
     "add_return": "Añadir regreso",
+    "add_vacation": "Añadir vacaciones",
     "all_days": "Todos los días",
     "allowed_prefix": "Permitido: ",
     "already_off": "Ya apagada",
@@ -819,6 +871,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Marcado = se aplica la regla de festivos. Desmarcado = día ordinario.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Las opciones se aplican permanentemente, también en años futuros. El año solo cambia las fechas mostradas.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Elija una hora de regreso posterior a la ida o seleccione el día siguiente.",
+    "choose_vacation": "Selecciona un periodo de vacaciones.",
     "choose_valid_date_time_duration_and_weekdays": "Elija una fecha, hora, duración y días de la semana válidos.",
     "climate_action_returned_vehicle_unconfirmed": "Acción de climatización devuelta – estado del vehículo sin confirmar",
     "climate_continuity_changed_manual_control_retained": "Cambió la continuidad de la climatización; se mantiene el control manual",
@@ -836,6 +889,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Eliminar actividad",
     "delete_both_departures": "Eliminar ambas salidas",
     "delete_entire_series": "Eliminar toda la serie",
+    "delete_vacation": "Eliminar vacaciones",
+    "delete_vacation_warning": "Al eliminar el periodo se reanudan las actividades normales. Las actividades vinculadas solo a estas vacaciones permanecen inactivas.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "La eliminación no se puede deshacer. Se conserva el historial y no se detiene ninguna climatización en curso.",
     "departure": "Salida",
     "departure_is_in_the_past": "La salida ya ha pasado.",
@@ -854,6 +909,7 @@ const VCS_MESSAGES={
     "edit": "Editar",
     "edit_activity": "Editar actividad",
     "edit_activity_prefix": "Editar actividad: ",
+    "edit_vacation": "Editar vacaciones",
     "enable_both_departures": "Activar ambas salidas",
     "enable_departure": "Activar salida",
     "enable_series": "Activar serie",
@@ -906,6 +962,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Temperatura o unidad no válida",
     "invalid_temperature_policy": "Regla de temperatura no válida",
     "invalid_temperature_source": "Fuente de temperatura no válida",
+    "invalid_vacation_period": "Nombre o intervalo de vacaciones no válido.",
+    "invalid_vacation_scope": "Regla de vacaciones no válida.",
     "invalid_zone_mapping": "Asignación de zona no válida",
     "loading": "Cargando…",
     "location_report_is_stale": "Datos de posición desactualizados",
@@ -1000,6 +1058,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Omitido – bloqueo de seguridad",
     "skipped_start_window_missed": "Omitido – ventana de inicio vencida",
     "skipped_temperature_policy": "Omitido – regla de temperatura",
+    "skipped_vacation": "Omitida: regla de vacaciones (sin enviar comando)",
     "start_confirmed_prefix": "Inicio confirmado: ",
     "start_date": "Fecha de inicio",
     "start_recorded_awaiting_confirmation": "Inicio registrado – pendiente de confirmación",
@@ -1030,6 +1089,15 @@ const VCS_MESSAGES={
     "undo": "Deshacer",
     "undo_cancellation": "Deshacer cancelación",
     "unknown": "desconocido",
+    "unknown_vacation": "Periodo de vacaciones desconocido o ausente",
+    "vacation_always": "También durante las vacaciones",
+    "vacation_end_date": "Fecha de fin (inclusive)",
+    "vacation_name": "Nombre de vacaciones",
+    "vacation_only": "Solo durante las vacaciones seleccionadas",
+    "vacation_outside": "Solo fuera de vacaciones",
+    "vacation_scope": "Regla de vacaciones",
+    "vacation_suppressed": "Excluida por la regla de vacaciones",
+    "vacations": "Vacaciones",
     "vehicle_location_unavailable": "Posición del vehículo no disponible",
     "vehicle_tracker_cannot_be_uniquely_identified": "No se puede identificar de forma inequívoca el rastreador del vehículo",
     "waiting_for_climate_start": "Esperando el inicio de la climatización",
@@ -1058,6 +1126,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Test de l’adaptateur réussi – aucune commande envoyée",
     "add_new_activity": "+ Nouvelle activité",
     "add_return": "Ajouter un retour",
+    "add_vacation": "Ajouter des vacances",
     "all_days": "Tous les jours",
     "allowed_prefix": "Autorisé : ",
     "already_off": "Déjà désactivée",
@@ -1080,6 +1149,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Coché = la règle de jour férié s’applique. Décoché = jour ordinaire.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Les choix s’appliquent durablement, y compris les années suivantes. L’année ne modifie que les dates affichées.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Choisissez une heure de retour après l’aller, ou sélectionnez le lendemain.",
+    "choose_vacation": "Sélectionnez une période de vacances.",
     "choose_valid_date_time_duration_and_weekdays": "Choisissez une date, une heure, une durée et des jours de la semaine valides.",
     "climate_action_returned_vehicle_unconfirmed": "Action de climatisation terminée côté HA – état du véhicule non confirmé",
     "climate_continuity_changed_manual_control_retained": "Continuité de la climatisation modifiée ; contrôle manuel conservé",
@@ -1097,6 +1167,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Supprimer l’activité",
     "delete_both_departures": "Supprimer les deux départs",
     "delete_entire_series": "Supprimer toute la série",
+    "delete_vacation": "Supprimer les vacances",
+    "delete_vacation_warning": "La suppression réactive les activités ordinaires. Les activités liées uniquement à ces vacances restent inactives.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "La suppression est irréversible. L’historique est conservé et la suppression n’arrête pas une climatisation en cours.",
     "departure": "Départ",
     "departure_is_in_the_past": "Le départ est déjà passé.",
@@ -1115,6 +1187,7 @@ const VCS_MESSAGES={
     "edit": "Modifier",
     "edit_activity": "Modifier l’activité",
     "edit_activity_prefix": "Modifier l’activité : ",
+    "edit_vacation": "Modifier les vacances",
     "enable_both_departures": "Activer les deux départs",
     "enable_departure": "Activer le départ",
     "enable_series": "Activer la série",
@@ -1167,6 +1240,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Température ou unité invalide",
     "invalid_temperature_policy": "Règle de température invalide",
     "invalid_temperature_source": "Source de température invalide",
+    "invalid_vacation_period": "Nom ou dates de vacances non valides.",
+    "invalid_vacation_scope": "Règle de vacances non valide.",
     "invalid_zone_mapping": "Association de zone invalide",
     "loading": "Chargement…",
     "location_report_is_stale": "Données de position obsolètes",
@@ -1261,6 +1336,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Ignoré – blocage de sécurité",
     "skipped_start_window_missed": "Ignoré – créneau de démarrage dépassé",
     "skipped_temperature_policy": "Ignoré – règle de température",
+    "skipped_vacation": "Ignoré : règle de vacances (aucune commande envoyée)",
     "start_confirmed_prefix": "Démarrage confirmé : ",
     "start_date": "Date de début",
     "start_recorded_awaiting_confirmation": "Démarrage enregistré – en attente de confirmation",
@@ -1291,6 +1367,15 @@ const VCS_MESSAGES={
     "undo": "Annuler l’action",
     "undo_cancellation": "Rétablir le départ annulé",
     "unknown": "inconnu",
+    "unknown_vacation": "Période de vacances manquante ou inconnue",
+    "vacation_always": "Également pendant les vacances",
+    "vacation_end_date": "Date de fin (incluse)",
+    "vacation_name": "Nom des vacances",
+    "vacation_only": "Uniquement pendant les vacances sélectionnées",
+    "vacation_outside": "Uniquement hors vacances",
+    "vacation_scope": "Règle de vacances",
+    "vacation_suppressed": "Exclu par la règle de vacances",
+    "vacations": "Vacances",
     "vehicle_location_unavailable": "Position du véhicule indisponible",
     "vehicle_tracker_cannot_be_uniquely_identified": "Traceur du véhicule impossible à identifier de manière unique",
     "waiting_for_climate_start": "En attente du début de climatisation",
@@ -1319,6 +1404,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Test dell’adattatore riuscito – nessun comando inviato",
     "add_new_activity": "+ Nuova attività",
     "add_return": "Aggiungi ritorno",
+    "add_vacation": "Aggiungi vacanza",
     "all_days": "Tutti i giorni",
     "allowed_prefix": "Consentito: ",
     "already_off": "Già spenta",
@@ -1341,6 +1427,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Selezionato = si applica la regola dei festivi. Deselezionato = giorno ordinario.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Le scelte sono permanenti, anche per gli anni futuri. L’anno modifica solo le date visualizzate.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Scegliere un orario di ritorno successivo all’andata oppure selezionare il giorno seguente.",
+    "choose_vacation": "Seleziona un periodo di vacanza.",
     "choose_valid_date_time_duration_and_weekdays": "Scegliere data, ora, durata e giorni della settimana validi.",
     "climate_action_returned_vehicle_unconfirmed": "Azione di climatizzazione restituita – stato del veicolo non confermato",
     "climate_continuity_changed_manual_control_retained": "Continuità della climatizzazione cambiata; controllo manuale mantenuto",
@@ -1358,6 +1445,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Elimina attività",
     "delete_both_departures": "Elimina entrambe le partenze",
     "delete_entire_series": "Elimina l’intera serie",
+    "delete_vacation": "Elimina vacanza",
+    "delete_vacation_warning": "L’eliminazione ripristina le attività ordinarie. Le attività legate solo a questa vacanza restano inattive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "L’eliminazione è irreversibile. La cronologia viene conservata e le sessioni di climatizzazione in corso non vengono interrotte.",
     "departure": "Partenza",
     "departure_is_in_the_past": "La partenza è già trascorsa.",
@@ -1376,6 +1465,7 @@ const VCS_MESSAGES={
     "edit": "Modifica",
     "edit_activity": "Modifica attività",
     "edit_activity_prefix": "Modifica attività: ",
+    "edit_vacation": "Modifica vacanza",
     "enable_both_departures": "Attiva entrambe le partenze",
     "enable_departure": "Attiva partenza",
     "enable_series": "Attiva serie",
@@ -1428,6 +1518,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Temperatura o unità non valida",
     "invalid_temperature_policy": "Regola di temperatura non valida",
     "invalid_temperature_source": "Fonte di temperatura non valida",
+    "invalid_vacation_period": "Nome o intervallo di vacanza non valido.",
+    "invalid_vacation_scope": "Regola vacanze non valida.",
     "invalid_zone_mapping": "Associazione della zona non valida",
     "loading": "Caricamento…",
     "location_report_is_stale": "Dati di posizione obsoleti",
@@ -1522,6 +1614,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Saltato – blocco di sicurezza",
     "skipped_start_window_missed": "Saltato – finestra di avvio scaduta",
     "skipped_temperature_policy": "Saltato – regola di temperatura",
+    "skipped_vacation": "Saltata: regola vacanze (nessun comando inviato)",
     "start_confirmed_prefix": "Avvio confermato: ",
     "start_date": "Data di inizio",
     "start_recorded_awaiting_confirmation": "Avvio registrato – in attesa di conferma",
@@ -1552,6 +1645,15 @@ const VCS_MESSAGES={
     "undo": "Annulla azione",
     "undo_cancellation": "Revoca annullamento",
     "unknown": "sconosciuto",
+    "unknown_vacation": "Periodo di vacanza mancante o sconosciuto",
+    "vacation_always": "Anche durante le vacanze",
+    "vacation_end_date": "Data di fine (inclusa)",
+    "vacation_name": "Nome vacanza",
+    "vacation_only": "Solo durante la vacanza selezionata",
+    "vacation_outside": "Solo fuori dalle vacanze",
+    "vacation_scope": "Regola vacanze",
+    "vacation_suppressed": "Esclusa dalla regola vacanze",
+    "vacations": "Vacanze",
     "vehicle_location_unavailable": "Posizione del veicolo non disponibile",
     "vehicle_tracker_cannot_be_uniquely_identified": "Impossibile identificare univocamente il localizzatore del veicolo",
     "waiting_for_climate_start": "In attesa dell’avvio della climatizzazione",
@@ -1580,6 +1682,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Adaptertest godkjent – ingen kommando sendt",
     "add_new_activity": "+ Ny aktivitet",
     "add_return": "Legg til retur",
+    "add_vacation": "Legg til ferie",
     "all_days": "Alle dager",
     "allowed_prefix": "Tillatt: ",
     "already_off": "Allerede avslått",
@@ -1602,6 +1705,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Avkrysset = helligdagsregelen gjelder. Ikke avkrysset = ordinær dag.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Valgene gjelder permanent, også kommende år. Året endrer bare viste datoer.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Velg en returtid etter utreisen, eller velg neste dag.",
+    "choose_vacation": "Velg en ferieperiode.",
     "choose_valid_date_time_duration_and_weekdays": "Velg gyldig dato, tid, varighet og ukedager.",
     "climate_action_returned_vehicle_unconfirmed": "Klimahandling returnert – bilstatus ubekreftet",
     "climate_continuity_changed_manual_control_retained": "Klimastatus endret. Kontroller bilen manuelt.",
@@ -1619,6 +1723,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Slett aktivitet",
     "delete_both_departures": "Slett begge reiser",
     "delete_entire_series": "Slett hele serien",
+    "delete_vacation": "Slett ferie",
+    "delete_vacation_warning": "Sletting gjenopptar ordinære aktiviteter. Aktiviteter som kun er knyttet til denne ferien, forblir inaktive.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Sletting kan ikke angres. Historikken beholdes, og en pågående klimasesjon stoppes ikke av slettingen.",
     "departure": "Avreise",
     "departure_is_in_the_past": "Avreisen er passert.",
@@ -1637,6 +1743,7 @@ const VCS_MESSAGES={
     "edit": "Rediger",
     "edit_activity": "Rediger aktivitet",
     "edit_activity_prefix": "Rediger aktivitet: ",
+    "edit_vacation": "Rediger ferie",
     "enable_both_departures": "Aktiver begge reiser",
     "enable_departure": "Reaktiver avreisen",
     "enable_series": "Reaktiver serien",
@@ -1689,6 +1796,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Ugyldig temperaturverdi eller enhet",
     "invalid_temperature_policy": "Ugyldig temperaturregel",
     "invalid_temperature_source": "Ugyldig temperaturkilde",
+    "invalid_vacation_period": "Ugyldig ferienavn eller datoperiode.",
+    "invalid_vacation_scope": "Ugyldig feriebetingelse.",
     "invalid_zone_mapping": "Ugyldig sonetilknytning",
     "loading": "Laster…",
     "location_report_is_stale": "Posisjonsdata er for gamle",
@@ -1783,6 +1892,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Utelatt – sikkerhetssperre",
     "skipped_start_window_missed": "Utelatt – oppstartsvindu passert",
     "skipped_temperature_policy": "Utelatt – temperaturregel",
+    "skipped_vacation": "Hoppet over: ferieregel (ingen kommando sendt)",
     "start_confirmed_prefix": "Oppstart bekreftet: ",
     "start_date": "Startdato",
     "start_recorded_awaiting_confirmation": "Oppstart registrert – venter på bekreftelse",
@@ -1813,6 +1923,15 @@ const VCS_MESSAGES={
     "undo": "Angre",
     "undo_cancellation": "Angre avlysning",
     "unknown": "ukjent",
+    "unknown_vacation": "Ferieperioden mangler eller er ukjent",
+    "vacation_always": "Også i ferie",
+    "vacation_end_date": "Sluttdato (inkludert)",
+    "vacation_name": "Ferienavn",
+    "vacation_only": "Kun i valgt ferie",
+    "vacation_outside": "Kun utenfor ferie",
+    "vacation_scope": "Feriebetingelse",
+    "vacation_suppressed": "Utelatt av ferieregel",
+    "vacations": "Ferier",
     "vehicle_location_unavailable": "Bilens posisjon er utilgjengelig",
     "vehicle_tracker_cannot_be_uniquely_identified": "Bilens posisjonsentitet kan ikke identifiseres entydig",
     "waiting_for_climate_start": "Avventer klimastart",
@@ -1841,6 +1960,7 @@ const VCS_MESSAGES={
     "adapter_preview_passed_no_command_sent": "Adaptertest godkänt – inget kommando skickades",
     "add_new_activity": "+ Ny aktivitet",
     "add_return": "Lägg till returresa",
+    "add_vacation": "Lägg till semester",
     "all_days": "Alla dagar",
     "allowed_prefix": "Tillåtet: ",
     "already_off": "Redan avstängd",
@@ -1863,6 +1983,7 @@ const VCS_MESSAGES={
     "checked_holiday_rule_applies_unchecked_ordinary_day": "Markerad = helgdagsregeln gäller. Avmarkerad = vanlig dag.",
     "choices_apply_permanently_including_future_years_year_only_changes_displayed_dates": "Valen gäller permanent, även kommande år. Året ändrar bara vilka datum som visas.",
     "choose_a_return_time_after_outbound_or_select_next_day": "Välj en returtid efter utresan eller välj nästa dag.",
+    "choose_vacation": "Välj en semesterperiod.",
     "choose_valid_date_time_duration_and_weekdays": "Välj giltigt datum, tid, varaktighet och veckodagar.",
     "climate_action_returned_vehicle_unconfirmed": "Klimatkommando returnerat – bilens status obekräftad",
     "climate_continuity_changed_manual_control_retained": "Klimatsessionens kontinuitet ändrades; manuell styrning kvarstår",
@@ -1880,6 +2001,8 @@ const VCS_MESSAGES={
     "delete_activity_2": "Ta bort aktivitet",
     "delete_both_departures": "Ta bort båda avresorna",
     "delete_entire_series": "Ta bort hela serien",
+    "delete_vacation": "Ta bort semester",
+    "delete_vacation_warning": "Borttagning återupptar vanliga aktiviteter. Aktiviteter kopplade enbart till denna semester förblir inaktiva.",
     "deletion_cannot_be_undone_history_is_retained_and_deletion_does_not_stop_an_ongoing_climate_session": "Borttagningen kan inte ångras. Historiken bevaras och en pågående klimatsession stoppas inte.",
     "departure": "Avresa",
     "departure_is_in_the_past": "Avresan har passerat.",
@@ -1898,6 +2021,7 @@ const VCS_MESSAGES={
     "edit": "Redigera",
     "edit_activity": "Redigera aktivitet",
     "edit_activity_prefix": "Redigera aktivitet: ",
+    "edit_vacation": "Redigera semester",
     "enable_both_departures": "Aktivera båda avresorna",
     "enable_departure": "Aktivera avresan",
     "enable_series": "Aktivera serien",
@@ -1950,6 +2074,8 @@ const VCS_MESSAGES={
     "invalid_temperature_or_unit": "Ogiltig temperatur eller enhet",
     "invalid_temperature_policy": "Ogiltig temperaturregel",
     "invalid_temperature_source": "Ogiltig temperaturkälla",
+    "invalid_vacation_period": "Ogiltigt semesternamn eller datumintervall.",
+    "invalid_vacation_scope": "Ogiltig semesterregel.",
     "invalid_zone_mapping": "Ogiltig zonkoppling",
     "loading": "Läser in…",
     "location_report_is_stale": "Positionsuppgifterna är för gamla",
@@ -2044,6 +2170,7 @@ const VCS_MESSAGES={
     "skipped_safety_guard": "Utelämnad – säkerhetsspärr",
     "skipped_start_window_missed": "Utelämnad – startfönstret har passerat",
     "skipped_temperature_policy": "Utelämnad – temperaturregel",
+    "skipped_vacation": "Överhoppad: semesterregel (inget kommando skickat)",
     "start_confirmed_prefix": "Start bekräftad: ",
     "start_date": "Startdatum",
     "start_recorded_awaiting_confirmation": "Start registrerad – väntar på bekräftelse",
@@ -2074,6 +2201,15 @@ const VCS_MESSAGES={
     "undo": "Ångra",
     "undo_cancellation": "Återaktivera avresa",
     "unknown": "okänd",
+    "unknown_vacation": "Semesterperioden saknas eller är okänd",
+    "vacation_always": "Även under semester",
+    "vacation_end_date": "Slutdatum (inklusive)",
+    "vacation_name": "Semesternamn",
+    "vacation_only": "Endast under vald semester",
+    "vacation_outside": "Endast utanför semester",
+    "vacation_scope": "Semesterregel",
+    "vacation_suppressed": "Utesluten av semesterregel",
+    "vacations": "Semestrar",
     "vehicle_location_unavailable": "Bilens position är otillgänglig",
     "vehicle_tracker_cannot_be_uniquely_identified": "Bilens spårningsenhet kan inte identifieras entydigt",
     "waiting_for_climate_start": "Väntar på klimatstart",
@@ -2141,6 +2277,9 @@ const VALIDATION_MESSAGES={
   "departure_in_past": "departure_is_in_the_past",
   "start_too_early": "climate_start_must_be_at_least_60_seconds_in_the_future",
   "no_future_occurrence": "no_eligible_future_occurrences",
+  "invalid_vacation_period": "invalid_vacation_period",
+  "invalid_vacation_scope": "invalid_vacation_scope",
+  "unknown_vacation": "unknown_vacation",
   "invalid_return_departure": "return_time_is_not_valid_on_the_selected_date",
   "occurrence_already_started_or_invalid": "no_valid_occurrence_on_this_date_or_scheduled_climate_start_has_passed"
 };
@@ -2434,7 +2573,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const card=el("ha-card",undefined,root);el("h2","Vehicle Climate Scheduler",card);
     el("div","VCS "+VERSION,card).className="muted";
     const tabs=el("div",undefined,card);tabs.className="tabs";
-    for(const [key,name] of [["overview",t("departures")],["activities",t("activities")],["holidays",t("holidays")],["simulation",t("history")]])button(name,tabs,()=>{this.tab=key;this.profileEditing=false;this.editor=null;this.render();},this.tab===key?"selected":"");
+    for(const [key,name] of [["overview",t("departures")],["activities",t("activities")],["holidays",t("holidays")],["vacations",t("vacations")],["simulation",t("history")]])button(name,tabs,()=>{this.tab=key;this.profileEditing=false;this.editor=null;this.render();},this.tab===key?"selected":"");
     button("↻",tabs,()=>this.refresh(true)).setAttribute("aria-label",t("refresh"));
     el("p",this.waiting?t("waiting_for_integration_retrying_automatically"):this.error||"",card).className=this.waiting?"muted":"error"; if(this.waiting&&this.failures>=4)el("p",this.error,card).className="muted";
     if(!this.data){el("p",t("loading"),card);return;} if(this.waiting){el("p",t("settings_are_hidden_until_the_connection_is_restored"),card);return;}
@@ -2470,7 +2609,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
           el("div",format(o.departure,p),left).className=suppressed?"suppressed":first?"next":"";
           if(!suppressed)first=false;
           el("div",departureSummary(o,t),left);
-          const statusLabel={cancelled:t("cancelled"),disabled:t("disabled"),paused:t("paused")}[status];
+          const statusLabel={cancelled:t("cancelled"),disabled:t("disabled"),paused:t("paused"),vacation_suppressed:t("vacation_suppressed")}[status];
           if(statusLabel)el("div",statusLabel,left).className="muted";
           const activity=p.events.find(e=>e.uid===o.uid);
           if(activity){const menu=button("⋮",row,()=>this.activityDialog(activity,p,t,o),"menu");menu.setAttribute("aria-label",t("manage_departure_prefix")+departureSummary(o,t));}
@@ -2500,7 +2639,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         if(state.status==="running"){el("p",state.remaining_minutes+" "+t("minutes_remaining"),sec);const progress=el("progress",undefined,sec);progress.max=state.minutes;progress.value=Math.max(0,state.minutes-state.remaining_minutes);progress.style.width="100%";}
         el("p",p.mode==="preview"?t("adapter_preview_active_no_commands_sent"):t("change_operating_mode_in_settings_devices_services_vehicle_climate_scheduler"),sec).className="muted";
         if(!(p.simulation_log||[]).length)el("p",t("no_climate_events_recorded"),sec).className="muted";
-        for(const log of p.simulation_log||[]){const row=el("details",undefined,sec);row.className="departure history-row";const historyKey=JSON.stringify([p.vehicle_id,log.uid,log.planned_start,log.recorded_at]);row.open=this.expandedHistory.has(historyKey);row.ontoggle=()=>{if(!row.isConnected)return;if(row.open)this.expandedHistory.add(historyKey);else this.expandedHistory.delete(historyKey);};const summary=el("summary",undefined,row);el("strong",departureSummary(log,t),summary);el("div",format(log.planned_start,p)+" · "+log.temperature+" °C · "+log.minutes+" min",summary).className="muted";const info=el("div",undefined,row);info.className="history-details";el("div",t("planned_start_prefix")+format(log.planned_start,p),info);el("div",t("recorded_prefix")+format(log.recorded_at,p),info);const skipped=log.status==="skipped_conflict";const dispatchLabels={live_running:t("climate_reported_active"),live_start_pending:t("start_recorded_awaiting_confirmation"),live_stop_pending:t("stop_attempt_recorded"),stop_reported_off:log.start_confirmed_at&&log.stop_confirmed_at?t("climate_session_confirmed"):t("climate_reported_off"),already_off:t("already_off"),live_already_off:t("already_off"),live_released:t("automatic_stop_relinquished_check_vehicle"),live_recovery_manual:t("restart_check_vehicle_manually"),live_stop_uncertain:t("uncertain_stop_no_retry"),live_skipped_guard:log.error_code?t("skipped_safety_guard"):t("skipped_safety_condition_or_duration"),live_skipped_ambient:t("skipped_temperature_policy"),live_skipped_duration:t("skipped_duration_outside_10_30_minutes"),live_skipped_window:t("skipped_start_window_missed"),climate_reported_active:t("ha_reports_active_climate_mode_physical_verification_required"),adapter_preview:t("adapter_preview_passed_no_command_sent"),preview_failed:t("adapter_preview_failed"),climate_returned:t("climate_action_returned_vehicle_unconfirmed"),dispatch_pending:log.live_run?t("start_recorded_awaiting_confirmation"):t("attempt_saved_result_unknown"),script_returned:t("ha_action_returned_vehicle_unconfirmed"),dispatch_uncertain:t("uncertain_result_no_retry"),skipped_before_arming:t("skipped_before_arming"),skipped_expired:t("skipped_departure_expired")};const status=el("strong",dispatchLabels[log.status]|| (skipped?t("skipped_overlapping_activity"):log.status==="simulated"?(new Date(log.departure)<=new Date()?t("completed_simulated"):t("simulated_start")):t("unknown")+(log.status?" · "+log.status:"")),summary);for(const [key,label] of [["start_confirmed_at",t("start_confirmed_prefix")],["stop_requested_at",t("stop_requested_prefix")],["stop_confirmed_at",t("stop_confirmed_prefix")]])if(log[key])el("div",label+format(log[key],p),info);if(log.ambient_reason){const reasonLabels={ambient_disabled:t("no_temperature_restriction_calendar_controls"),ambient_needed:t("temperature_difference_exceeds_tolerance"),ambient_within_tolerance:t("within_temperature_tolerance"),ambient_override:t("temperature_policy_overridden"),ambient_unavailable:t("temperature_source_unavailable"),ambient_invalid_policy:t("invalid_temperature_policy")};el("div",reasonLabels[log.ambient_reason]||log.ambient_reason,info);const modes={fixed:t("fixed_temperature_source"),zone:t("ha_zone_temperature_source"),met:t("met_forecast_at_vehicle_location")};if(modes[log.ambient_source_mode])el("div",t("temperature_basis_prefix")+modes[log.ambient_source_mode],info).className="muted";const sourceLabels={forecast_estimate:t("forecast_not_measured_cabin_temperature"),forecast_stale:t("weather_forecast_is_stale"),forecast_unavailable:t("no_valid_forecast_at_climate_start"),forecast_not_authorized:t("external_weather_lookup_not_authorized_for_this_vehicle"),forecast_cache_full:t("weather_cache_capacity_reached"),ambient_stale:t("temperature_report_is_stale"),ambient_zone_unmapped:t("no_temperature_source_mapped_to_vehicle_zone"),ambient_zone_ambiguous:t("multiple_mapped_zones_overlap"),location_tracker_unresolved:t("vehicle_tracker_cannot_be_uniquely_identified"),location_unavailable:t("vehicle_location_unavailable"),location_stale:t("location_report_is_stale"),location_not_gps:t("gps_position_unavailable"),location_invalid_coordinates:t("invalid_gps_position"),ambient_invalid_temperature:t("invalid_temperature_or_unit"),ambient_invalid_source:t("invalid_temperature_source"),ambient_unavailable:t("temperature_source_unavailable_2"),ambient_invalid_mapping:t("invalid_zone_mapping"),ambient_invalid_mode:t("invalid_temperature_mode")};if(sourceLabels[log.ambient_source_reason])el("div",sourceLabels[log.ambient_source_reason],info).className="muted";if(Number.isFinite(log.ambient_celsius))el("div",(log.ambient_source_mode==="met"?t("forecast_outdoor_temperature_prefix"):t("reported_outdoor_temperature_prefix"))+log.ambient_celsius.toFixed(1)+" °C · "+t("target_prefix")+log.temperature+" °C"+(Number.isFinite(log.ambient_tolerance_celsius)?" · "+t("tolerance_prefix")+log.ambient_tolerance_celsius+" °C":"")+(Number.isFinite(log.ambient_difference_celsius)?" · "+t("difference_prefix")+log.ambient_difference_celsius.toFixed(1)+" °C":""),info).className="muted";}if(log.reported_state)el("div",t("reported_climate_mode_prefix")+log.reported_state,info);for(const step of log.command_steps||[])el("div",step.action+" · "+({returned:t("returned"),timeout:t("timeout"),error:t("error"),pending:t("pending")}[step.status]||step.status)+" · "+(step.elapsed_seconds??"?")+" s",info).className="muted";if(log.error){const reasons={"Profile reloaded; session ownership uncertain. Check climate manually.":t("restart_check_vehicle_manually"),"Safety guard or authorization changed; manual control retained":t("safety_guard_or_authorization_changed_manual_control_retained"),"Climate continuity changed; manual control retained":t("climate_continuity_changed_manual_control_retained"),"Stop window missed; manual control retained":t("stop_window_missed_manual_control_retained"),"Start returned but session continuity not confirmed; manual check required":t("start_returned_but_session_continuity_not_confirmed_manual_check_required")};el("div",reasons[log.error]||log.error,info);}for(const action of log.action_plan||[])el("div",action.action+" → "+action.data.entity_id+" · "+(action.data.temperature??action.data.hvac_mode),info).className="muted";if(skipped)status.style.color="var(--warning-color,#e59b27)";}
+        for(const log of p.simulation_log||[]){const row=el("details",undefined,sec);row.className="departure history-row";const historyKey=JSON.stringify([p.vehicle_id,log.uid,log.planned_start,log.recorded_at]);row.open=this.expandedHistory.has(historyKey);row.ontoggle=()=>{if(!row.isConnected)return;if(row.open)this.expandedHistory.add(historyKey);else this.expandedHistory.delete(historyKey);};const summary=el("summary",undefined,row);el("strong",departureSummary(log,t),summary);el("div",format(log.planned_start,p)+" · "+log.temperature+" °C · "+log.minutes+" min",summary).className="muted";const info=el("div",undefined,row);info.className="history-details";el("div",t("planned_start_prefix")+format(log.planned_start,p),info);el("div",t("recorded_prefix")+format(log.recorded_at,p),info);const skipped=log.status==="skipped_conflict";const dispatchLabels={skipped_vacation:t("skipped_vacation"),live_running:t("climate_reported_active"),live_start_pending:t("start_recorded_awaiting_confirmation"),live_stop_pending:t("stop_attempt_recorded"),stop_reported_off:log.start_confirmed_at&&log.stop_confirmed_at?t("climate_session_confirmed"):t("climate_reported_off"),already_off:t("already_off"),live_already_off:t("already_off"),live_released:t("automatic_stop_relinquished_check_vehicle"),live_recovery_manual:t("restart_check_vehicle_manually"),live_stop_uncertain:t("uncertain_stop_no_retry"),live_skipped_guard:log.error_code?t("skipped_safety_guard"):t("skipped_safety_condition_or_duration"),live_skipped_ambient:t("skipped_temperature_policy"),live_skipped_duration:t("skipped_duration_outside_10_30_minutes"),live_skipped_window:t("skipped_start_window_missed"),climate_reported_active:t("ha_reports_active_climate_mode_physical_verification_required"),adapter_preview:t("adapter_preview_passed_no_command_sent"),preview_failed:t("adapter_preview_failed"),climate_returned:t("climate_action_returned_vehicle_unconfirmed"),dispatch_pending:log.live_run?t("start_recorded_awaiting_confirmation"):t("attempt_saved_result_unknown"),script_returned:t("ha_action_returned_vehicle_unconfirmed"),dispatch_uncertain:t("uncertain_result_no_retry"),skipped_before_arming:t("skipped_before_arming"),skipped_expired:t("skipped_departure_expired")};const status=el("strong",dispatchLabels[log.status]|| (skipped?t("skipped_overlapping_activity"):log.status==="simulated"?(new Date(log.departure)<=new Date()?t("completed_simulated"):t("simulated_start")):t("unknown")+(log.status?" · "+log.status:"")),summary);for(const [key,label] of [["start_confirmed_at",t("start_confirmed_prefix")],["stop_requested_at",t("stop_requested_prefix")],["stop_confirmed_at",t("stop_confirmed_prefix")]])if(log[key])el("div",label+format(log[key],p),info);if(log.ambient_reason){const reasonLabels={ambient_disabled:t("no_temperature_restriction_calendar_controls"),ambient_needed:t("temperature_difference_exceeds_tolerance"),ambient_within_tolerance:t("within_temperature_tolerance"),ambient_override:t("temperature_policy_overridden"),ambient_unavailable:t("temperature_source_unavailable"),ambient_invalid_policy:t("invalid_temperature_policy")};el("div",reasonLabels[log.ambient_reason]||log.ambient_reason,info);const modes={fixed:t("fixed_temperature_source"),zone:t("ha_zone_temperature_source"),met:t("met_forecast_at_vehicle_location")};if(modes[log.ambient_source_mode])el("div",t("temperature_basis_prefix")+modes[log.ambient_source_mode],info).className="muted";const sourceLabels={forecast_estimate:t("forecast_not_measured_cabin_temperature"),forecast_stale:t("weather_forecast_is_stale"),forecast_unavailable:t("no_valid_forecast_at_climate_start"),forecast_not_authorized:t("external_weather_lookup_not_authorized_for_this_vehicle"),forecast_cache_full:t("weather_cache_capacity_reached"),ambient_stale:t("temperature_report_is_stale"),ambient_zone_unmapped:t("no_temperature_source_mapped_to_vehicle_zone"),ambient_zone_ambiguous:t("multiple_mapped_zones_overlap"),location_tracker_unresolved:t("vehicle_tracker_cannot_be_uniquely_identified"),location_unavailable:t("vehicle_location_unavailable"),location_stale:t("location_report_is_stale"),location_not_gps:t("gps_position_unavailable"),location_invalid_coordinates:t("invalid_gps_position"),ambient_invalid_temperature:t("invalid_temperature_or_unit"),ambient_invalid_source:t("invalid_temperature_source"),ambient_unavailable:t("temperature_source_unavailable_2"),ambient_invalid_mapping:t("invalid_zone_mapping"),ambient_invalid_mode:t("invalid_temperature_mode")};if(sourceLabels[log.ambient_source_reason])el("div",sourceLabels[log.ambient_source_reason],info).className="muted";if(Number.isFinite(log.ambient_celsius))el("div",(log.ambient_source_mode==="met"?t("forecast_outdoor_temperature_prefix"):t("reported_outdoor_temperature_prefix"))+log.ambient_celsius.toFixed(1)+" °C · "+t("target_prefix")+log.temperature+" °C"+(Number.isFinite(log.ambient_tolerance_celsius)?" · "+t("tolerance_prefix")+log.ambient_tolerance_celsius+" °C":"")+(Number.isFinite(log.ambient_difference_celsius)?" · "+t("difference_prefix")+log.ambient_difference_celsius.toFixed(1)+" °C":""),info).className="muted";}if(log.reported_state)el("div",t("reported_climate_mode_prefix")+log.reported_state,info);for(const step of log.command_steps||[])el("div",step.action+" · "+({returned:t("returned"),timeout:t("timeout"),error:t("error"),pending:t("pending")}[step.status]||step.status)+" · "+(step.elapsed_seconds??"?")+" s",info).className="muted";if(log.error){const reasons={"Profile reloaded; session ownership uncertain. Check climate manually.":t("restart_check_vehicle_manually"),"Safety guard or authorization changed; manual control retained":t("safety_guard_or_authorization_changed_manual_control_retained"),"Climate continuity changed; manual control retained":t("climate_continuity_changed_manual_control_retained"),"Stop window missed; manual control retained":t("stop_window_missed_manual_control_retained"),"Start returned but session continuity not confirmed; manual check required":t("start_returned_but_session_continuity_not_confirmed_manual_check_required")};el("div",reasons[log.error]||log.error,info);}for(const action of log.action_plan||[])el("div",action.action+" → "+action.data.entity_id+" · "+(action.data.temperature??action.data.hvac_mode),info).className="muted";if(skipped)status.style.color="var(--warning-color,#e59b27)";}
       }return;
     }
     if(this.tab==="holidays"){
@@ -2515,8 +2654,38 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     }
     const select=el("select",undefined,card);for(const p of profiles){const o=el("option",p.name,select);o.value=p.vehicle_id;}select.value=profiles.some(p=>p.vehicle_id===this.vehicle)?this.vehicle:(profiles[0]?.vehicle_id||"");this.vehicle=select.value;select.onchange=()=>{this.vehicle=select.value;this.editor=null;this.render();};
     const p=profiles.find(p=>p.vehicle_id===this.vehicle);if(!p)return;
+    if(this.tab==="vacations"){
+      const editPeriod=period=>{
+        if(this.busy||this.waiting)return;
+        const dialog=el("dialog",undefined,root);
+        el("h3",period?t("edit_vacation"):t("add_vacation"),dialog);
+        const input=(label,type,value)=>{const l=el("label",label,dialog);l.className="field";const i=el("input",undefined,l);i.type=type;i.value=value||"";i.required=true;return i;};
+        const name=input(t("vacation_name"),"text",period?.name);
+        const start=input(t("start_date"),"date",period?.start_date);
+        const end=input(t("vacation_end_date"),"date",period?.end_date);
+        const actions=el("div",undefined,dialog);actions.className="actions";
+        const error=el("p","",dialog);error.className="error";error.setAttribute("role","alert");
+        button(t("cancel"),actions,()=>dialog.close());
+        button(t("save"),actions,()=>{if(!name.value.trim()||!start.value||!end.value||end.value<start.value){error.textContent=t("invalid_vacation_period");return;}dialog.close();this.write({type:D+"/save_vacation",vehicle_id:p.vehicle_id,vacation_id:period?.vacation_id||"",name:name.value.trim(),start_date:start.value,end_date:end.value});},"primary");
+        dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
+      };
+      button(t("add_vacation"),card,()=>editPeriod(null),"primary");
+      for(const v of p.vacations||[]){
+        const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);
+        el("strong",v.name,info);el("div",dateOnly(this._hass,v.start_date)+" – "+dateOnly(this._hass,v.end_date),info).className="muted";
+        const controls=el("div",undefined,row);controls.className="activity-controls";
+        button(t("edit"),controls,()=>editPeriod(v));
+        button(t("delete_vacation"),controls,()=>{
+          const dialog=el("dialog",undefined,root);el("h3",t("delete_vacation"),dialog);el("strong",v.name,dialog);el("p",t("delete_vacation_warning"),dialog);
+          const actions=el("div",undefined,dialog);actions.className="actions";button(t("cancel"),actions,()=>dialog.close());
+          button(t("delete_vacation"),actions,()=>{dialog.close();this.write({type:D+"/delete_vacation",vehicle_id:p.vehicle_id,vacation_id:v.vacation_id});},"destructive");
+          dialog.addEventListener("close",()=>dialog.remove(),{once:true});dialog.showModal();
+        },"danger");
+      }
+      return;
+    }
     if(!this.editor){button(t("add_new_activity"),card,async()=>{if(this.busy)return;this.busy=true;try{const defaults=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id});if(this.vehicle!==p.vehicle_id||this.tab!=="activities")return;this.editor={start:defaults.departure,minutes:defaults.minutes,automatic:true};this.error="";this.render();}catch(err){this.error=localizedError(err,t);this.renderError();}finally{this.busy=false;}},"primary");
-      for(const e of p.events){const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);el("strong",e.summary,info);if(e.return_time)el("div",t("round_trip")+" · "+e.return_time.slice(0,5)+(e.return_day_offset===1?t("next_day"):""),info).className="muted";el("div",format(e.start,p)+" · "+(e.weekdays?.length?t("weekly"):t("once"))+" · "+(e.temperature??21)+" °C / "+(e.minutes??30)+" min"+(e.enabled===false?t("disabled_2"):""),info).className="muted";const controls=el("div",undefined,row);controls.className="activity-controls";const edit=button("",controls,()=>{this.editor=e;this.render();},"edit-action");edit.setAttribute("aria-label",t("edit_activity_prefix")+e.summary);edit.title=t("edit");el("span",t("edit"),edit).className="edit-label";const editIcon=el("ha-icon",undefined,edit);editIcon.setAttribute("icon","mdi:pencil");editIcon.className="edit-icon";editIcon.setAttribute("aria-hidden","true");const menu=button("⋮",controls,()=>this.activityDialog(e,p,t),"menu");menu.setAttribute("aria-label",t("manage_activity_prefix")+e.summary);if(e.paused_until)el("div",t("pause_through_prefix")+dateOnly(this._hass,e.paused_until),info).className="muted";
+      for(const e of p.events){const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);el("strong",e.summary,info);if(e.return_time)el("div",t("round_trip")+" · "+e.return_time.slice(0,5)+(e.return_day_offset===1?t("next_day"):""),info).className="muted";el("div",format(e.start,p)+" · "+(e.weekdays?.length?t("weekly"):t("once"))+" · "+(e.temperature??21)+" °C / "+(e.minutes??30)+" min"+(e.enabled===false?t("disabled_2"):""),info).className="muted";const controls=el("div",undefined,row);controls.className="activity-controls";const edit=button("",controls,()=>{this.editor=e;this.render();},"edit-action");edit.setAttribute("aria-label",t("edit_activity_prefix")+e.summary);edit.title=t("edit");el("span",t("edit"),edit).className="edit-label";const editIcon=el("ha-icon",undefined,edit);editIcon.setAttribute("icon","mdi:pencil");editIcon.className="edit-icon";editIcon.setAttribute("aria-hidden","true");const menu=button("⋮",controls,()=>this.activityDialog(e,p,t),"menu");menu.setAttribute("aria-label",t("manage_activity_prefix")+e.summary);if(e.paused_until)el("div",t("pause_through_prefix")+dateOnly(this._hass,e.paused_until),info).className="muted";if(e.vacation_scope==="always")el("div",t("vacation_always"),info).className="muted";if(e.vacation_scope==="vacation_only")el("div",t("vacation_only")+" · "+((p.vacations||[]).find(v=>v.vacation_id===e.vacation_id)?.name||t("unknown_vacation")),info).className="muted";
       }return;}
     const e=this.editor, panel=el("section",undefined,card);panel.className="panel";el("h3",e.uid?t("edit_activity"):t("new_activity"),panel);
     const fields=el("div",undefined,panel);fields.className="fields";
@@ -2555,6 +2724,18 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         addReturn.addEventListener("change",syncRemovalWarning);syncRemovalWarning();
       }
     }
+    const vacationLabel=el("label",t("vacation_scope"),fields);vacationLabel.className="field";
+    const vacationScope=el("select",undefined,vacationLabel);
+    for(const [value,key] of [["outside","vacation_outside"],["always","vacation_always"],["vacation_only","vacation_only"]]){const o=el("option",t(key),vacationScope);o.value=value;}
+    vacationScope.value=e.vacation_scope||"outside";
+    const periodLabel=el("label",t("vacations"),fields);periodLabel.className="field";
+    const vacation=el("select",undefined,periodLabel);const unset=el("option",t("choose_vacation"),vacation);unset.value="";
+    for(const v of p.vacations||[]){const o=el("option",v.name,vacation);o.value=v.vacation_id;}
+    if(e.vacation_id&&!(p.vacations||[]).some(v=>v.vacation_id===e.vacation_id)){const o=el("option",t("unknown_vacation"),vacation);o.value=e.vacation_id;}
+    vacation.value=e.vacation_id||"";
+    const vacationVisibility=()=>{periodLabel.hidden=vacationScope.value!=="vacation_only";};vacationVisibility();
+    const invalidVacation=()=>vacationScope.value==="vacation_only"&&!(p.vacations||[]).some(v=>v.vacation_id===vacation.value);
+    const vacationPayload=()=>({vacation_scope:vacationScope.value,vacation_id:vacationScope.value==="vacation_only"?vacation.value:""});
     const repeat=check(t("repeat_weekly"),panel,!!e.weekdays?.length);
     const rec=el("div",undefined,panel),days=[];for(const [i,n] of (["weekday_1","weekday_2","weekday_3","weekday_4","weekday_5","weekday_6","weekday_7"].map(key=>t(key))).entries())days.push(check(n,rec,(e.weekdays||[]).includes(i+1)));
     const endLabel=el("label",t("end_date_optional_inclusive"),rec);endLabel.className="field";const end=el("input",undefined,endLabel);end.type="date";end.value=e.end_date||"";
@@ -2567,19 +2748,20 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const syncSave=()=>{if(saveButton)saveButton.disabled=!!(defaultPending||previewPending);};
     const preview=el("p","",panel);preview.className="muted";preview.style.whiteSpace="pre-line";
     const explain=err=>localizedError(err,t);
-    const payload=()=>({vehicle_id:p.vehicle_id,uid:e.uid||"",start_date:date.value,departure_time:time.value,weekdays:repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[],end_date:repeat.checked?end.value:"",minutes:Number(minutes.value),holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload()});
-    const updatePreview=async()=>{const token=++generation;if(!panel.isConnected)return;previewPending=true;syncSave();try{if(!date.value||!time.value||!minutes.checkValidity()||invalidReturn()||(repeat.checked&&!payload().weekdays.length)){preview.textContent=invalidReturn()?t("choose_a_return_time_after_outbound_or_select_next_day"):t("choose_valid_date_time_duration_and_weekdays");return;}const result=await this._hass.callWS({type:D+"/planning_preview",...payload()});if(token!==generation||!panel.isConnected)return;if(!result){preview.textContent=t("the_activity_remains_disabled");return;}preview.textContent=(result.first_leg==="return"?t("first_departure_return_prefix"):t("first_departure_prefix"))+format(result.departure,p)+" · "+t("climate_start_prefix")+format(result.planned_start,p)+(result.return_departure?"\n"+t("return_prefix")+format(result.return_departure,p)+" · "+t("climate_start_prefix")+format(result.return_planned_start,p):"");}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{if(token===generation){previewPending=false;syncSave();}}};
+    const payload=()=>({vehicle_id:p.vehicle_id,uid:e.uid||"",start_date:date.value,departure_time:time.value,weekdays:repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[],end_date:repeat.checked?end.value:"",minutes:Number(minutes.value),holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload(),...vacationPayload()});
+    const updatePreview=async()=>{const token=++generation;if(!panel.isConnected)return;previewPending=true;syncSave();try{if(invalidVacation()){preview.textContent=t("choose_vacation");return;}if(!date.value||!time.value||!minutes.checkValidity()||invalidReturn()||(repeat.checked&&!payload().weekdays.length)){preview.textContent=invalidReturn()?t("choose_a_return_time_after_outbound_or_select_next_day"):t("choose_valid_date_time_duration_and_weekdays");return;}const result=await this._hass.callWS({type:D+"/planning_preview",...payload()});if(token!==generation||!panel.isConnected)return;if(!result){preview.textContent=t("the_activity_remains_disabled");return;}preview.textContent=(result.first_leg==="return"?t("first_departure_return_prefix"):t("first_departure_prefix"))+format(result.departure,p)+(result.vacation_suppressed?" · "+t("vacation_suppressed"):" · "+t("climate_start_prefix")+format(result.planned_start,p))+(result.return_departure?"\n"+t("return_prefix")+format(result.return_departure,p)+(result.return_vacation_suppressed?" · "+t("vacation_suppressed"):" · "+t("climate_start_prefix")+format(result.return_planned_start,p)):"");}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{if(token===generation){previewPending=false;syncSave();}}};
     const suggest=async()=>{if(!minutes.checkValidity())return;const token=++generation;defaultPending++;syncSave();try{const result=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id,minutes:Number(minutes.value)});if(token!==generation||!automatic||!panel.isConnected)return;date.value=result.start_date;time.value=result.departure_time;await updatePreview();}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{defaultPending--;if(token===generation)previewPending=false;syncSave();}};
     date.oninput=time.oninput=()=>{automatic=false;updatePreview();};
     addReturn.onchange=()=>{returnVisibility();updatePreview();};
     returnTime.oninput=updatePreview;returnTime.onchange=updatePreview;returnDay.onchange=updatePreview;
     minutes.onchange=()=>{if(automatic&&!repeat.checked)suggest();else updatePreview();};
     repeat.onchange=()=>{automatic=false;if(repeat.checked&&!days.some(d=>d.checked)&&date.value){const weekday=new Date(date.value+"T12:00:00Z").getUTCDay();days[(weekday+6)%7].checked=true;}visibility();updatePreview();};
+    vacationScope.onchange=()=>{vacationVisibility();updatePreview();};vacation.onchange=updatePreview;
     policy.onchange=()=>{visibility();updatePreview();};end.onchange=updatePreview;for(const d of days)d.onchange=updatePreview;for(const [,d] of allowed)d.onchange=updatePreview;
     button(t("suggest_earliest_departure"),panel,()=>{automatic=true;suggest();});
     queueMicrotask(updatePreview);
     const actions=el("div",undefined,panel);actions.className="actions";
-    saveButton=button(t("save"),actions,()=>{const weekdays=repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[];if(defaultPending||previewPending)return;const invalid=[[date,!date.value,t("select_a_start_date")],[time,!time.value,t("select_departure_time")],[returnTime,invalidReturn(),t("choose_a_return_time_after_outbound_or_select_next_day")],[temp,!temp.checkValidity(),t("temperature_must_be_prefix")+limits.min+"–"+limits.max+" °C · "+t("step_prefix")+limits.step+" °C"],[minutes,!minutes.checkValidity(),t("preconditioning_duration_must_be_within_the_allowed_range")],[days[0],repeat.checked&&!weekdays.length,t("select_at_least_one_weekday")],[end,repeat.checked&&end.value&&end.value<date.value,t("end_date_cannot_precede_start_date")]];for(const [field,bad,message] of invalid){field.removeAttribute("aria-invalid");field.style.borderColor="";}const problem=invalid.find(x=>x[1]);if(problem){problem[0].setAttribute("aria-invalid","true");problem[0].style.borderColor="var(--error-color)";problem[0].focus();this.error=problem[2];this.renderError();return;}this.write({type:D+"/save_departure",vehicle_id:p.vehicle_id,uid:e.uid||"",summary:name.value.trim()||t("planned_departure"),start_date:date.value,departure_time:time.value,weekdays,end_date:repeat.checked?end.value:"",temperature:Number(temp.value),minutes:Number(minutes.value),enabled:enabled.checked,ambient_override:ambientOverride.checked,holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload()},explain);},"primary");syncSave();
+    saveButton=button(t("save"),actions,()=>{const weekdays=repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[];if(defaultPending||previewPending)return;const invalid=[[vacation,invalidVacation(),t("choose_vacation")],[date,!date.value,t("select_a_start_date")],[time,!time.value,t("select_departure_time")],[returnTime,invalidReturn(),t("choose_a_return_time_after_outbound_or_select_next_day")],[temp,!temp.checkValidity(),t("temperature_must_be_prefix")+limits.min+"–"+limits.max+" °C · "+t("step_prefix")+limits.step+" °C"],[minutes,!minutes.checkValidity(),t("preconditioning_duration_must_be_within_the_allowed_range")],[days[0],repeat.checked&&!weekdays.length,t("select_at_least_one_weekday")],[end,repeat.checked&&end.value&&end.value<date.value,t("end_date_cannot_precede_start_date")]];for(const [field,bad,message] of invalid){field.removeAttribute("aria-invalid");field.style.borderColor="";}const problem=invalid.find(x=>x[1]);if(problem){problem[0].setAttribute("aria-invalid","true");problem[0].style.borderColor="var(--error-color)";problem[0].focus();this.error=problem[2];this.renderError();return;}this.write({type:D+"/save_departure",vehicle_id:p.vehicle_id,uid:e.uid||"",summary:name.value.trim()||t("planned_departure"),start_date:date.value,departure_time:time.value,weekdays,end_date:repeat.checked?end.value:"",temperature:Number(temp.value),minutes:Number(minutes.value),enabled:enabled.checked,ambient_override:ambientOverride.checked,holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload(),...vacationPayload()},explain);},"primary");syncSave();
     button(t("cancel"),actions,()=>{this.editor=null;this.render();});
     if(e.uid)button(t("duplicate_activity"),actions,()=>{
       if(this.busy||defaultPending||previewPending)return;
@@ -2595,7 +2777,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         end_date:repeat.checked?end.value:"",
         holiday_policy:repeat.checked?policy.value:"skip_all",
         allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],
-        ...returnPayload(),automatic:false};
+        ...returnPayload(),...vacationPayload(),automatic:false};
       // No original UID, creation metadata, cancellations or execution state.
       this.editor=draft;this.error="";this.render();
     });

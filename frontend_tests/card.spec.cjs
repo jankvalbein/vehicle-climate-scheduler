@@ -12,7 +12,7 @@ async function setup(page,width){
   await page.evaluate(({day,iso,uid})=>{
     const event={uid,summary:"En lang aktivitet for testing på smale skjermer",start:iso,weekdays:[1,2,3,4,5,6,7],enabled:true,temperature:23,minutes:20,cancelled_dates:[],paused_until:day};
     const row={uid,summary:event.summary,departure:iso,recurrence_id:day,editable:true,status:"paused"};
-    const profile={vehicle_id:"vehicle",name:"Testbil",timezone:"Europe/Oslo",events:[event],next_departures:[row],management_departures:[row],ignored_holidays:[],simulation_log:[{uid,summary:event.summary,planned_start:iso,recorded_at:iso,departure:iso,status:"stop_reported_off",temperature:23,minutes:20,stop_confirmed_at:iso}],mode:"disabled"};
+    const profile={vehicle_id:"vehicle",name:"Testbil",timezone:"Europe/Oslo",events:[event],next_departures:[row],management_departures:[row],ignored_holidays:[],vacations:[],simulation_log:[{uid,summary:event.summary,planned_start:iso,recorded_at:iso,departure:iso,status:"stop_reported_off",temperature:23,minutes:20,stop_confirmed_at:iso}],mode:"disabled"};
     window.requests=[];window.notices=[];window.rejectWrite=false;window.testProfile=profile;
     const card=document.createElement("vehicle-climate-scheduler-card");
     card.setConfig({});
@@ -23,6 +23,11 @@ async function setup(page,width){
       if(window.rejectWrite)throw Error(window.writeError||"test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
       if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
+      if(req.type.endsWith("/save_vacation")){
+        const period={vacation_id:req.vacation_id||"holiday-1",name:req.name,start_date:req.start_date,end_date:req.end_date};
+        profile.vacations=profile.vacations.filter(v=>v.vacation_id!==period.vacation_id).concat(period);
+      }
+      if(req.type.endsWith("/delete_vacation"))profile.vacations=profile.vacations.filter(v=>v.vacation_id!==req.vacation_id);
       if(req.type.endsWith("/delete_departure")){
         profile.events=profile.events.filter(item=>item.uid!==req.uid);
         profile.next_departures=profile.next_departures.filter(item=>item.uid!==req.uid);
@@ -419,4 +424,31 @@ test("round-trip labels follow user's language without changing stored history o
   await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>window.testProfile.simulation_log[1].summary)).toContain("Retur");
   expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+});
+
+
+test("vacation CRUD and activity scope on mobile",async({page})=>{
+  await setup(page,390);
+  await page.getByRole("button",{name:"Ferier",exact:true}).click();
+  await page.getByRole("button",{name:"Legg til ferie"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByLabel("Ferienavn").fill("Fjelltur");
+  await dialog.getByLabel("Startdato").fill(day);
+  await dialog.getByLabel("Sluttdato (inkludert)").fill(day);
+  await dialog.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
+  await page.getByRole("button",{name:/Rediger aktivitet:/}).click();
+  await page.getByLabel("Feriebetingelse").selectOption("vacation_only");
+  await page.getByLabel("Ferier",{exact:true}).selectOption("holiday-1");
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/planning_preview")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
+  await page.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/save_departure")&&r.vacation_scope==="vacation_only"&&r.vacation_id==="holiday-1"))).toBeTruthy();
+  await page.getByRole("button",{name:"Ferier",exact:true}).click();
+  await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Avbryt",exact:true}).click();
+  await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await page.getByRole("dialog").getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await expect(page.getByText("Fjelltur",{exact:true})).toHaveCount(0);
 });

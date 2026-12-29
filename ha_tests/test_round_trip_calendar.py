@@ -147,10 +147,17 @@ async def test_vacation_scopes_persistence_and_execution_filter(hass):
     rows = cal.management_departures()
     assert any(r["uid"] == normal and r["leg"] == "return" and r["status"] == "vacation_suppressed" for r in rows)
     assert any(r["uid"] == single and r["status"] == "vacation_suppressed" for r in rows)
+    return_start = datetime.combine(next_day, datetime.min.time(), cal._zone)+timedelta(hours=1, minutes=30)
+    await cal._record_vacation_skips(return_start)
+    await cal._record_vacation_skips(return_start)
+    skips = [r for r in cal._journal.values() if r["status"] == "skipped_vacation"]
+    assert len(skips) == 1 and skips[0]["leg"] == "return"
+    assert not skips[0].get("live_run") and "command_steps" not in skips[0]
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     cal = entry.runtime_data["calendar"]
     assert cal.admin_snapshot()["vacations"][0]["vacation_id"] == period
+    assert any(r["status"] == "skipped_vacation" for r in cal._journal.values())
     assert executed(cal) == [(normal, "outbound"), (only, "outbound"), (always, "outbound")]
     with pytest.raises(HomeAssistantError):
         await cal.save_vacation("foreign", "Foreign", day.isoformat(), next_day.isoformat())
