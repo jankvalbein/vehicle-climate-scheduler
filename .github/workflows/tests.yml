@@ -37,11 +37,16 @@ jobs:
           path: custom_components/vehicle_climate_scheduler/
           if-no-files-found: error
       - name: Build and verify Marketplace ZIP (no publication)
-        run: python tools/build_marketplace_package.py
+        run: |
+          python tools/build_marketplace_package.py
+          version=$(python -c 'import json; print(json.load(open("custom_components/vehicle_climate_scheduler/manifest.json"))["version"])')
+          python tools/verify_release_asset.py dist/vehicle_climate_scheduler.zip "$version"
       - uses: actions/upload-artifact@v4
         with:
           name: vcs-marketplace-package
-          path: dist/vehicle_climate_scheduler.zip
+          path: |
+            dist/vehicle_climate_scheduler.zip
+            dist/vehicle_climate_scheduler.zip.sha256
           if-no-files-found: error
       - name: Compile integration
         run: python -m compileall -q custom_components/vehicle_climate_scheduler
