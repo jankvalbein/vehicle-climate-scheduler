@@ -79,3 +79,45 @@ async def test_invalid_return_is_rejected(hass):
         await add_trip(cal, day, back="17:00")
     assert not cal._events
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+async def test_permanent_round_trip_deletion_keeps_journal_and_other_activity(hass):
+    entry, cal = await setup_calendar(hass)
+    day = dt_util.utcnow().astimezone(cal._zone).date()+timedelta(days=3)
+    uid = await add_trip(cal, day, True)
+    other = await add_trip(cal, day+timedelta(days=4))
+    rows = [r for r in cal.management_departures() if r["uid"] == uid]
+    assert {r["leg"] for r in rows} == {"outbound", "return"}
+    assert all(r["activity_summary"] == "Climbing" for r in rows)
+    start = datetime.fromisoformat(rows[0]["departure"])-timedelta(minutes=30)
+    events = cal._calendar_events(start, start+timedelta(hours=4))
+    records = due_records(entry.entry_id, events, {e["uid"]:e for e in cal._events},
+                          start, start-timedelta(hours=1), {})
+    assert records and records[0]["activity_summary"] == "Climbing"
+    assert records[0]["leg"] == "outbound"
+    cal._journal = {r["key"]:r for r in records}
+    await cal._save(cal._events)
+    from copy import deepcopy
+    history = deepcopy(cal._journal)
+    with pytest.raises(HomeAssistantError):
+        await cal.async_delete_event("foreign:uid")
+    await cal.async_delete_event(uid)
+    assert cal._journal == history
+    assert {e["uid"] for e in cal._events} == {other}
+    assert not any(r["uid"] == uid for r in cal.management_departures())
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    cal = entry.runtime_data["calendar"]
+    assert cal._journal == history
+    assert {e["uid"] for e in cal._events} == {other}
+    assert not any(o.uid == uid for o in cal._calendar_events(start, start+timedelta(days=5)))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+async def test_native_calendar_uses_system_language_but_preserves_activity_base_name(hass):
+    entry, cal = await setup_calendar(hass)
+    day = dt_util.utcnow().astimezone(cal._zone).date()+timedelta(days=3)
+    uid = await add_trip(cal, day)
+    hass.config.language = "de"
+    rows = [r for r in cal.management_departures() if r["uid"] == uid]
+    assert [r["summary"] for r in rows] == ["Climbing · Hinfahrt", "Climbing · Rückfahrt"]
+    assert [r["activity_summary"] for r in rows] == ["Climbing", "Climbing"]
+    assert await hass.config_entries.async_unload(entry.entry_id)

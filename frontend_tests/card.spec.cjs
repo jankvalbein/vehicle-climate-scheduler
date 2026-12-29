@@ -190,7 +190,7 @@ async function makeRoundTrip(page,{recurring=true,returnCancelled=false}={}){
     event.return_time="20:15:00";event.return_day_offset=0;event.paused_until=null;
     event.weekdays=recurring?[1,2,3,4,5,6,7]:[];
     event.cancelled_return_dates=returnCancelled?[row.recurrence_id]:[];
-    row.leg="outbound";row.summary=event.summary+" · Utreise";row.status="scheduled";
+    row.leg="outbound";row.activity_summary=event.summary;row.summary=event.summary+" · Utreise";row.status="scheduled";
     const back={...row,leg:"return",summary:event.summary+" · Retur",departure:new Date(Date.parse(row.departure)+6*3600000).toISOString(),status:returnCancelled?"cancelled":"scheduled"};
     p.management_departures.push(back);
     document.querySelector("vehicle-climate-scheduler-card").refresh(true);
@@ -355,3 +355,30 @@ for(const language of [
     expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
   });
 }
+
+test("round-trip labels follow user's language without changing stored history or activity title",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  await page.evaluate(()=>{
+    const p=window.testProfile;
+    p.simulation_log.push({...p.simulation_log[0],summary:p.events[0].summary+" · Retur",activity_summary:p.events[0].summary,leg:"return",recorded_at:new Date(Date.parse(p.simulation_log[0].recorded_at)+1000).toISOString()});
+    p.simulation_log.push({...p.simulation_log[0],summary:"Legacy · Retur",recorded_at:new Date(Date.parse(p.simulation_log[0].recorded_at)+2000).toISOString()});
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language:"de-DE"}};
+    return card.refresh(true);
+  });
+  await expect(page.getByRole("button",{name:/Abfahrt verwalten: .*Hinfahrt/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Abfahrt verwalten: .*Rückfahrt/})).toBeVisible();
+  await page.getByRole("button",{name:"Verlauf",exact:true}).click();
+  await expect(page.getByText("En lang aktivitet for testing på smale skjermer · Rückfahrt",{exact:true})).toBeVisible();
+  await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
+  await page.evaluate(()=>{
+    const card=document.querySelector("vehicle-climate-scheduler-card");
+    card.hass={...card._hass,locale:{...card._hass.locale,language:"es-ES"}};
+  });
+  await expect(page.getByText("En lang aktivitet for testing på smale skjermer · Regreso",{exact:true})).toBeVisible();
+  await expect(page.getByText("Legacy · Retur",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>window.testProfile.simulation_log[1].summary)).toContain("Retur");
+  expect(await page.evaluate(()=>window.requests)).toHaveLength(0);
+});

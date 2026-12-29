@@ -56,3 +56,16 @@ class LocalizationTest(unittest.TestCase):
 
     def test_generated_card_matches_source(self):
         subprocess.run([sys.executable, str(ROOT / "tools" / "sync_frontend_locales.py"), "--check"], check=True)
+
+    def test_native_calendar_leg_labels_match_frontend(self):
+        from importlib.util import spec_from_file_location, module_from_spec
+        spec = spec_from_file_location("vcs_localization", COMPONENT / "localization.py")
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
+        catalogs = load_catalogs(FRONTEND)
+        self.assertEqual(set(module.LEG_LABELS), set(catalogs))
+        for language, catalog in catalogs.items():
+            for leg in ("outbound", "return"):
+                self.assertEqual(module.leg_label(language, leg), catalog[leg])
+        self.assertEqual(module.leg_label("NN_no", "outbound"), catalogs["nb"]["outbound"])
+        self.assertEqual(module.leg_label("nl-NL", "return"), catalogs["en"]["return"])

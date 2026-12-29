@@ -1,6 +1,16 @@
 """Pure profile-scoped simulation arbitration."""
 from datetime import datetime, timedelta
 
+def occurrence_display_metadata(event, config):
+    """Record display metadata separately from the persisted occurrence identity."""
+    if not config.get("return_time") or not isinstance(config.get("summary"), str):
+        return {}
+    return {
+        "activity_summary": config["summary"],
+        "leg": "return" if (event.recurrence_id or "").endswith("|return") else "outbound",
+    }
+
+
 def due_records(vehicle_id, events, settings, now, armed_at, recorded):
     """Earliest departure wins when idle; an accepted run is never preempted."""
     for event in events:
@@ -21,6 +31,7 @@ def due_records(vehicle_id, events, settings, now, armed_at, recorded):
             result.append({"key":key,"vehicle_id":vehicle_id,"summary":event.summary,
                            "departure":departure.isoformat(),"planned_start":start.isoformat(),
                            "recorded_at":now.isoformat(),"temperature":config.get("temperature",21.0),
-                           "minutes":config.get("minutes",30),"status":"skipped_conflict" if busy else "simulated"})
+                           "minutes":config.get("minutes",30),"status":"skipped_conflict" if busy else "simulated",
+                           **occurrence_display_metadata(event, config)})
             busy = True
     return result

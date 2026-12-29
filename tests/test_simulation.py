@@ -60,3 +60,12 @@ class SimulationTests(unittest.TestCase):
         row = dict(self.run_due()[0],vehicle_id="B")
         with self.assertRaises(ValueError):
             self.run_due(journal={row["key"]:row})
+
+    def test_display_metadata_does_not_change_occurrence_key(self):
+        self.config["A:1"].update(summary="User title", return_time="20:15")
+        self.event.recurrence_id="2027-01-04|return"
+        self.event.summary="User title · Retur"
+        row=self.run_due()[0]
+        self.assertEqual(row["key"], "A:1|2027-01-04|return")
+        self.assertEqual((row["activity_summary"],row["leg"]), ("User title","return"))
+        self.assertEqual(row["summary"], "User title · Retur")
