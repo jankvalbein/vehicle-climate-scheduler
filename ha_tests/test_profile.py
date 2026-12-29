@@ -95,3 +95,51 @@ async def test_unloaded_legacy_reservation(hass):
         await migrate_legacy_bindings(hass)
         assert entry.data["climate_binding"] == {}
         assert binding["entity_id"] in choices(hass)
+
+
+async def test_country_switch_retains_rules_and_isolates_vehicle_profiles(hass):
+    from homeassistant.exceptions import HomeAssistantError
+    from homeassistant.util import dt as dt_util
+    import pytest
+    options = {"mode":"simulation", "timezone":"Europe/Oslo", "country":"NO",
+               "temperature_limits":{"min":16,"max":30,"step":0.5}}
+    first = MockConfigEntry(domain=DOMAIN, title="First", data={"name":"First"}, options=options)
+    second = MockConfigEntry(domain=DOMAIN, title="Second", data={"name":"Second"}, options={**options,"country":"DE"})
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    no, de = (entry.runtime_data["calendar"] for entry in (first, second))
+    assert no.admin_snapshot()["country"] == "NO"
+    assert de.admin_snapshot()["country"] == "DE"
+    assert no._profile.timezone_name == de._profile.timezone_name
+    await no.set_holiday("constitution_day", False)
+    with pytest.raises(HomeAssistantError):
+        await de.set_holiday("constitution_day", False)
+    await de.set_holiday("DE:german_unity_day", False)
+    assert "constitution_day" not in de._profile.ignored_holidays
+    assert "DE:german_unity_day" not in no._profile.ignored_holidays
+    # Persist an activity-specific Norwegian rule; switch country without
+    # reinterpreting or dropping the legacy exception.
+    day = (dt_util.utcnow()+timedelta(days=5)).date().isoformat()
+    await no.save_departure("", "Work", day, "08:00", [1,2,3,4,5], "", 21, 20, True,
+                            "skip_except_selected", ["constitution_day"])
+    uid = no._events[0]["uid"]
+    hass.config_entries.async_update_entry(first, options={**first.options,"country":"DE"})
+    assert await hass.config_entries.async_reload(first.entry_id)
+    await hass.async_block_till_done()
+    cal = first.runtime_data["calendar"]
+    assert cal.admin_snapshot()["country"] == "DE"
+    assert cal._events[0]["allowed_holidays"] == ["constitution_day"]
+    await cal.update_settings(uid, 21, 20, True, "skip_except_selected", ["DE:german_unity_day"])
+    assert set(cal._events[0]["allowed_holidays"]) == {"constitution_day", "DE:german_unity_day"}
+    assert cal._profile.ignored_holidays == {"constitution_day"}
+    hass.config_entries.async_update_entry(first, options={**first.options,"country":"NO"})
+    assert await hass.config_entries.async_reload(first.entry_id)
+    await hass.async_block_till_done()
+    cal = first.runtime_data["calendar"]
+    assert cal.admin_snapshot()["country"] == "NO"
+    assert cal._profile.ignored_holidays == {"constitution_day"}
+    assert set(cal._events[0]["allowed_holidays"]) == {"constitution_day", "DE:german_unity_day"}
+    assert await hass.config_entries.async_unload(first.entry_id)
+    assert await hass.config_entries.async_unload(second.entry_id)

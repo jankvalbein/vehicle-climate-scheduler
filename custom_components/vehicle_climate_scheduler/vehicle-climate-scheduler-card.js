@@ -115,12 +115,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Anden påskedag",
     "holiday_easter_sunday": "Påskedag",
     "holiday_good_friday": "Langfredag",
+    "holiday_intl_constitution_day": "Grundlovsdag",
     "holiday_labour_day": "1. maj",
     "holiday_maundy_thursday": "Skærtorsdag",
     "holiday_new_years_day": "Nytårsdag",
+    "holiday_observed": "Erstatningsfridag",
     "holiday_rule_saved": "Helligdagsreglen er gemt.",
     "holiday_whit_monday": "Anden pinsedag",
     "holiday_whit_sunday": "Pinsedag",
+    "holiday_year_unavailable": "Kalenderen er ikke tilgængelig for dette år ({first}–{last}).",
     "holidays": "Helligdage",
     "integration_prefix": "Integration: ",
     "invalid_gps_position": "Ugyldig GPS-position",
@@ -393,12 +396,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Ostermontag",
     "holiday_easter_sunday": "Ostersonntag",
     "holiday_good_friday": "Karfreitag",
+    "holiday_intl_constitution_day": "Verfassungstag",
     "holiday_labour_day": "Tag der Arbeit",
     "holiday_maundy_thursday": "Gründonnerstag",
     "holiday_new_years_day": "Neujahrstag",
+    "holiday_observed": "Ersatzfeiertag",
     "holiday_rule_saved": "Feiertagsregel gespeichert.",
     "holiday_whit_monday": "Pfingstmontag",
     "holiday_whit_sunday": "Pfingstsonntag",
+    "holiday_year_unavailable": "Kalender für dieses Jahr nicht verfügbar ({first}–{last}).",
     "holidays": "Feiertage",
     "integration_prefix": "Integration: ",
     "invalid_gps_position": "Ungültige GPS-Position",
@@ -671,12 +677,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Easter Monday",
     "holiday_easter_sunday": "Easter Sunday",
     "holiday_good_friday": "Good Friday",
+    "holiday_intl_constitution_day": "Constitution Day",
     "holiday_labour_day": "Labour Day",
     "holiday_maundy_thursday": "Maundy Thursday",
     "holiday_new_years_day": "New Year's Day",
+    "holiday_observed": "Substitute day",
     "holiday_rule_saved": "Holiday rule saved.",
     "holiday_whit_monday": "Whit Monday",
     "holiday_whit_sunday": "Whit Sunday",
+    "holiday_year_unavailable": "Calendar unavailable for this year ({first}–{last}).",
     "holidays": "Holidays",
     "integration_prefix": "Integration: ",
     "invalid_gps_position": "Invalid GPS position",
@@ -949,12 +958,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Lunes de Pascua",
     "holiday_easter_sunday": "Domingo de Pascua",
     "holiday_good_friday": "Viernes Santo",
+    "holiday_intl_constitution_day": "Día de la Constitución",
     "holiday_labour_day": "Día del Trabajador",
     "holiday_maundy_thursday": "Jueves Santo",
     "holiday_new_years_day": "Año Nuevo",
+    "holiday_observed": "Festivo sustitutorio",
     "holiday_rule_saved": "Regla de festivos guardada.",
     "holiday_whit_monday": "Lunes de Pentecostés",
     "holiday_whit_sunday": "Domingo de Pentecostés",
+    "holiday_year_unavailable": "Calendario no disponible para este año ({first}–{last}).",
     "holidays": "Festivos",
     "integration_prefix": "Integración: ",
     "invalid_gps_position": "Posición GPS no válida",
@@ -1227,12 +1239,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Lundi de Pâques",
     "holiday_easter_sunday": "Dimanche de Pâques",
     "holiday_good_friday": "Vendredi saint",
+    "holiday_intl_constitution_day": "Jour de la Constitution",
     "holiday_labour_day": "Fête du Travail",
     "holiday_maundy_thursday": "Jeudi saint",
     "holiday_new_years_day": "Jour de l’An",
+    "holiday_observed": "Jour férié de substitution",
     "holiday_rule_saved": "Règle de jour férié enregistrée.",
     "holiday_whit_monday": "Lundi de Pentecôte",
     "holiday_whit_sunday": "Dimanche de Pentecôte",
+    "holiday_year_unavailable": "Calendrier indisponible pour cette année ({first}–{last}).",
     "holidays": "Jours fériés",
     "integration_prefix": "Intégration : ",
     "invalid_gps_position": "Position GPS invalide",
@@ -1505,12 +1520,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Lunedì dell’Angelo",
     "holiday_easter_sunday": "Pasqua",
     "holiday_good_friday": "Venerdì Santo",
+    "holiday_intl_constitution_day": "Giorno della Costituzione",
     "holiday_labour_day": "Festa dei lavoratori",
     "holiday_maundy_thursday": "Giovedì Santo",
     "holiday_new_years_day": "Capodanno",
+    "holiday_observed": "Festività sostitutiva",
     "holiday_rule_saved": "Regola dei festivi salvata.",
     "holiday_whit_monday": "Lunedì di Pentecoste",
     "holiday_whit_sunday": "Pentecoste",
+    "holiday_year_unavailable": "Calendario non disponibile per questo anno ({first}–{last}).",
     "holidays": "Festività",
     "integration_prefix": "Integrazione: ",
     "invalid_gps_position": "Posizione GPS non valida",
@@ -1783,12 +1801,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Andre påskedag",
     "holiday_easter_sunday": "Første påskedag",
     "holiday_good_friday": "Langfredag",
+    "holiday_intl_constitution_day": "Grunnlovsdag",
     "holiday_labour_day": "1. mai",
     "holiday_maundy_thursday": "Skjærtorsdag",
     "holiday_new_years_day": "Første nyttårsdag",
+    "holiday_observed": "Erstatningsfridag",
     "holiday_rule_saved": "Helligdagsregelen er lagret.",
     "holiday_whit_monday": "Andre pinsedag",
     "holiday_whit_sunday": "Første pinsedag",
+    "holiday_year_unavailable": "Kalenderen er ikke tilgjengelig for dette året ({first}–{last}).",
     "holidays": "Helligdager",
     "integration_prefix": "Integrasjon: ",
     "invalid_gps_position": "Ugyldig GPS-posisjon",
@@ -2061,12 +2082,15 @@ const VCS_MESSAGES={
     "holiday_easter_monday": "Annandag påsk",
     "holiday_easter_sunday": "Påskdagen",
     "holiday_good_friday": "Långfredagen",
+    "holiday_intl_constitution_day": "Grundlagsdag",
     "holiday_labour_day": "Första maj",
     "holiday_maundy_thursday": "Skärtorsdagen",
     "holiday_new_years_day": "Nyårsdagen",
+    "holiday_observed": "Ersättningshelgdag",
     "holiday_rule_saved": "Helgdagsregeln har sparats.",
     "holiday_whit_monday": "Annandag pingst",
     "holiday_whit_sunday": "Pingstdagen",
+    "holiday_year_unavailable": "Kalendern är inte tillgänglig för detta år ({first}–{last}).",
     "holidays": "Helgdagar",
     "integration_prefix": "Integration: ",
     "invalid_gps_position": "Ogiltig GPS-position",
@@ -2292,10 +2316,26 @@ function departureSummary(row,t){
     return row.activity_summary+" · "+t(row.leg);
   return row.summary;
 }
-function holidayLabel(t,id){
-  const key="holiday_"+id;
+function holidayLabel(t,holiday,hass){
+  const id=typeof holiday==="string"?holiday:holiday.id;
+  const slug=id.includes(":")?id.split(":")[1]:id;
+  const aliases={labor_day:"labour_day",pentecost:"whit_sunday",pentecost_monday:"whit_monday",second_day_of_christmas:"boxing_day"};
+  const legacyKey="holiday_"+(aliases[slug]||slug);
+  // Norway's Constitution Day translation is intentionally country-specific.
+  const key=id.includes(":")&&slug==="constitution_day"?"holiday_intl_constitution_day":legacyKey;
   const label=t(key);
-  return label===key?String(id).replaceAll("_"," "):label;
+  const localized=typeof holiday==="object"?holiday.labels:null;
+  const name=label!==key?label:localized?.[translationLanguage(hass)]||localized?.en||slug.replaceAll("_"," ");
+  return name+(typeof holiday==="object"&&holiday.observed?" · "+t("holiday_observed"):"");
+}
+function profileHolidays(profile,data){return profile.holidays??data.holidays??[];}
+function holidayCountry(hass,code){
+  if(!code)return "";
+  const [country,region]=code.split("-");
+  let label=country;
+  try{label=new Intl.DisplayNames([displayLocale(hass)||"en"],{type:"region"}).of(country)||country;}catch{}
+  const regions={ENG:"England",WLS:"Wales",SCT:"Scotland",NIR:"Northern Ireland"};
+  return label+(region?" · "+(regions[region]||region):"");
 }
 function dateDisplay(hass,date,zone){
   const mode=hass?.locale?.date_format;
@@ -2647,9 +2687,16 @@ class VehicleClimateSchedulerCard extends HTMLElement {
       const bar=el("div",undefined,card);bar.className="toolbar";el("span",t("show_dates_for"),bar);
       const year=el("input",undefined,bar);year.type="number";year.min=1900;year.max=2200;year.value=this.year;year.onchange=()=>{this.year=Number(year.value);this.refresh(true);};
       const scroll=el("div",undefined,card);scroll.className="scroll";const table=el("table",undefined,scroll),head=el("tr",undefined,table);el("th",t("holiday"),head);
-      for(const p of profiles)el("th",p.name,head);
-      for(const h of this.data.holidays){const row=el("tr",undefined,table);el("td",holidayLabel(t,h.id)+" · "+dateOnly(this._hass,h.date),row);
-        for(const p of profiles){const cell=el("td",undefined,row),i=el("input",undefined,cell);i.type="checkbox";i.checked=!p.ignored_holidays.includes(h.id);i.setAttribute("aria-label",p.name+" "+h.id);i.onchange=()=>{const active=i.checked;i.checked=!active;this.write({type:D+"/holiday",vehicle_id:p.vehicle_id,holiday_id:h.id,active});};}}
+
+      for(const p of profiles){const cell=el("th",p.name,head);if(p.country)el("div",holidayCountry(this._hass,p.country),cell).className="muted";
+        if(p.holiday_year_available===false)el("div",t("holiday_year_unavailable",{first:p.holiday_first_year,last:p.holiday_last_year}),cell).className="muted";}
+      const all=new Map(), perProfile=new Map();
+      const rowKey=h=>JSON.stringify([h.id,h.date]);
+      for(const p of profiles){const keys=new Set();for(const h of profileHolidays(p,this.data)){const key=rowKey(h);keys.add(key);all.set(key,h);}perProfile.set(p.vehicle_id,keys);}
+      for(const [key,h] of [...all].sort((a,b)=>a[1].date.localeCompare(b[1].date)||a[1].id.localeCompare(b[1].id))){const row=el("tr",undefined,table);const desc=el("td",holidayLabel(t,h,this._hass)+" · "+dateOnly(this._hass,h.date),row);
+        if(h.jurisdiction&&new Set(profiles.map(p=>p.country)).size>1)el("div",holidayCountry(this._hass,h.jurisdiction),desc).className="muted";
+        for(const p of profiles){const cell=el("td",undefined,row);if(!perProfile.get(p.vehicle_id).has(key)){el("span","—",cell).className="muted";continue;}
+          const i=el("input",undefined,cell);i.type="checkbox";i.checked=!p.ignored_holidays.includes(h.id);i.setAttribute("aria-label",p.name+" "+h.id);i.onchange=()=>{const active=i.checked;i.checked=!active;this.write({type:D+"/holiday",vehicle_id:p.vehicle_id,holiday_id:h.id,active});};}}
       el("p",t("checked_holiday_rule_applies_unchecked_ordinary_day"),card).className="muted";return;
     }
     const select=el("select",undefined,card);for(const p of profiles){const o=el("option",p.name,select);o.value=p.vehicle_id;}select.value=profiles.some(p=>p.vehicle_id===this.vehicle)?this.vehicle:(profiles[0]?.vehicle_id||"");this.vehicle=select.value;select.onchange=()=>{this.vehicle=select.value;this.editor=null;this.render();};
@@ -2742,7 +2789,12 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const ambientOverride=check(t("precondition_regardless_of_temperature_policy"),panel,e.ambient_override===true);
     el("small",t("overrides_the_temperature_policy_only_never_safety_restrictions"),panel).className="muted";
     const policy=el("select",undefined,rec);for(const [v,n] of [["skip_all",t("skip_holidays")],["include_all",t("all_days")],["skip_except_selected",t("selected_holidays")]]){const o=el("option",n,policy);o.value=v;}policy.value=e.holiday_policy||"skip_all";
-    const exceptions=el("div",undefined,rec),allowed=[];for(const h of this.data.holidays)allowed.push([h.id,check(holidayLabel(t,h.id),exceptions,(e.allowed_holidays||[]).includes(h.id))]);
+
+    const exceptions=el("div",undefined,rec),allowed=[];
+    const choices=new Map();
+    for(const h of profileHolidays(p,this.data))if(!choices.has(h.id)||!h.observed)choices.set(h.id,{...h,observed:false});
+    for(const h of p.holiday_choices||[])if((e.allowed_holidays||[]).includes(h.id)&&!choices.has(h.id))choices.set(h.id,h);
+    for(const h of choices.values())allowed.push([h.id,check(holidayLabel(t,h,this._hass),exceptions,(e.allowed_holidays||[]).includes(h.id))]);
     const visibility=()=>{rec.hidden=!repeat.checked;exceptions.hidden=policy.value!=="skip_except_selected";};visibility();
     let automatic=!!e.automatic, generation=0, defaultPending=0, previewPending=false, saveButton;
     const syncSave=()=>{if(saveButton)saveButton.disabled=!!(defaultPending||previewPending);};

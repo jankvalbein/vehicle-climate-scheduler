@@ -43,7 +43,7 @@
           "mode": "Operating mode",
           "default_temperature": "Default temperature (°C)",
           "default_minutes": "Default preconditioning duration (minutes)",
-          "country": "Country",
+          "country": "Holiday country / region",
           "timezone": "Time zone (IANA, e.g. Europe/Oslo)",
           "live_guard": "External safety sensor (optional additional restriction)",
           "live_confirmed": "I authorize physical scheduling and automatic stop with the stated limitations",

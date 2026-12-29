@@ -14,7 +14,7 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Create one-off departures or weekly recurring activities on selected weekdays, optionally with an end date.
 - Manage multiple vehicles independently, with separate profiles, defaults, timezones and scheduling rules.
 - Plan outbound and return journeys in a single activity, including a return on the following day. Each leg has its own departure and calculated climate start time.
-- Automatically skip Norwegian public holidays in recurring activities, including Easter-related movable holidays, May 1, May 17, Christmas and New Year. Holiday dates are calculated for each year, so recurring schedules do not need annual manual maintenance.
+- Automatically skip public holidays in recurring activities. Norway retains its original calendar; the development branch adds independent public-holiday calendars for Denmark, Sweden, Germany, France, Spain, Italy, the United Kingdom (individual nations) and the United States (federal).
 - Choose which holidays apply to each vehicle, and override the holiday policy for individual recurring activities: skip holidays, include all holidays, or allow selected holidays. One-off activities remain intentional departures.
 - Pause a recurring series for a date range, disable or re-enable activities, and cancel or restore a single date or one or both round-trip legs without deleting the series.
 - Permanently delete an entire one-off or recurring activity, including both round-trip legs, with explicit confirmation and retained execution history.
@@ -36,9 +36,9 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 - Inspect execution and confirmation status, including uncertain results; cancellation, pausing or deletion does not stop an already active climate session.
 - Physical climate scheduling is currently limited to the supervised pilot using the official Škoda integration.
 
-### Public holidays in Norway
+### Public holidays and calendar jurisdiction
 
-For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. The holiday calendar currently supports **Norway only**; the eight dashboard languages do not imply support for eight national holiday calendars. Holiday rules for round trips follow the outbound date, even when the return is the next day.
+For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. In the published 0.1.18 release the holiday calendar supports Norway only. In this development branch, select the holiday jurisdiction in the vehicle profile independently of language and timezone. Additional calendars use offline data for 2020–2100; future dates are projections and regional or employer-specific holidays are not included unless explicitly stated. See [calendar scope and update policy](docs/holiday-calendars.md). Holiday rules for round trips follow the outbound date, even when the return is the next day.
 
 ## Installation (for the approved release only)
 

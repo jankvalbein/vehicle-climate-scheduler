@@ -9,6 +9,7 @@ from .const import DOMAIN
 from .dispatch import climate_candidates, validate_climate, PHYSICAL_PROVIDERS, skoda_reported_temperature, same_vehicle, physical_duration_valid
 from .temperature import validate_temperature
 from .location import vehicle_tracker
+from .holiday_calendars import COUNTRIES
 
 def physical_approval_retained(options, binding, guard):
     """Existing live mode is evidence of explicit approval for this exact scope."""
@@ -210,7 +211,7 @@ class VehicleOptionsFlow(config_entries.OptionsFlowWithReload):
         if selected_guard and selected_guard not in guard_choices:
             guard_choices[selected_guard] = selected_guard + localized(self.hass," (unavailable)"," (utilgjengelig)")
         schema=vol.Schema({
-            vol.Required("country",default="NO"):vol.In({"NO":localized(self.hass,"Norway","Norge")}),
+            vol.Required("country",default=entry.options.get("country", "NO")):vol.In({**COUNTRIES, "NO":localized(self.hass,"Norway","Norge")}),
             vol.Required("timezone",default=cal._profile.timezone_name):str,
             vol.Required("minimum",default=limits["min"]):vol.Coerce(float),
             vol.Required("maximum",default=limits["max"]):vol.Coerce(float),

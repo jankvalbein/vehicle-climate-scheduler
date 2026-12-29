@@ -43,7 +43,7 @@
           "mode": "Modalità operativa",
           "default_temperature": "Temperatura predefinita (°C)",
           "default_minutes": "Durata predefinita del precondizionamento (minuti)",
-          "country": "Paese",
+          "country": "Paese / regione delle festività",
           "timezone": "Fuso orario (IANA, ad es. Europe/Oslo)",
           "live_guard": "Sensore di sicurezza esterno (restrizione aggiuntiva facoltativa)",
           "live_confirmed": "Autorizzo la pianificazione fisica e l’arresto automatico con le limitazioni indicate",

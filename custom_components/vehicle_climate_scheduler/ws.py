@@ -16,7 +16,7 @@ def register(hass):
 @websocket_api.require_admin
 @websocket_api.async_response
 async def snapshot(hass, connection, msg):
-    connection.send_result(msg["id"], {"version": VERSION, "frontend_status": hass.data.get(DOMAIN + "_frontend_status", "pending"), "profiles": [dict(calendar.admin_snapshot(), name=entry.title) for entry, calendar in calendars(hass).values()], "holidays": [{"id": identity, "date": day.isoformat()} for day, identity in sorted(holidays_for_year(msg["year"]))]})
+    connection.send_result(msg["id"], {"version": VERSION, "frontend_status": hass.data.get(DOMAIN + "_frontend_status", "pending"), "profiles": [dict(calendar.admin_snapshot(), **calendar.holiday_snapshot(msg["year"]), name=entry.title) for entry, calendar in calendars(hass).values()], "holidays": [{"id": identity, "date": day.isoformat()} for day, identity in sorted(holidays_for_year(msg["year"]))]})
 
 @websocket_api.websocket_command({vol.Required("type"): DOMAIN+"/holiday", vol.Required("vehicle_id"): str, vol.Required("holiday_id"): str, vol.Required("active"): bool})
 @websocket_api.require_admin
@@ -126,6 +126,8 @@ async def planning_preview(hass, connection, msg):
             for field in ("cancelled_dates", "cancelled_outbound_dates", "cancelled_return_dates"):
                 if field in prior:
                     event[field] = prior[field]
+        if not set(msg["allowed_holidays"]) <= cal._holiday_calendar.ids:
+            raise HomeAssistantError("Unknown holiday")
         cal.apply_return_options(event, msg.get("return_time"), msg.get("return_day_offset"))
         cal.apply_vacation_options(event, msg.get("vacation_scope"), msg.get("vacation_id"))
         result = cal.validate_planning(event)

@@ -18,7 +18,7 @@ async function setup(page,width){
     card.setConfig({});
     card.addEventListener("hass-notification",e=>window.notices.push(e.detail.message));
     card.hass={language:"nb",locale:{language:"nb",time_format:"24"},callWS:async req=>{
-      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.18",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
+      if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.18",frontend_status:"managed",profiles:window.testProfiles||[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
       if(window.rejectWrite)throw Error(window.writeError||"test rejected");
       if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
@@ -459,4 +459,26 @@ test("vacation CRUD and activity scope on mobile",async({page})=>{
   await expect(page.locator("dialog")).toHaveCount(0);
   await expect(page.getByText("Fjelltur",{exact:true})).toHaveCount(0);
   expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/delete_vacation")))).toEqual([{type:"vehicle_climate_scheduler/delete_vacation",vehicle_id:"vehicle",vacation_id:"holiday-1"}]);
+});
+
+
+test("holiday matrix and exception editor isolate profiles with different calendars",async({page})=>{
+  await setup(page,430);
+  await page.evaluate(async()=>{
+    const p=window.testProfile;
+    p.country="NO";p.holidays=[{id:"constitution_day",date:"2027-05-17",jurisdiction:"NO"}];
+    p.holiday_choices=p.holidays;
+    const german={...structuredClone(p),vehicle_id:"german",name:"Tysk bil",country:"DE",
+      holidays:[{id:"DE:german_unity_day",date:"2027-10-03",jurisdiction:"DE",labels:{en:"German Unity Day",de:"Tag der Deutschen Einheit"}}]};
+    german.holiday_choices=german.holidays;
+    window.testProfiles=[p,german];
+    await document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  });
+  await page.getByRole("button",{name:"Helligdager",exact:true}).click();
+  await expect(page.getByRole("checkbox",{name:"Testbil constitution_day",exact:true})).toBeVisible();
+  await expect(page.getByRole("checkbox",{name:"Tysk bil DE:german_unity_day",exact:true})).toBeVisible();
+  await expect(page.getByRole("checkbox",{name:"Testbil DE:german_unity_day",exact:true})).toHaveCount(0);
+  await expect(page.getByRole("checkbox",{name:"Tysk bil constitution_day",exact:true})).toHaveCount(0);
+  await page.getByRole("checkbox",{name:"Tysk bil DE:german_unity_day",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.some(r=>r.type.endsWith("/holiday")&&r.vehicle_id==="german"&&r.holiday_id==="DE:german_unity_day"&&r.active===false))).toBeTruthy();
 });

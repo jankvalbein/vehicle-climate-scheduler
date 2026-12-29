@@ -20,13 +20,15 @@ def build():
         "__init__.py", "manifest.json", "const.py", "LICENSE",
         "vehicle-climate-scheduler-card.js", "translations/en.json",
         "translations/nb.json", "brand/icon.png", "brand/icon@2x.png",
+        "holiday_calendars.py", "holiday_data/LICENSE", "holiday_data/CONTRIBUTORS",
+        *{f"holiday_data/{key}.json" for key in ("DK","SE","DE","FR","ES","IT","GB-ENG","GB-WLS","GB-SCT","GB-NIR","US")},
     }
     files = sorted(
         path for path in SOURCE.rglob("*")
         if path.is_file() and not path.is_symlink()
         and not any(part.startswith(".") or part == "__pycache__"
                     for part in path.relative_to(SOURCE).parts)
-        and (path.suffix in {".py", ".json", ".js", ".png"} or path == SOURCE / "LICENSE")
+        and (path.suffix in {".py", ".json", ".js", ".png"} or path.name in {"LICENSE", "CONTRIBUTORS"})
     )
     names = {path.relative_to(SOURCE).as_posix() for path in files}
     assert required <= names, required - names

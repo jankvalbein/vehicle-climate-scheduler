@@ -43,7 +43,7 @@
           "mode": "Betriebsmodus",
           "default_temperature": "Standardtemperatur (°C)",
           "default_minutes": "Standarddauer der Klimatisierung (Minuten)",
-          "country": "Land",
+          "country": "Land / Region für Feiertage",
           "timezone": "Zeitzone (IANA, z. B. Europe/Oslo)",
           "live_guard": "Externer Sicherheitssensor (optionale zusätzliche Einschränkung)",
           "live_confirmed": "Ich genehmige die physische Steuerung und den automatischen Stopp mit den genannten Einschränkungen",

@@ -43,7 +43,7 @@
           "mode": "Modo de funcionamiento",
           "default_temperature": "Temperatura predeterminada (°C)",
           "default_minutes": "Duración predeterminada de climatización (minutos)",
-          "country": "País",
+          "country": "País / región de festivos",
           "timezone": "Zona horaria (IANA, p. ej. Europe/Oslo)",
           "live_guard": "Sensor de seguridad externo (restricción adicional opcional)",
           "live_confirmed": "Autorizo la planificación física y la parada automática con las limitaciones indicadas",
