@@ -21,9 +21,23 @@ async function setup(page,width){
       if(req.type.endsWith("/snapshot"))return structuredClone({version:"0.1.16",frontend_status:"managed",profiles:[profile],holidays:[{id:"christmas_day",date:day}]});
       window.requests.push(req);
       if(window.rejectWrite)throw Error("test rejected");
-      if(req.action==="cancel")event.cancelled_dates=[req.day];
-      if(req.action==="restore")event.cancelled_dates=[];
-      row.status=event.cancelled_dates.length?"cancelled":"paused";
+      if(req.type.endsWith("/planning_defaults"))return {departure:iso,start_date:day,departure_time:"14:00",minutes:20};
+      if(req.type.endsWith("/planning_preview"))return {departure:iso,planned_start:iso,...(req.return_time?{return_departure:day+"T20:00:00+00:00",return_planned_start:day+"T19:40:00+00:00"}:{})};
+      if(req.action==="cancel"||req.action==="restore"){
+        if(event.return_time){
+          for(const leg of req.leg==="both"?["outbound","return"]:[req.leg]){
+            const key="cancelled_"+leg+"_dates";
+            const dates=new Set(event[key]||[]);
+            if(req.action==="cancel")dates.add(req.day);else dates.delete(req.day);
+            event[key]=[...dates];
+          }
+          for(const item of profile.management_departures)item.status=(event["cancelled_"+item.leg+"_dates"]||[]).includes(item.recurrence_id)?"cancelled":"scheduled";
+        }else{
+          if(req.action==="cancel")event.cancelled_dates=[req.day];
+          if(req.action==="restore")event.cancelled_dates=[];
+          row.status=event.cancelled_dates.length?"cancelled":"paused";
+        }
+      }
       return {};
     }};
     document.body.append(card);
@@ -163,4 +177,76 @@ test("24-hour morning departure uses a leading zero",async({page})=>{
   });
   await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
   await expect(page.locator(".inactive-group .suppressed").first()).toContainText(/ · 0[67]:00/);
+});
+
+async function makeRoundTrip(page,{recurring=true,returnCancelled=false}={}){
+  await page.evaluate(({recurring,returnCancelled})=>{
+    const p=window.testProfile,event=p.events[0],row=p.management_departures[0];
+    event.return_time="20:15:00";event.return_day_offset=0;event.paused_until=null;
+    event.weekdays=recurring?[1,2,3,4,5,6,7]:[];
+    event.cancelled_return_dates=returnCancelled?[row.recurrence_id]:[];
+    row.leg="outbound";row.summary=event.summary+" · Utreise";row.status="scheduled";
+    const back={...row,leg:"return",summary:event.summary+" · Retur",departure:new Date(Date.parse(row.departure)+6*3600000).toISOString(),status:returnCancelled?"cancelled":"scheduled"};
+    p.management_departures.push(back);
+    document.querySelector("vehicle-climate-scheduler-card").refresh(true);
+  },{recurring,returnCancelled});
+}
+test("round-trip editor sends optional return time and explicit next-day offset",async({page})=>{
+  await setup(page,390);
+  await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
+  await page.getByRole("button",{name:"+ Ny aktivitet"}).click();
+  const toggle=page.getByLabel("Legg til retur");
+  const back=page.getByLabel("Avreise for retur");
+  await expect(toggle).not.toBeChecked();
+  await expect(back).toBeHidden();
+  await toggle.check();
+  await expect(back).toBeVisible();
+  await page.getByLabel("Avreise",{exact:true}).fill("18:28");
+  await back.fill("01:15");
+  await expect(page.getByText("Velg en returtid etter utreisen, eller velg neste dag.").first()).toBeVisible();
+  await page.getByRole("button",{name:"Lagre",exact:true}).click();
+  expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/save_departure")).length)).toBe(0);
+  await page.getByLabel("Returdato").selectOption("1");
+  await expect(page.getByText(/Retur: .*Klimastart:/)).toBeVisible();
+  await page.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/save_departure")).at(-1))).toMatchObject({departure_time:"18:28",return_time:"01:15",return_day_offset:1});
+});
+test("round-trip overview shows both legs and independent cancellation and undo",async({page})=>{
+  await setup(page,320);
+  await makeRoundTrip(page);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Utreise/})).toBeVisible();
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await expect(page.getByRole("button",{name:"Avlys begge reiser"})).toBeVisible();
+  await expect(page.getByRole("dialog").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+  await page.getByRole("button",{name:"Avlys retur",exact:true}).click();
+  await expect(page.locator(".undo-notice")).toBeVisible();
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Utreise/})).toBeVisible();
+  await page.getByRole("button",{name:"Angre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.action).map(r=>[r.action,r.leg]))).toEqual([["cancel","return"],["restore","return"]]);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+});
+test("mixed cancellation never offers an ambiguous undo and single round trip is editable",async({page})=>{
+  await setup(page,390);
+  await makeRoundTrip(page,{recurring:false,returnCancelled:true});
+  await expect(page.getByRole("button",{name:/Vis inaktive avreiser/})).toBeVisible();
+  await page.getByRole("button",{name:/Vis inaktive avreiser/}).click();
+  await page.getByRole("button",{name:/Administrer avreise: .*Retur/}).click();
+  await expect(page.getByRole("button",{name:"Reaktiver retur"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Avlys utreise"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Avlys begge reiser"})).toBeHidden();
+  await page.getByRole("button",{name:"Reaktiver retur"}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.action).at(-1))).toMatchObject({action:"restore",leg:"return"});
+});
+test("duplicate copies return settings without original UID",async({page})=>{
+  await setup(page,390);await makeRoundTrip(page);
+  await expect(page.getByRole("button",{name:/Administrer avreise: .*Retur/})).toBeVisible();
+  await page.getByRole("button",{name:"Aktiviteter",exact:true}).click();
+  await page.getByRole("button",{name:/Rediger aktivitet:/}).click();
+  await expect(page.getByLabel("Legg til retur")).toBeChecked();
+  await expect(page.getByLabel("Avreise for retur")).toHaveValue("20:15");
+  await page.getByRole("button",{name:"Dupliser aktivitet"}).click();
+  await expect(page.getByLabel("Avreise for retur")).toHaveValue("20:15");
+  await page.getByRole("button",{name:"Lagre",exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/save_departure")).at(-1))).toMatchObject({uid:"",return_time:"20:15",return_day_offset:0});
 });

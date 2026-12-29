@@ -495,11 +495,18 @@ class DepartureCalendar(CalendarEntity):
         schedule = self._schedule(event)
         occurrences = next_departures(self._profile, (schedule,),
             threshold + timedelta(minutes=minutes) - timedelta(microseconds=1),
-            norwegian_holidays, limit=1)
+            norwegian_holidays, limit=3 if schedule.return_time else 1)
         if not occurrences:
             raise HomeAssistantError("no_future_occurrence")
         first = occurrences[0]
-        return {"departure": first.departure.isoformat(), "planned_start": first.start.isoformat()}
+        result = {"departure": first.departure.isoformat(), "planned_start": first.start.isoformat()}
+        if schedule.return_time:
+            result["first_leg"] = first.leg
+            if first.leg == "outbound":
+                back = next((o for o in occurrences if o.leg == "return" and o.original_date == first.original_date), None)
+                if back:
+                    result.update(return_departure=back.departure.isoformat(), return_planned_start=back.start.isoformat())
+        return result
 
     def ordered_activities(self):
         # Legacy records have no creation timestamp. Preserve their relative

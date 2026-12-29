@@ -41,7 +41,7 @@ function dateTime(hass,iso,zone){
 function overviewRows(rows,expanded){
   if(expanded)return rows;
   const seen=new Set();
-  return rows.filter(row=>{const key=row.uid||row.summary;if(seen.has(key))return false;seen.add(key);return true;});
+  return rows.filter(row=>{const key=JSON.stringify([row.uid||row.summary,row.leg||"outbound"]);if(seen.has(key))return false;seen.add(key);return true;});
 }
 const labels={new_years_day:"Første nyttårsdag",maundy_thursday:"Skjærtorsdag",good_friday:"Langfredag",easter_sunday:"Første påskedag",easter_monday:"Andre påskedag",labour_day:"1. mai",constitution_day:"17. mai",ascension_day:"Kristi himmelfartsdag",whit_sunday:"Første pinsedag",whit_monday:"Andre pinsedag",christmas_day:"Første juledag",boxing_day:"Andre juledag"};
 class VehicleClimateSchedulerCard extends HTMLElement {
@@ -106,7 +106,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     dialog.setAttribute("aria-labelledby","vcs-delete-title");
     const title=add("h3",t("Slette aktivitet?","Delete activity?"));title.id="vcs-delete-title";
     add("strong",activity.summary);add("p",profile.name);
-    add("p",activity.weekdays?.length?t("Hele serien og alle planlagte forekomster slettes.","The entire series and all planned occurrences will be deleted."):t("Den planlagte avreisen slettes.","The planned departure will be deleted."));
+    add("p",activity.weekdays?.length?t("Hele serien og alle planlagte forekomster slettes.","The entire series and all planned occurrences will be deleted."):activity.return_time?t("Både utreise og retur slettes.","Both outbound and return departures will be deleted."):t("Den planlagte avreisen slettes.","The planned departure will be deleted."));
     add("p",t("Andre bilprofiler påvirkes ikke.","Other vehicle profiles are unaffected."));
     const actions=add("div","");actions.className="actions";
     const cancel=add("button",t("Avbryt","Cancel"),actions);cancel.autofocus=true;cancel.onclick=()=>dialog.close();
@@ -126,27 +126,73 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const todayParts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:profile.timezone,year:"numeric",month:"2-digit",day:"2-digit",calendar:"gregory",numberingSystem:"latn"}).formatToParts(new Date()).map(part=>[part.type,part.value]));
     const today=todayParts.year+"-"+todayParts.month+"-"+todayParts.day;
     const paused=activity.paused_until&&activity.paused_until>=today;
+    const paired=!!activity.return_time;
     const err=add("p","");err.className="error";err.setAttribute("role","alert");
     const group=add("div");group.className="control-options";
-    const execute=async(action,day="")=>{
+    const execute=async(action,day="",leg="both")=>{
       if(this.busy||this.waiting)return;
       this.busy=true;err.textContent="";
-      const controls=[...dialog.querySelectorAll("button,input")];
+      const controls=[...dialog.querySelectorAll("button,input,select")];
       const previous=controls.map(c=>c.disabled);
       controls.forEach(c=>c.disabled=true);
       try{
-        await this._hass.callWS({type:D+"/control_activity",vehicle_id:profile.vehicle_id,uid:activity.uid,action,day});
+        await this._hass.callWS({type:D+"/control_activity",vehicle_id:profile.vehicle_id,uid:activity.uid,action,day,...(paired?{leg}:{})});
         dialog.close();this.pendingRender=true;
-        this.notify(this.controlMessage(action,day,activity,t));
+        this.notify(this.controlMessage(action,day,activity,t,leg));
         this.clearUndo();
-        if(action==="cancel")this.offerUndo(profile,activity,day,t);
+        if(action==="cancel")this.offerUndo(profile,activity,day,t,leg);
         await this.refresh(true);
       }catch(e){
         err.textContent=({occurrence_already_started_or_invalid:t("Datoen har ingen gyldig forekomst, eller planlagt klimastart er passert.","No valid occurrence on this date, or scheduled climate start has passed."),start_too_early:t("Klimastart ligger for nær i tid.","Climate start is too soon."),departure_in_past:t("Avreisen er passert.","Departure is in the past.")}[e.message]||e.message||String(e));
       }finally{this.busy=false;controls.forEach((c,i)=>c.disabled=previous[i]);if(this.undoNotice&&!dialog.open)this.render();this.scheduleRefresh(1000);}
     };
     const actionButton=(label,fn,parent=group)=>{const b=add("button",label,parent);b.onclick=fn;return b;};
-    if(activity.weekdays?.length){
+    if(paired){
+      const upcoming=(profile.management_departures||[]).filter(row=>row.uid===activity.uid&&row.recurrence_id);
+      const recurring=!!activity.weekdays?.length;
+      const anchorParts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:profile.timezone,year:"numeric",month:"2-digit",day:"2-digit",calendar:"gregory",numberingSystem:"latn"}).formatToParts(new Date(activity.start)).map(part=>[part.type,part.value]));
+      const firstDate=anchorParts.year+"-"+anchorParts.month+"-"+anchorParts.day;
+      const yesterday=new Date(Date.parse(today+"T12:00:00Z")-86400000).toISOString().slice(0,10);
+      const label=add("label",t("Dato for utreisen","Outbound date"),group);label.className="field";
+      const selected=add("input",undefined,label);selected.type="date";selected.min=activity.return_day_offset===1?yesterday:today;selected.required=true;
+      selected.value=occurrence?.recurrence_id||upcoming.find(row=>row.editable)?.recurrence_id||(recurring?"":firstDate);
+      if(!recurring)selected.readOnly=true;
+      const hint=add("small","",group);hint.className="muted";
+      const fields={
+        outbound:[t("Avlys utreise","Cancel outbound"),t("Reaktiver utreise","Restore outbound")],
+        return:[t("Avlys retur","Cancel return"),t("Reaktiver retur","Restore return")],
+        both:[t("Avlys begge reiser","Cancel both departures"),t("Reaktiver begge reiser","Restore both departures")]
+      };
+      const isCancelled=(leg)=>((activity.cancelled_dates||[]).includes(selected.value)||(activity["cancelled_"+leg+"_dates"]||[]).includes(selected.value));
+      const buttons={};
+      for(const leg of ["outbound","return","both"]){
+        buttons[leg]=actionButton("",()=>{
+          if(!selected.reportValidity())return;
+          const restore=leg==="both"?isCancelled("outbound")&&isCancelled("return"):isCancelled(leg);
+          execute(restore?"restore":"cancel",selected.value,leg);
+        });
+      }
+      const sync=()=>{
+        const day=selected.value;
+        const weekday=day?((new Date(day+"T12:00:00Z").getUTCDay()+6)%7)+1:0;
+        const valid=!!day&&day>=selected.min&&day>=firstDate&&(recurring?activity.weekdays.includes(weekday)&&(!activity.end_date||day<=activity.end_date):day===firstDate);
+        const known=upcoming.filter(row=>row.recurrence_id===day);
+        const editable=leg=>{const row=known.find(item=>item.leg===leg);return row?row.editable!==false:!(day<=today&&known.length);};
+        const outbound=isCancelled("outbound"),back=isCancelled("return");
+        for(const leg of ["outbound","return"]){
+          const cancelled=isCancelled(leg),button=buttons[leg];
+          button.textContent=fields[leg][cancelled?1:0];button.className=cancelled?"primary":"danger";
+          button.disabled=!valid||!editable(leg);
+        }
+        // Avoid an ambiguous undo that would restore a leg that was already cancelled.
+        buttons.both.hidden=outbound!==back;
+        buttons.both.textContent=fields.both[outbound&&back?1:0];
+        buttons.both.className=outbound&&back?"primary":"danger";
+        buttons.both.disabled=!valid||!editable("outbound")||!editable("return");
+        hint.textContent=t("Du kan endre hver avreise separat før dens planlagte klimastart. Datoen gjelder utreisen, også når returen er neste dag.","Each departure can be changed before its scheduled climate start. The date refers to the outbound trip, even for next-day returns.");
+      };
+      selected.oninput=sync;selected.onchange=sync;sync();
+    }else if(activity.weekdays?.length){
       const upcoming=(profile.management_departures||[]).filter(row=>row.uid===activity.uid&&row.recurrence_id);
       const label=add("label",t("Dato for enkeltforekomst","Occurrence date"),group);label.className="field";
       const selected=add("input",undefined,label);selected.type="date";selected.min=today;selected.required=true;
@@ -176,7 +222,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     }
     const recurring=!!activity.weekdays?.length;
     const enabled=activity.enabled!==false;
-    actionButton(enabled?(recurring?t("Deaktiver serien","Disable series"):t("Deaktiver avreisen","Disable departure")):(recurring?t("Reaktiver serien","Enable series"):t("Reaktiver avreisen","Enable departure")),()=>execute(enabled?"disable":"enable")).className=enabled?"danger":"primary";
+    actionButton(enabled?(recurring?t("Deaktiver serien","Disable series"):paired?t("Deaktiver begge reiser","Disable both departures"):t("Deaktiver avreisen","Disable departure")):(recurring?t("Reaktiver serien","Enable series"):paired?t("Aktiver begge reiser","Enable both departures"):t("Reaktiver avreisen","Enable departure")),()=>execute(enabled?"disable":"enable")).className=enabled?"danger":"primary";
     add("small",t("Endringene gjelder planlegging. En pågående klimasesjon stoppes ikke av disse valgene.","Changes affect scheduling. These actions do not stop an ongoing climate session."),group).className="muted";
     const footer=add("div");footer.className="actions";
     const close=actionButton(t("Lukk","Close"),()=>dialog.close(),footer);close.autofocus=true;
@@ -188,15 +234,15 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     clearTimeout(this.undoTimer);this.undoNotice=null;
     this.shadowRoot?.querySelector(".undo-notice")?.remove();
   }
-  offerUndo(profile,activity,day,t){
-    this.undoNotice={profileId:profile.vehicle_id,uid:activity.uid,day,message:this.controlMessage("cancel",day,activity,t)};
+  offerUndo(profile,activity,day,t,leg="both"){
+    this.undoNotice={profileId:profile.vehicle_id,uid:activity.uid,day,leg,paired:!!activity.return_time,message:this.controlMessage("cancel",day,activity,t,leg)};
     this.undoTimer=setTimeout(()=>this.clearUndo(),12000);
   }
   async undoCancellation(notice,t){
     if(this.busy||this.waiting||this.undoNotice!==notice)return;
     this.busy=true;this.clearUndo();
     try{
-      await this._hass.callWS({type:D+"/control_activity",vehicle_id:notice.profileId,uid:notice.uid,action:"restore",day:notice.day});
+      await this._hass.callWS({type:D+"/control_activity",vehicle_id:notice.profileId,uid:notice.uid,action:"restore",day:notice.day,...(notice.paired?{leg:notice.leg}:{})});
       this.notify(t("Avlysningen for ","Cancellation for ")+dateOnly(this._hass,notice.day)+t(" er opphevet."," removed."));
       this.pendingRender=true;await this.refresh(true);
     }catch(e){this.notify(t("Kunne ikke angre avlysningen: ","Could not undo cancellation: ")+(e.message||String(e)));}
@@ -206,7 +252,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     // HA owns the toast outside the card's shadow root and rerender lifecycle.
     this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message},bubbles:true,composed:true}));
   }
-  controlMessage(action,day,activity,t){
+  controlMessage(action,day,activity,t,leg="both"){
     const date=dateOnly(this._hass,day);
     const messages={
       cancel:t("Forekomsten "+date+" er avlyst.","Occurrence "+date+" cancelled."),
@@ -216,7 +262,8 @@ class VehicleClimateSchedulerCard extends HTMLElement {
       disable:t("Aktiviteten er deaktivert.","Activity disabled."),
       enable:t("Aktiviteten er reaktivert.","Activity enabled.")
     };
-    return activity.summary+": "+messages[action];
+    const scope=activity.return_time&&["cancel","restore"].includes(action)?(leg==="outbound"?t("Utreise","Outbound"):leg==="return"?t("Retur","Return"):t("Begge reiser","Both departures"))+" · ":"";
+    return activity.summary+": "+scope+messages[action];
   }
   renderError(){const n=this.shadowRoot.querySelector(".error");if(n)n.textContent=this.error||"";}
   render(){
@@ -224,7 +271,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const el=(tag,text,parent)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n;};
     const nb=/^(nb|nn|no)(-|$)/.test(displayLocale(this._hass)||"");const t=(a,b)=>nb?a:b;
     const button=(label,parent,fn,cls="")=>{const b=el("button",label,parent);b.className=cls;b.onclick=fn;return b;};
-    const style=el("style",`:host{display:block}ha-card{display:block;box-sizing:border-box;width:100%;min-width:0;padding:16px;container-type:inline-size} .activity-controls{display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:nowrap}.activity-controls button,.departure .activity-controls .menu{height:44px;min-height:44px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}.inactive-toggle{display:block;margin-top:12px;min-height:44px;color:var(--secondary-text-color)}.inactive-group{border:1px solid var(--divider-color);border-radius:12px;padding:0 10px;margin-top:8px}.inactive-group .departure:last-child{border-bottom:0}.undo-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;margin:8px 0;border:1px solid var(--divider-color);border-radius:12px;background:var(--secondary-background-color,var(--card-background-color))}.undo-notice span{flex:1;min-width:100px;overflow-wrap:anywhere}.undo-notice button{min-height:44px}.departure.history-row{display:block;overflow-wrap:anywhere}.history-row summary{cursor:pointer;min-height:44px;padding:8px 0}.history-row summary strong{display:block}.history-details{padding:4px 0 8px}.edit-icon{display:none;--mdc-icon-size:20px}.edit-action{display:inline-flex;align-items:center;justify-content:center}@container (max-width:420px){.edit-label{display:none}.edit-icon{display:inline-block}.activity-controls{gap:2px}.departure{gap:8px}}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:12px 0}p{margin:8px 0}.tabs,.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{border-bottom:1px solid var(--divider-color);padding-bottom:10px}.tabs button.selected,.primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}button,input,select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);padding:8px;border-radius:8px;box-sizing:border-box}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}section{margin:14px 0}.muted{color:var(--secondary-text-color);font-size:13px}.departure{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--divider-color)}.next{font-size:24px;font-weight:600}.scroll{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid var(--divider-color);text-align:left}td:not(:first-child),th:not(:first-child){text-align:center}input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary-color)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}label.field{display:flex;flex-direction:column;gap:5px}label.check{display:inline-flex;align-items:center;gap:6px;margin:5px 10px 5px 0}.error{color:var(--error-color);white-space:pre-wrap}.panel{border:1px solid var(--divider-color);border-radius:12px;padding:12px;margin:12px 0}.actions{margin-top:12px}.danger{color:var(--error-color)}dialog{width:min(420px,calc(100vw - 48px));box-sizing:border-box;border:1px solid var(--divider-color);border-radius:18px;padding:24px;background:var(--card-background-color);color:var(--primary-text-color);box-shadow:0 12px 40px #0006}dialog{max-height:calc(100dvh - 32px);overflow:auto}.control-options{display:flex;flex-direction:column;gap:8px}.control-options button{text-align:center;min-height:44px;border-radius:999px;font-weight:500;padding:10px 16px;color:var(--primary-color);border:1px solid var(--primary-color)}.control-options button.primary{color:var(--text-primary-color,#fff);border-color:transparent}.control-options button.danger{color:var(--error-color);border-color:var(--error-color)}.control-options input{width:100%;min-width:0}.departure>div:first-child{min-width:0;overflow-wrap:anywhere}.departure .menu{align-self:center;min-width:40px;min-height:40px;flex-shrink:0}.suppressed{text-decoration:line-through;color:var(--secondary-text-color)}dialog::backdrop{background:#0009}dialog .actions{justify-content:flex-end}.destructive{background:var(--error-color,#b91c1c);color:white;border-color:transparent}`,root);
+    const style=el("style",`:host{display:block}ha-card{display:block;box-sizing:border-box;width:100%;min-width:0;padding:16px;container-type:inline-size} [hidden]{display:none!important}.roundtrip-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.roundtrip-fields input,.roundtrip-fields select{min-width:0;width:100%}.activity-controls{display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:nowrap}.activity-controls button,.departure .activity-controls .menu{height:44px;min-height:44px;min-width:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}.inactive-toggle{display:block;margin-top:12px;min-height:44px;color:var(--secondary-text-color)}.inactive-group{border:1px solid var(--divider-color);border-radius:12px;padding:0 10px;margin-top:8px}.inactive-group .departure:last-child{border-bottom:0}.undo-notice{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px;margin:8px 0;border:1px solid var(--divider-color);border-radius:12px;background:var(--secondary-background-color,var(--card-background-color))}.undo-notice span{flex:1;min-width:100px;overflow-wrap:anywhere}.undo-notice button{min-height:44px}.departure.history-row{display:block;overflow-wrap:anywhere}.history-row summary{cursor:pointer;min-height:44px;padding:8px 0}.history-row summary strong{display:block}.history-details{padding:4px 0 8px}.edit-icon{display:none;--mdc-icon-size:20px}.edit-action{display:inline-flex;align-items:center;justify-content:center}@container (max-width:420px){.edit-label{display:none}.edit-icon{display:inline-block}.activity-controls{gap:2px}.departure{gap:8px}}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:12px 0}p{margin:8px 0}.tabs,.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tabs{border-bottom:1px solid var(--divider-color);padding-bottom:10px}.tabs button.selected,.primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:transparent}button,input,select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);padding:8px;border-radius:8px;box-sizing:border-box}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}section{margin:14px 0}.muted{color:var(--secondary-text-color);font-size:13px}.departure{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--divider-color)}.next{font-size:24px;font-weight:600}.scroll{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid var(--divider-color);text-align:left}td:not(:first-child),th:not(:first-child){text-align:center}input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary-color)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}label.field{display:flex;flex-direction:column;gap:5px}label.check{display:inline-flex;align-items:center;gap:6px;margin:5px 10px 5px 0}.error{color:var(--error-color);white-space:pre-wrap}.panel{border:1px solid var(--divider-color);border-radius:12px;padding:12px;margin:12px 0}.actions{margin-top:12px}.danger{color:var(--error-color)}dialog{width:min(420px,calc(100vw - 48px));box-sizing:border-box;border:1px solid var(--divider-color);border-radius:18px;padding:24px;background:var(--card-background-color);color:var(--primary-text-color);box-shadow:0 12px 40px #0006}dialog{max-height:calc(100dvh - 32px);overflow:auto}.control-options{display:flex;flex-direction:column;gap:8px}.control-options button{text-align:center;min-height:44px;border-radius:999px;font-weight:500;padding:10px 16px;color:var(--primary-color);border:1px solid var(--primary-color)}.control-options button.primary{color:var(--text-primary-color,#fff);border-color:transparent}.control-options button.danger{color:var(--error-color);border-color:var(--error-color)}.control-options input{width:100%;min-width:0}.departure>div:first-child{min-width:0;overflow-wrap:anywhere}.departure .menu{align-self:center;min-width:40px;min-height:40px;flex-shrink:0}.suppressed{text-decoration:line-through;color:var(--secondary-text-color)}dialog::backdrop{background:#0009}dialog .actions{justify-content:flex-end}.destructive{background:var(--error-color,#b91c1c);color:white;border-color:transparent}`,root);
     const card=el("ha-card",undefined,root);el("h2","Vehicle Climate Scheduler",card);
     el("div","VCS "+VERSION,card).className="muted";
     const tabs=el("div",undefined,card);tabs.className="tabs";
@@ -310,16 +357,30 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const select=el("select",undefined,card);for(const p of profiles){const o=el("option",p.name,select);o.value=p.vehicle_id;}select.value=profiles.some(p=>p.vehicle_id===this.vehicle)?this.vehicle:(profiles[0]?.vehicle_id||"");this.vehicle=select.value;select.onchange=()=>{this.vehicle=select.value;this.editor=null;this.render();};
     const p=profiles.find(p=>p.vehicle_id===this.vehicle);if(!p)return;
     if(!this.editor){button(t("+ Ny aktivitet","+ New activity"),card,async()=>{if(this.busy)return;this.busy=true;try{const defaults=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id});if(this.vehicle!==p.vehicle_id||this.tab!=="activities")return;this.editor={start:defaults.departure,minutes:defaults.minutes,automatic:true};this.error="";this.render();}catch(err){this.error=err.message||String(err);this.renderError();}finally{this.busy=false;}},"primary");
-      for(const e of p.events){const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);el("strong",e.summary,info);el("div",format(e.start,p)+" · "+(e.weekdays?.length?t("Ukentlig","Weekly"):t("Én gang","Once"))+" · "+(e.temperature??21)+" °C / "+(e.minutes??30)+" min"+(e.enabled===false?t(" · Inaktiv"," · Disabled"):""),info).className="muted";const controls=el("div",undefined,row);controls.className="activity-controls";const edit=button("",controls,()=>{this.editor=e;this.render();},"edit-action");edit.setAttribute("aria-label",t("Rediger aktivitet: ","Edit activity: ")+e.summary);edit.title=t("Rediger","Edit");el("span",t("Rediger","Edit"),edit).className="edit-label";const editIcon=el("ha-icon",undefined,edit);editIcon.setAttribute("icon","mdi:pencil");editIcon.className="edit-icon";editIcon.setAttribute("aria-hidden","true");const menu=button("⋮",controls,()=>this.activityDialog(e,p,t),"menu");menu.setAttribute("aria-label",t("Administrer aktivitet: ","Manage activity: ")+e.summary);if(e.paused_until)el("div",t("Pause til og med ","Pause through ")+dateOnly(this._hass,e.paused_until),info).className="muted";
+      for(const e of p.events){const row=el("div",undefined,card);row.className="departure";const info=el("div",undefined,row);el("strong",e.summary,info);if(e.return_time)el("div",t("Tur og retur","Round trip")+" · "+e.return_time.slice(0,5)+(e.return_day_offset===1?t(" neste dag"," next day"):""),info).className="muted";el("div",format(e.start,p)+" · "+(e.weekdays?.length?t("Ukentlig","Weekly"):t("Én gang","Once"))+" · "+(e.temperature??21)+" °C / "+(e.minutes??30)+" min"+(e.enabled===false?t(" · Inaktiv"," · Disabled"):""),info).className="muted";const controls=el("div",undefined,row);controls.className="activity-controls";const edit=button("",controls,()=>{this.editor=e;this.render();},"edit-action");edit.setAttribute("aria-label",t("Rediger aktivitet: ","Edit activity: ")+e.summary);edit.title=t("Rediger","Edit");el("span",t("Rediger","Edit"),edit).className="edit-label";const editIcon=el("ha-icon",undefined,edit);editIcon.setAttribute("icon","mdi:pencil");editIcon.className="edit-icon";editIcon.setAttribute("aria-hidden","true");const menu=button("⋮",controls,()=>this.activityDialog(e,p,t),"menu");menu.setAttribute("aria-label",t("Administrer aktivitet: ","Manage activity: ")+e.summary);if(e.paused_until)el("div",t("Pause til og med ","Pause through ")+dateOnly(this._hass,e.paused_until),info).className="muted";
       }return;}
     const e=this.editor, panel=el("section",undefined,card);panel.className="panel";el("h3",e.uid?t("Rediger aktivitet","Edit activity"):t("Ny aktivitet","New activity"),panel);
     const fields=el("div",undefined,panel);fields.className="fields";
-    const field=(name,type,value)=>{const l=el("label",name,fields);l.className="field";const i=el("input",undefined,l);i.type=type;i.value=value??"";return i;};
+    const field=(name,type,value,parent=fields)=>{const l=el("label",name,parent);l.className="field";const i=el("input",undefined,l);i.type=type;i.value=value??"";return i;};
     const localParts=(value)=>Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:p.timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",calendar:"gregory",numberingSystem:"latn"}).formatToParts(new Date(value)).map(x=>[x.type,x.value]));
     const parts=localParts(e.start||new Date());
     const name=field(t("Navn (valgfritt)","Name (optional)"),"text",e.summary||"");name.placeholder=t("Planlagt avreise","Planned departure");
     const date=field(t("Startdato","Start date"),"date",e.draft_date??(parts.year+"-"+parts.month+"-"+parts.day));
     const time=field(t("Avreise","Departure"),"time",e.draft_time??(e.start?parts.hour+":"+parts.minute:""));
+    const returnLabel=el("label",undefined,fields);returnLabel.className="check";
+    const addReturn=el("input",undefined,returnLabel);addReturn.type="checkbox";addReturn.checked=!!e.return_time;
+    el("span",t("Legg til retur","Add return"),returnLabel);
+    const returnFields=el("div",undefined,fields);returnFields.className="roundtrip-fields";
+    const returnTime=field(t("Avreise for retur","Return departure"),"time",(e.return_time||"").slice(0,5),returnFields);
+    const returnDayLabel=el("label",t("Returdato","Return day"),returnFields);returnDayLabel.className="field";
+    const returnDay=el("select",undefined,returnDayLabel);
+    for(const [value,label] of [["0",t("Samme dag","Same day")],["1",t("Neste dag","Next day")]]){const option=el("option",label,returnDay);option.value=value;}
+    returnDay.value=String(e.return_day_offset??0);
+    const shared=el("small",t("Begge reisene bruker samme innstillinger. Helligdagsregelen følger utreisedatoen.","Both departures share the same settings. Holiday rules follow the outbound date."),returnFields);shared.className="muted";shared.style.gridColumn="1/-1";
+    const returnVisibility=()=>{returnFields.hidden=!addReturn.checked;returnTime.required=addReturn.checked;returnTime.disabled=!addReturn.checked;returnDay.disabled=!addReturn.checked;};
+    returnVisibility();
+    const invalidReturn=()=>addReturn.checked&&(!returnTime.value||(!Number(returnDay.value)&&returnTime.value<=time.value));
+    const returnPayload=()=>({return_time:addReturn.checked?returnTime.value:"",return_day_offset:addReturn.checked?Number(returnDay.value):0});
     const limits=p.temperature_limits||{min:16,max:30,step:.5};
     const defaultTemp=limits.min+Math.max(0,Math.min(Math.round((limits.max-limits.min)/limits.step),Math.round((21-limits.min)/limits.step)))*limits.step;
     const temp=field(t("Temperatur °C","Temperature °C"),"number",e.temperature??p.default_temperature??Number(defaultTemp.toFixed(6)));temp.min=limits.min;temp.max=limits.max;temp.step=limits.step;temp.required=true;el("small",t("Tillatt: ","Allowed: ")+limits.min+"–"+limits.max+" °C · "+limits.step,temp.parentElement).className="muted";
@@ -336,23 +397,25 @@ class VehicleClimateSchedulerCard extends HTMLElement {
     const visibility=()=>{rec.hidden=!repeat.checked;exceptions.hidden=policy.value!=="skip_except_selected";};visibility();
     let automatic=!!e.automatic, generation=0, defaultPending=0, previewPending=false, saveButton;
     const syncSave=()=>{if(saveButton)saveButton.disabled=!!(defaultPending||previewPending);};
-    const preview=el("p","",panel);preview.className="muted";
-    const explain=err=>({invalid_planning_duration:t("Varigheten er ikke tillatt for denne styringsmodusen.","Duration is not allowed in this operating mode."),departure_in_past:t("Avreisen er passert.","Departure is in the past."),start_too_early:t("Klimastart må ligge minst 60 sekunder frem i tid.","Climate start must be at least 60 seconds in the future."),no_future_occurrence:t("Ingen gyldige fremtidige forekomster.","No eligible future occurrences.")}[err.message]||err.message||String(err));
-    const payload=()=>({vehicle_id:p.vehicle_id,uid:e.uid||"",start_date:date.value,departure_time:time.value,weekdays:repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[],end_date:repeat.checked?end.value:"",minutes:Number(minutes.value),holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[]});
-    const updatePreview=async()=>{const token=++generation;if(!panel.isConnected)return;previewPending=true;syncSave();try{if(!date.value||!time.value||!minutes.checkValidity()||(repeat.checked&&!payload().weekdays.length)){preview.textContent=t("Velg gyldig dato, tid, varighet og ukedager.","Choose valid date, time, duration and weekdays.");return;}const result=await this._hass.callWS({type:D+"/planning_preview",...payload()});if(token!==generation||!panel.isConnected)return;preview.textContent=t("Første avreise: ","First departure: ")+format(result.departure,p)+" · "+t("Klimastart: ","Climate start: ")+format(result.planned_start,p);}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{if(token===generation){previewPending=false;syncSave();}}};
+    const preview=el("p","",panel);preview.className="muted";preview.style.whiteSpace="pre-line";
+    const explain=err=>({invalid_planning_duration:t("Varigheten er ikke tillatt for denne styringsmodusen.","Duration is not allowed in this operating mode."),departure_in_past:t("Avreisen er passert.","Departure is in the past."),start_too_early:t("Klimastart må ligge minst 60 sekunder frem i tid.","Climate start must be at least 60 seconds in the future."),no_future_occurrence:t("Ingen gyldige fremtidige forekomster.","No eligible future occurrences."),invalid_return_departure:t("Returtiden er ikke gyldig på valgt dato.","Return time is not valid on the selected date."),"Return must depart after outbound in local time":t("Returen må være etter utreisen.","Return must be after the outbound departure.")}[err.message]||err.message||String(err));
+    const payload=()=>({vehicle_id:p.vehicle_id,uid:e.uid||"",start_date:date.value,departure_time:time.value,weekdays:repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[],end_date:repeat.checked?end.value:"",minutes:Number(minutes.value),holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload()});
+    const updatePreview=async()=>{const token=++generation;if(!panel.isConnected)return;previewPending=true;syncSave();try{if(!date.value||!time.value||!minutes.checkValidity()||invalidReturn()||(repeat.checked&&!payload().weekdays.length)){preview.textContent=invalidReturn()?t("Velg en returtid etter utreisen, eller velg neste dag.","Choose a return time after outbound, or select next day."):t("Velg gyldig dato, tid, varighet og ukedager.","Choose valid date, time, duration and weekdays.");return;}const result=await this._hass.callWS({type:D+"/planning_preview",...payload()});if(token!==generation||!panel.isConnected)return;preview.textContent=(result.first_leg==="return"?t("Første avreise (retur): ","First departure (return): "):t("Første avreise: ","First departure: "))+format(result.departure,p)+" · "+t("Klimastart: ","Climate start: ")+format(result.planned_start,p)+(result.return_departure?"\n"+t("Retur: ","Return: ")+format(result.return_departure,p)+" · "+t("Klimastart: ","Climate start: ")+format(result.return_planned_start,p):"");}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{if(token===generation){previewPending=false;syncSave();}}};
     const suggest=async()=>{if(!minutes.checkValidity())return;const token=++generation;defaultPending++;syncSave();try{const result=await this._hass.callWS({type:D+"/planning_defaults",vehicle_id:p.vehicle_id,minutes:Number(minutes.value)});if(token!==generation||!automatic||!panel.isConnected)return;date.value=result.start_date;time.value=result.departure_time;await updatePreview();}catch(err){if(token===generation&&panel.isConnected)preview.textContent=explain(err);}finally{defaultPending--;if(token===generation)previewPending=false;syncSave();}};
     date.oninput=time.oninput=()=>{automatic=false;updatePreview();};
+    addReturn.onchange=()=>{returnVisibility();updatePreview();};
+    returnTime.oninput=updatePreview;returnTime.onchange=updatePreview;returnDay.onchange=updatePreview;
     minutes.onchange=()=>{if(automatic&&!repeat.checked)suggest();else updatePreview();};
     repeat.onchange=()=>{automatic=false;if(repeat.checked&&!days.some(d=>d.checked)&&date.value){const weekday=new Date(date.value+"T12:00:00Z").getUTCDay();days[(weekday+6)%7].checked=true;}visibility();updatePreview();};
     policy.onchange=()=>{visibility();updatePreview();};end.onchange=updatePreview;for(const d of days)d.onchange=updatePreview;for(const [,d] of allowed)d.onchange=updatePreview;
     button(t("Foreslå tidligste avreise","Suggest earliest departure"),panel,()=>{automatic=true;suggest();});
     queueMicrotask(updatePreview);
     const actions=el("div",undefined,panel);actions.className="actions";
-    saveButton=button(t("Lagre","Save"),actions,()=>{const weekdays=repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[];if(defaultPending||previewPending)return;const invalid=[[date,!date.value,t("Velg startdato.","Select a start date.")],[time,!time.value,t("Velg avreisetid.","Select departure time.")],[temp,!temp.checkValidity(),t("Temperaturen må være ","Temperature must be ")+limits.min+"–"+limits.max+" °C · "+t("trinn ","step ")+limits.step+" °C"],[minutes,!minutes.checkValidity(),t("Klimatiseringstid må være innenfor tillatt intervall.","Preconditioning duration must be within the allowed range.")],[days[0],repeat.checked&&!weekdays.length,t("Velg minst én ukedag.","Select at least one weekday.")],[end,repeat.checked&&end.value&&end.value<date.value,t("Sluttdato kan ikke være før startdato.","End date cannot precede start date.")]];for(const [field,bad,message] of invalid){field.removeAttribute("aria-invalid");field.style.borderColor="";}const problem=invalid.find(x=>x[1]);if(problem){problem[0].setAttribute("aria-invalid","true");problem[0].style.borderColor="var(--error-color)";problem[0].focus();this.error=problem[2];this.renderError();return;}this.write({type:D+"/save_departure",vehicle_id:p.vehicle_id,uid:e.uid||"",summary:name.value.trim()||t("Planlagt avreise","Planned departure"),start_date:date.value,departure_time:time.value,weekdays,end_date:repeat.checked?end.value:"",temperature:Number(temp.value),minutes:Number(minutes.value),enabled:enabled.checked,ambient_override:ambientOverride.checked,holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[]},explain);},"primary");syncSave();
+    saveButton=button(t("Lagre","Save"),actions,()=>{const weekdays=repeat.checked?days.flatMap((d,i)=>d.checked?[i+1]:[]):[];if(defaultPending||previewPending)return;const invalid=[[date,!date.value,t("Velg startdato.","Select a start date.")],[time,!time.value,t("Velg avreisetid.","Select departure time.")],[returnTime,invalidReturn(),t("Velg en returtid etter utreisen, eller velg neste dag.","Choose a return time after outbound, or select next day.")],[temp,!temp.checkValidity(),t("Temperaturen må være ","Temperature must be ")+limits.min+"–"+limits.max+" °C · "+t("trinn ","step ")+limits.step+" °C"],[minutes,!minutes.checkValidity(),t("Klimatiseringstid må være innenfor tillatt intervall.","Preconditioning duration must be within the allowed range.")],[days[0],repeat.checked&&!weekdays.length,t("Velg minst én ukedag.","Select at least one weekday.")],[end,repeat.checked&&end.value&&end.value<date.value,t("Sluttdato kan ikke være før startdato.","End date cannot precede start date.")]];for(const [field,bad,message] of invalid){field.removeAttribute("aria-invalid");field.style.borderColor="";}const problem=invalid.find(x=>x[1]);if(problem){problem[0].setAttribute("aria-invalid","true");problem[0].style.borderColor="var(--error-color)";problem[0].focus();this.error=problem[2];this.renderError();return;}this.write({type:D+"/save_departure",vehicle_id:p.vehicle_id,uid:e.uid||"",summary:name.value.trim()||t("Planlagt avreise","Planned departure"),start_date:date.value,departure_time:time.value,weekdays,end_date:repeat.checked?end.value:"",temperature:Number(temp.value),minutes:Number(minutes.value),enabled:enabled.checked,ambient_override:ambientOverride.checked,holiday_policy:repeat.checked?policy.value:"skip_all",allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],...returnPayload()},explain);},"primary");syncSave();
     button(t("Avbryt","Cancel"),actions,()=>{this.editor=null;this.render();});
     if(e.uid)button(t("Dupliser aktivitet","Duplicate activity"),actions,()=>{
       if(this.busy||defaultPending||previewPending)return;
-      if(!date.value||!time.value||!minutes.checkValidity()||!temp.checkValidity()){
+      if(!date.value||!time.value||!minutes.checkValidity()||!temp.checkValidity()||invalidReturn()){
         this.error=t("Kontroller dato, tid, temperatur og varighet før du dupliserer.","Check date, time, temperature and duration before duplicating.");
         this.renderError();return;
       }
@@ -364,7 +427,7 @@ class VehicleClimateSchedulerCard extends HTMLElement {
         end_date:repeat.checked?end.value:"",
         holiday_policy:repeat.checked?policy.value:"skip_all",
         allowed_holidays:repeat.checked?allowed.filter(x=>x[1].checked).map(x=>x[0]):[],
-        automatic:false};
+        ...returnPayload(),automatic:false};
       // No original UID, creation metadata, cancellations or execution state.
       this.editor=draft;this.error="";this.render();
     });
