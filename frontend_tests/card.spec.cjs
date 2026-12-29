@@ -451,8 +451,12 @@ test("vacation CRUD and activity scope on mobile",async({page})=>{
   await page.getByRole("button",{name:"Ferier",exact:true}).click();
   await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Avbryt",exact:true}).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(page.getByText("Fjelltur",{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/delete_vacation")))).toHaveLength(0);
   await page.getByRole("button",{name:"Slett ferie",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Slett ferie",exact:true}).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(page.getByText("Fjelltur",{exact:true})).toHaveCount(0);
+  expect(await page.evaluate(()=>window.requests.filter(r=>r.type.endsWith("/delete_vacation")))).toEqual([{type:"vehicle_climate_scheduler/delete_vacation",vehicle_id:"vehicle",vacation_id:"holiday-1"}]);
 });
