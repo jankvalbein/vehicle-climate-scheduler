@@ -42,19 +42,24 @@ Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling 
 
 For example, a Monday-to-Friday work commute can automatically omit a departure on Maundy Thursday, Good Friday, Easter Monday, May 1 or May 17. You can still schedule a one-off journey on a holiday, or allow a selected holiday for a recurring activity. Version 0.1.18 supports Norway only. In 0.1.19, select the holiday jurisdiction in the vehicle profile independently of language and timezone. Additional calendars use offline data for 2020–2100; future dates are projections and regional or employer-specific holidays are not included unless explicitly stated. See [calendar scope and update policy](docs/holiday-calendars.md). Holiday rules for round trips follow the outbound date, even when the return is the next day.
 
-## Installation (for the approved release only)
+## Installation
 
-Requires Home Assistant 2026.11.0 or later (minimum declared by the package; the tested HA framework is separately recorded in CI) and the built-in Marketplace for managed distribution.
+Requires Home Assistant 2026.11.0 or later (the package's declared minimum; the tested HA framework is separately recorded in CI) and the built-in Marketplace.
 
-VCS is not yet listed in the default Marketplace catalog. The public GitHub repository can be added as a custom repository.
+Vehicle Climate Scheduler is listed in the default Marketplace catalog. No manual repository registration is needed once the updated catalog is available in your Home Assistant installation.
+
+1. Open **Settings > Marketplace** in Home Assistant.
+2. Search for **Vehicle Climate Scheduler**.
+3. Open the integration, install the latest published release and restart Home Assistant.
+4. Continue with [Get started](#get-started) below.
 
 <!-- ha-marketplace:exclude-start -->
 [![Open Vehicle Climate Scheduler in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jankvalbein&repository=vehicle-climate-scheduler&category=integration)
 
-Alternatively, open Settings > Marketplace > Add from link, enter `https://github.com/jankvalbein/vehicle-climate-scheduler`, and select Integration if asked. Connect GitHub when prompted.
+If the integration does not yet appear in your Marketplace search results, the updated catalog may not have reached your installation. As a fallback, open **Settings > Marketplace > Add from link**, enter `https://github.com/jankvalbein/vehicle-climate-scheduler`, and select Integration if asked. Connect GitHub when prompted.
 <!-- ha-marketplace:exclude-end -->
 
-Install the published release through Marketplace and restart Home Assistant. Subsequent releases can be installed through Marketplace without adding the repository again.
+Subsequent releases can be installed through Marketplace without adding the repository again.
 
 For an existing VCS installation, back up Home Assistant, inhibit physical scheduling for each profile, and independently verify that vehicle climate is off before installing. Do not remove existing VCS configuration entries or storage. Verify that Marketplace uses the same integration domain and directory. After restart refresh the browser and check the version, profiles, activities, calendar, history, safety state and dashboard resource. Do not enable physical operation if anything is missing or mismatched. Restore the backup if migration fails.
 
