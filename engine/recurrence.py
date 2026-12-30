@@ -105,7 +105,8 @@ class Occurrence:
 
 def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: datetime,
                     holidays: HolidayLookup, limit: int = 5, horizon_days: int = 3660,
-                    include_vacation_suppressed: bool = False) -> tuple[Occurrence, ...]:
+                    include_vacation_suppressed: bool = False, *,
+                    zone: ZoneInfo | None = None) -> tuple[Occurrence, ...]:
     """Return future departures in UTC. Skip DST gaps; use first fold. Bounded search."""
     if after.utcoffset() is None or limit < 1 or horizon_days < 1:
         raise ValueError('Invalid query')
@@ -113,7 +114,12 @@ def next_departures(profile: Profile, schedules: tuple[Schedule, ...], after: da
         raise ValueError('Cross-profile schedule')
     if len({s.schedule_id for s in schedules}) != len(schedules):
         raise ValueError('Duplicate schedule identity')
-    zone = ZoneInfo(profile.timezone_name)
+    # HA callers provide the async-resolved zone. Standalone synchronous
+    # callers may still construct it here.
+    if zone is None:
+        zone = ZoneInfo(profile.timezone_name)
+    elif zone.key != profile.timezone_name:
+        raise ValueError("Timezone does not match profile")
     after = after.astimezone(UTC)
     first = after.astimezone(zone).date()
     last = first + timedelta(days=horizon_days)

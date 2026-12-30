@@ -4,7 +4,7 @@
 
 Vehicle Climate Scheduler is a custom Home Assistant integration for scheduling electric vehicle cabin preconditioning around planned departures. It uses Home Assistant vehicle integrations; it does not communicate directly with the vehicle manufacturer's API.
 
-**Release status:** Version 0.1.19 combines clearer session history, vacation scheduling and international holiday calendars. Automated checks and owner publication approval are complete; local Marketplace upgrade acceptance is pending. Version 0.1.18 passed the owner's local acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
+**Release status:** Version 0.1.20 addresses the Marketplace review feedback on asynchronous timezone loading. Version 0.1.19 combines clearer session history, vacation scheduling and international holiday calendars. Local Marketplace upgrade acceptance of 0.1.19 and 0.1.20 is pending. Version 0.1.18 passed the owner's local acceptance, including existing data preservation, permanent deletion, simulation, and Norwegian Bokmål, Danish and English dashboard language tests. Physical operation remains a supervised Škoda pilot; compatibility with other vehicle integrations is not yet verified.
 
 ## Features
 

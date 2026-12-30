@@ -8,17 +8,17 @@ from custom_components.vehicle_climate_scheduler.sensor import ProfileTimestamp,
 
 DOMAIN = "vehicle_climate_scheduler"
 
-def make_calendar(hass, name):
+async def make_calendar(hass, name):
     entry = MockConfigEntry(domain=DOMAIN, title=name, data={"name":name}, options={"mode":"simulation"})
-    cal = DepartureCalendar(entry, Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.departures"), [], "Europe/Oslo", [])
+    cal = DepartureCalendar(entry, Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.departures"), [], await dt_util.async_get_time_zone("Europe/Oslo"), [])
     cal.hass = hass
     entry.runtime_data = {"calendar":cal}
     cal._active = True
     return entry, cal
 
 async def test_lifecycle_isolated_and_no_duplicate(hass):
-    entry, cal = make_calendar(hass, "A")
-    other, other_cal = make_calendar(hass, "B")
+    entry, cal = await make_calendar(hass, "A")
+    other, other_cal = await make_calendar(hass, "B")
     now = dt_util.utcnow()
     key = entry.entry_id + ":one|" + now.isoformat()
     row = {"key":key, "live_run":True, "status":"dispatch_pending",
@@ -55,8 +55,8 @@ async def test_lifecycle_isolated_and_no_duplicate(hass):
         unsubscribe()
 
 async def test_timestamp_sensors_are_profile_specific(hass):
-    entry, cal = make_calendar(hass, "A")
-    other, other_cal = make_calendar(hass, "B")
+    entry, cal = await make_calendar(hass, "A")
+    other, other_cal = await make_calendar(hass, "B")
     departure = dt_util.utcnow()+timedelta(hours=1)
     cal._events = [{"uid":entry.entry_id+":one","summary":"A",
                     "start":departure.isoformat(),
@@ -73,7 +73,7 @@ async def test_planning_margin_and_rounding(hass):
     from datetime import datetime, timezone
     from homeassistant.exceptions import HomeAssistantError
     import pytest
-    entry, cal = make_calendar(hass, "A")
+    entry, cal = await make_calendar(hass, "A")
     now = datetime(2026,12,7,22,58,30,tzinfo=timezone.utc)
     defaults = cal.planning_defaults(15, now)
     departure = datetime.fromisoformat(defaults["departure"])
@@ -86,7 +86,7 @@ async def test_planning_margin_and_rounding(hass):
         cal.validate_planning(event, now+timedelta(minutes=1))
 
 async def test_pruning_preserves_history_and_uncertainty(hass):
-    entry, cal = make_calendar(hass, "A")
+    entry, cal = await make_calendar(hass, "A")
     now = dt_util.utcnow()
     old = now-timedelta(days=7)
     def event(name, start, **extra):
@@ -108,7 +108,7 @@ async def test_pruning_preserves_history_and_uncertainty(hass):
 
 async def test_manual_check_notification_is_localized_and_deduplicated(hass):
     from unittest.mock import patch
-    entry, cal = make_calendar(hass, "Test car")
+    entry, cal = await make_calendar(hass, "Test car")
     key = entry.entry_id + ":one|test"
     hass.config.language = "nb"
     cal._journal[key] = {"status":"live_stop_uncertain","live_run":True}
@@ -126,7 +126,7 @@ async def test_manual_check_notification_is_localized_and_deduplicated(hass):
 
 async def test_notification_failure_does_not_interrupt_transition(hass):
     from unittest.mock import patch
-    entry, cal = make_calendar(hass, "Test car")
+    entry, cal = await make_calendar(hass, "Test car")
     key = entry.entry_id + ":one|test"
     cal._journal[key] = {"status":"dispatch_uncertain","live_run":True}
     with patch("homeassistant.components.persistent_notification.async_create", side_effect=RuntimeError("test")):
@@ -135,7 +135,7 @@ async def test_notification_failure_does_not_interrupt_transition(hass):
 
 async def test_missed_start_window_never_dispatches(hass):
     from unittest.mock import AsyncMock, patch
-    entry, cal = make_calendar(hass, "Missed")
+    entry, cal = await make_calendar(hass, "Missed")
     now = dt_util.utcnow()
     departure = now + timedelta(minutes=14)
     cal._events = [{"uid":entry.entry_id+":missed","summary":"Missed",
@@ -155,7 +155,7 @@ async def test_missed_start_window_never_dispatches(hass):
     cal._save.assert_awaited_once()
 
 async def test_legacy_activity_order_and_edit_identity(hass):
-    entry, cal = make_calendar(hass, "Migration")
+    entry, cal = await make_calendar(hass, "Migration")
     now = dt_util.utcnow()
     departure = (now+timedelta(days=3)).replace(second=0,microsecond=0)
     old = {"uid":entry.entry_id+":old","summary":"Old","start":departure.isoformat(),

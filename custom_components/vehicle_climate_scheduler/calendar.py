@@ -2,7 +2,6 @@
 from asyncio import Lock, CancelledError
 from datetime import datetime, timedelta, date, time, timezone
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEntityFeature, CalendarEvent
 from homeassistant.exceptions import HomeAssistantError
@@ -48,7 +47,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     if data is not None and data.get("vehicle_id") != entry.entry_id:
         raise HomeAssistantError("Calendar ownership mismatch")
     holiday_calendar = await hass.async_add_executor_job(load_calendar, entry.options.get("country", "NO"))
-    calendar = DepartureCalendar(entry, store, (data or {}).get("events", []), entry.options.get("timezone", hass.config.time_zone), (data or {}).get("ignored_holidays", []), (data or {}).get("vacations", []), holiday_calendar)
+    calendar = DepartureCalendar(entry, store, (data or {}).get("events", []), entry.runtime_data["timezone"], (data or {}).get("ignored_holidays", []), (data or {}).get("vacations", []), holiday_calendar)
     # Preserve the original entry ID and calendar Store. Import legacy configuration once.
     legacy = data or {}
     if "climate_binding" not in entry.data:
@@ -95,7 +94,7 @@ class DepartureCalendar(CalendarEntity):
     _attr_should_poll = False
     _attr_supported_features = CalendarEntityFeature.CREATE_EVENT | CalendarEntityFeature.DELETE_EVENT
 
-    def __init__(self, entry, store, events, timezone_name, ignored_holidays, vacations=(), holiday_calendar=None):
+    def __init__(self, entry, store, events, zone, ignored_holidays, vacations=(), holiday_calendar=None):
         self._entry = entry
         self._holiday_calendar = holiday_calendar or load_calendar("NO")
         self._vehicle_id = entry.entry_id
@@ -120,8 +119,8 @@ class DepartureCalendar(CalendarEntity):
         self._journal = {}
         self._published_status = {}
         self._active = False
-        self._zone = ZoneInfo(timezone_name)
-        self._profile = Profile(entry.entry_id, timezone_name, frozenset(ignored_holidays),
+        self._zone = zone
+        self._profile = Profile(entry.entry_id, zone.key, frozenset(ignored_holidays),
             tuple(VacationPeriod(v["vacation_id"], v["name"], date.fromisoformat(v["start_date"]),
                                  date.fromisoformat(v["end_date"])) for v in vacations))
         self._attr_unique_id = f"{entry.entry_id}_departures"
@@ -223,7 +222,7 @@ class DepartureCalendar(CalendarEntity):
             lower = start - timedelta(minutes=1)
             days = max(1, (end.date() - lower.date()).days + 2)
             occurrences = next_departures(self._profile, (schedule,), lower, self._holiday_calendar.holidays, limit=2*(days+2), horizon_days=days,
-                include_vacation_suppressed=include_suppressed or include_vacation_suppressed)
+                include_vacation_suppressed=include_suppressed or include_vacation_suppressed, zone=self._zone)
             for o in occurrences:
                 if o.departure < end and o.departure + timedelta(minutes=1) > start:
                     identity = o.original_date.isoformat() if e.get("weekdays") else None
@@ -538,7 +537,7 @@ class DepartureCalendar(CalendarEntity):
         if event.get("return_time") and not event.get("weekdays"):
             schedule = self._schedule(event, include_suppressed=True)
             occurrences = next_departures(self._profile, (schedule,), departure-timedelta(days=1),
-                self._holiday_calendar.holidays, limit=2, horizon_days=3, include_vacation_suppressed=True)
+                self._holiday_calendar.holidays, limit=2, horizon_days=3, include_vacation_suppressed=True, zone=self._zone)
             if len(occurrences) != 2:
                 raise HomeAssistantError("invalid_return_departure")
             if any(o.departure <= now for o in occurrences):
@@ -560,7 +559,7 @@ class DepartureCalendar(CalendarEntity):
         schedule = self._schedule(event)
         occurrences = next_departures(self._profile, (schedule,),
             threshold + timedelta(minutes=minutes) - timedelta(microseconds=1),
-            self._holiday_calendar.holidays, limit=3 if schedule.return_time else 1)
+            self._holiday_calendar.holidays, limit=3 if schedule.return_time else 1, zone=self._zone)
         if not occurrences:
             raise HomeAssistantError("no_future_occurrence")
         first = occurrences[0]

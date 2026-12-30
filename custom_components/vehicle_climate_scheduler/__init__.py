@@ -1,6 +1,8 @@
 """Vehicle Climate Scheduler integration lifecycle."""
 from homeassistant.const import Platform
 from homeassistant.helpers import config_validation as cv
+from homeassistant.exceptions import ConfigEntryError
+from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .ws import register
 from homeassistant.helpers.start import async_at_started
@@ -34,7 +36,13 @@ def native_safety_options(options):
 async def async_setup_entry(hass, entry):
     if entry.options.get("native_safety") is not True:
         hass.config_entries.async_update_entry(entry, options=native_safety_options(entry.options))
-    entry.runtime_data = {"vehicle_id": entry.entry_id}
+    # Timezone data can require disk I/O on a cache miss. Resolve it before
+    # forwarding any platforms and retain the object for all scheduling work.
+    timezone_name = entry.options.get("timezone", hass.config.time_zone)
+    zone = await dt_util.async_get_time_zone(timezone_name)
+    if zone is None:
+        raise ConfigEntryError("Invalid vehicle profile timezone")
+    entry.runtime_data = {"vehicle_id": entry.entry_id, "timezone": zone}
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

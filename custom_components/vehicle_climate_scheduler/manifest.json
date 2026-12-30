@@ -17,5 +17,5 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/jankvalbein/vehicle-climate-scheduler/issues",
   "requirements": [],
-  "version": "0.1.19"
+  "version": "0.1.20"
 }

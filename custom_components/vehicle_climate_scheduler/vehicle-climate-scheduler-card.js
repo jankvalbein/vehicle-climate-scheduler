@@ -1,5 +1,5 @@
 const D="vehicle_climate_scheduler";
-const VERSION="0.1.19";
+const VERSION="0.1.20";
 // BEGIN GENERATED VCS MESSAGES
 const VCS_MESSAGES={
   "da": {

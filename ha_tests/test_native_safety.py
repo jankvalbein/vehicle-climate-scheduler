@@ -47,11 +47,12 @@ async def test_native_switch_rearming_and_profile_isolation(hass):
     from custom_components.vehicle_climate_scheduler.calendar import DepartureCalendar
     from custom_components.vehicle_climate_scheduler.switch import SafetyInhibitSwitch
     from homeassistant.util import dt as dt_util
+    zone = await dt_util.async_get_time_zone("Europe/Oslo")
     def profile(name):
         binding = {"entity_id":f"climate.{name}","device_id":name,"provider":"skoda"}
         entry = SimpleNamespace(entry_id=name,title=name,data={"climate_binding":binding},
             options={"native_safety":True,"mode":"live","live_binding":binding},runtime_data={})
-        cal = DepartureCalendar(entry,Store(hass,1,f"test.{name}.departures"),[],"Europe/Oslo",[])
+        cal = DepartureCalendar(entry,Store(hass,1,f"test.{name}.departures"),[],zone,[])
         cal.hass = hass
         cal._active = True
         cal._climate_binding = binding

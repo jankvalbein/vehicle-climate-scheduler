@@ -60,7 +60,17 @@ async def test_native_options_and_reconfigure(hass):
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] == FlowResultType.FORM
     options = {"country": "NO", "timezone": "Europe/Oslo", "minimum": 17, "maximum": 25, "step": .5, "default_temperature": 22, "default_minutes": 40, "mode": "off"}
-    result = await hass.config_entries.options.async_configure(result["flow_id"], options)
+    from unittest.mock import patch
+    from homeassistant.util import dt as dt_util
+    with patch("custom_components.vehicle_climate_scheduler.config_flow.dt_util.async_get_time_zone",
+               wraps=dt_util.async_get_time_zone) as lookup:
+        for invalid in ("Not/A_Zone", "/Europe/Oslo", ""):
+            result = await hass.config_entries.options.async_configure(result["flow_id"], {**options,"timezone":invalid})
+            assert result["type"] == FlowResultType.FORM
+            assert result["errors"]["timezone"] == "invalid_timezone"
+            lookup.assert_awaited_with(invalid)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], options)
+        lookup.assert_awaited_with("Europe/Oslo")
     assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options["default_minutes"] == 40
@@ -143,3 +153,42 @@ async def test_country_switch_retains_rules_and_isolates_vehicle_profiles(hass):
     assert set(cal._events[0]["allowed_holidays"]) == {"constitution_day", "DE:german_unity_day"}
     assert await hass.config_entries.async_unload(first.entry_id)
     assert await hass.config_entries.async_unload(second.entry_id)
+
+
+async def test_async_timezone_setup_and_recurrence(hass):
+    from unittest.mock import patch
+    from homeassistant.util import dt as dt_util
+
+    zone_name = "Pacific/Chatham"
+    entry = MockConfigEntry(domain=DOMAIN, title="Timezone car", data={"name":"Timezone car"},
+        options={"mode":"simulation", "timezone":zone_name, "country":"NO",
+                 "temperature_limits":{"min":16,"max":30,"step":0.5}})
+    entry.add_to_hass(hass)
+    with patch("custom_components.vehicle_climate_scheduler.dt_util.async_get_time_zone",
+               wraps=dt_util.async_get_time_zone) as lookup:
+        assert await async_setup_component(hass, DOMAIN, {})
+        await hass.async_block_till_done()
+        lookup.assert_any_await(zone_name)
+    cal = entry.runtime_data["calendar"]
+    assert cal._zone is entry.runtime_data["timezone"]
+    assert cal._zone.key == zone_name
+    day = (dt_util.utcnow().astimezone(cal._zone).date()+timedelta(days=5)).isoformat()
+    # Both the planner and recurring calendar must use the retained zone.
+    with patch("custom_components.vehicle_climate_scheduler.recurrence.ZoneInfo",
+               side_effect=AssertionError("unexpected synchronous zone lookup")):
+        await cal.save_departure("", "Work", day, "08:00", [1,2,3,4,5,6,7], "", 21, 20, True,
+                                 "include_all", [])
+        now = dt_util.utcnow()
+        assert cal._calendar_events(now, now+timedelta(days=8))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_invalid_stored_timezone_fails_profile_setup(hass):
+    entry = MockConfigEntry(domain=DOMAIN, title="Invalid timezone", data={"name":"Invalid timezone"},
+        options={"mode":"simulation", "timezone":"/Europe/Oslo", "country":"NO",
+                 "temperature_limits":{"min":16,"max":30,"step":0.5}})
+    entry.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    assert entry.state.value == "setup_error"
+    assert not getattr(entry, "runtime_data", None)

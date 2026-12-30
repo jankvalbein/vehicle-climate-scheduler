@@ -11,6 +11,17 @@ class RecurrenceTests(unittest.TestCase):
         self.h = lambda d: frozenset({'constitution_day','whit_monday'}) if d == date(2027,5,17) else frozenset()
     def query(self, s=None, p=None):
         return next_departures(p or self.p,(s or self.s,),self.now,self.h)
+    def test_preloaded_zone_avoids_sync_lookup_and_must_match(self):
+        from unittest.mock import patch
+        from zoneinfo import ZoneInfo
+        zone = ZoneInfo(self.p.timezone_name)
+        wrong = ZoneInfo("UTC")
+        expected = self.query()
+        with patch("engine.recurrence.ZoneInfo", side_effect=AssertionError("unexpected sync lookup")):
+            self.assertEqual(next_departures(self.p,(self.s,),self.now,self.h,zone=zone), expected)
+            with self.assertRaisesRegex(ValueError, "Timezone does not match profile"):
+                next_departures(self.p,(self.s,),self.now,self.h,zone=wrong)
+
     def test_default_skip(self):
         self.assertEqual(self.query()[0].original_date,date(2027,5,24))
     def test_both_required(self):

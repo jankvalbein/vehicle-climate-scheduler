@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.20 (asynchronous timezone handling)
+
+- Validate timezones in the options flow with Home Assistant's asynchronous timezone helper, addressing Marketplace review #17506.
+- Resolve the profile timezone asynchronously before platform setup and reuse the retained zone during recurring departure calculations; invalid stored timezone fails setup rather than silently changing schedule semantics.
+- Add regression tests for invalid timezone input, asynchronous setup and recurrence without synchronous timezone lookup. No new scheduling features or stored-data changes.
+
 ## 0.1.19 (vacation planning, international holidays and history)
 
 - Distinguish confirmed climate start and stop from stop-only confirmation and uncertain execution; clarify temperature-policy decisions and keep technical evidence available.

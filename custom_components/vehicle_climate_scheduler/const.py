@@ -1,6 +1,6 @@
 DOMAIN = "vehicle_climate_scheduler"
 
-VERSION = "0.1.19"
+VERSION = "0.1.20"
 
 
 def profile_ready_signal(entry_id: str) -> str:

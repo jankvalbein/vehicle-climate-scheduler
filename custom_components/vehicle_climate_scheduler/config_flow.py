@@ -1,10 +1,10 @@
 """Native HA administrative configuration for independent vehicle profiles."""
 import voluptuous as vol
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .dispatch import climate_candidates, validate_climate, PHYSICAL_PROVIDERS, skoda_reported_temperature, same_vehicle, physical_duration_valid
 from .temperature import validate_temperature
@@ -150,9 +150,7 @@ class VehicleOptionsFlow(config_entries.OptionsFlowWithReload):
             binding = entry.data.get("climate_binding",cal._climate_binding)
             candidate = None
             timezone_name = user_input["timezone"]
-            try:
-                ZoneInfo(timezone_name)
-            except (ValueError, ZoneInfoNotFoundError):
+            if await dt_util.async_get_time_zone(timezone_name) is None:
                 errors["timezone"] = "invalid_timezone"
             if not errors and timezone_name != cal._profile.timezone_name and cal._events:
                 errors["timezone"] = "timezone_has_events"
