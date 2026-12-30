@@ -71,6 +71,54 @@ For an existing VCS installation, back up Home Assistant, inhibit physical sched
 4. Add the Vehicle Climate Scheduler dashboard card. Its type is `custom:vehicle-climate-scheduler-card`. Storage-managed dashboard resources are registered by the integration; YAML-mode dashboard resources require manual setup.
 5. Create a departure and inspect the upcoming departures and history. Validate simulation before considering physical mode.
 
+### Choose an operating mode
+
+Open **Settings > Devices & services > Vehicle Climate Scheduler**, select the vehicle profile and open its settings.
+
+| Mode | What it does |
+| --- | --- |
+| Disabled | Stops automatic scheduling for the profile; saved activities remain available. |
+| Simulation | Evaluates scheduled occurrences and records simulated results without sending climate commands. |
+| Adapter preview | Checks the selected vehicle adapter and plans commands without sending them. Useful before enabling physical control. |
+| Physical climate scheduling (Škoda pilot) | Allows real commands only after explicit approval and the safety and eligibility checks below. |
+
+A successful simulation or adapter preview is not proof that a real vehicle accepts commands. For the official Škoda pilot, physical preconditioning duration must be 10–30 minutes and vehicle status confirmation can take up to six minutes. Start with a supervised test using a correctly bound vehicle. Check its actual climate state independently.
+
+### Safety inhibit and external safety sensor
+
+The **Safety inhibit** is a native Home Assistant switch on each configured vehicle profile, not the vehicle's climate switch. Find it among the entities of the VCS profile under **Settings > Devices & services**. It provides a separate manual permission control for physical scheduling.
+
+| Safety inhibit | Meaning |
+| --- | --- |
+| **On** | Physical scheduling is blocked. This is the initial state for a newly configured profile. |
+| **Off** | Physical scheduling may proceed if live mode is approved and all other checks pass. It does not turn the vehicle climate on immediately. |
+
+The last explicitly saved inhibit state is retained across restart or reload for the same binding. Reconfiguring the vehicle resets the inhibit. Do not assume a restart makes an authorized profile safe or proves that a previous climate session has stopped.
+
+An optional **External safety sensor** adds another condition. Select a suitable Home Assistant binary sensor in vehicle settings, for example a reliable vehicle-in-use sensor whose state is `on` when the vehicle must not be controlled. Only a reported `off` permits automatic operation; `on`, unknown, unavailable or missing blocks it. If no sensor is selected, the native inhibit still applies. Verify the meaning of the actual sensor states before enabling live mode; a reported `off` is not proof of safe parking or absence of occupants.
+
+**Important:** turning the inhibit on, changing the external sensor to a blocking state or losing session continuity can also prevent VCS from sending an automatic stop command. VCS relinquishes automatic control when it can no longer safely retain it. The switch is not an emergency stop. If climate is already running or uncertain, check the vehicle/app and stop it manually when appropriate. VCS does not automatically retry uncertain commands. Home Assistant may show a persistent notification requesting a manual check.
+
+### Plan departures, holidays and vacations
+
+Enter the time you intend to **depart**, not the time you want heating or cooling to start. For example, a 07:30 departure with a 20-minute duration has a planned climate start of 07:10. Review both times in the preview. Each profile uses its own timezone; the timezone cannot be changed while that profile contains activities.
+
+Use a recurring activity for a regular commute or weekly appointment, and one-off activities for exceptions. To avoid changing the whole series, cancel an individual occurrence or pause the series for a date range. Restore cancelled occurrences or end the pause when needed. Permanent deletion removes the activity but retains its history. These scheduling actions do not stop climate that is already running.
+
+Public-holiday rules apply to recurring activities and use the profile's selected jurisdiction rather than the dashboard language. A one-off departure is not automatically excluded on a public holiday. For a recurring holiday trip, explicitly allow holidays if it should run on those dates.
+
+Create a named vacation under **Vacations** in the vehicle dashboard card, then choose **Vacation scheduling** when editing an activity:
+
+| Activity setting | When the activity can run |
+| --- | --- |
+| Outside vacation only (default) | Outside all vacation periods for this vehicle. |
+| Also during vacation | Both inside and outside vacation periods. |
+| Only during selected vacation | Only during the chosen named vacation. |
+
+For example, create a summer vacation covering weeks 29–32 to skip the normal commute without deleting it. For a winter holiday in the mountains, define a separate vacation-only activity for the days you expect to use the car. A regular activity that should continue during every vacation can use **Also during vacation**.
+
+The dates are inclusive and apply to each leg's local departure date, including next-day returns. Holiday rules still apply independently; vacation eligibility does not bypass holiday, temperature or safety restrictions. Removing a vacation removes that period's restriction, but activities linked only to the deleted vacation remain inactive until edited. Other vacation periods still apply.
+
 ### Round-trip planning
 
 Select **Add return** in the activity editor and enter a return departure time. Choose same day or next day explicitly. Both legs share profile, temperature, preconditioning duration, weekly recurrence, and holiday rules. The outbound date defines the shared occurrence, including for overnight returns. The overview and history identify individual departures; either leg or both can be cancelled before their planned climate starts. Existing independently planned trips remain unchanged. A session already started is not stopped by cancellation, and overlapping windows do not preempt a running session.
@@ -78,6 +126,44 @@ Select **Add return** in the activity editor and enter a return departure time. 
 Before rolling back, inhibit physical scheduling and restore the pre-upgrade Home Assistant backup rather than using an older build with newer activity data. Version 0.1.18 does not understand vacation-only activities or international holiday jurisdictions; downgrading code alone can change when a departure is eligible. Older versions may also not understand return-leg fields or leg-specific cancellation state.
 
 Do not use an unsupported vehicle as a physical test. Official Škoda is the only current physical pilot. Other choices exposed by the setup flow must not be interpreted as live-control support. Live mode requires explicit approval and current safety checks. No physical command is guaranteed to be accepted, confirmed or stopped by the vehicle. Verify actual climate state via the vehicle/app when results are uncertain. Do not use VCS safety controls as evidence of vehicle occupancy or safe parking. Do not leave an uncertain session unattended. A pause, cancellation or disable changes scheduling, not an already active session.
+
+## Temperature-based preconditioning
+
+Choose a temperature policy in the vehicle settings. This rule is optional and uses **outdoor temperature, not measured cabin temperature**.
+
+| Temperature policy | Suitable use |
+| --- | --- |
+| Always precondition | No outdoor-temperature filter; all other scheduling and safety rules still apply. |
+| Fixed temperature source | A Home Assistant outdoor temperature sensor or weather entity, used regardless of vehicle location. Best if the vehicle is normally at that location. |
+| Temperature by HA zone | Use a separately selected local source for each mapped HA zone. Requires a vehicle tracker. Unmapped or ambiguous locations do not fall back to the home temperature. |
+| Automatic weather at vehicle location (MET) | Uses forecast data based on the last reported vehicle position. Requires a tracker and explicit consent; see privacy information below. |
+
+**Example:** target 23 °C, tolerance 10 °C. The absolute difference between the target and the outdoor source must be greater than 10 °C to permit preconditioning.
+
+| Outdoor temperature | Difference | Temperature decision |
+| --- | --- | --- |
+| 5 °C | 18 °C | Permit |
+| 13 °C | 10 °C | Skip |
+| 20 °C | 3 °C | Skip |
+| 33 °C | 10 °C | Skip |
+| 35 °C | 12 °C | Permit |
+
+This comparison works in both directions, for heating and cooling. Missing, invalid or stale temperature information prevents preconditioning when the rule is enabled. An individual departure can explicitly override the temperature rule, for example when you need to defog the windows, but it never overrides safety, vacation or holiday restrictions.
+
+## Understand execution history
+
+Expand a history entry to see the planned climate start, recorded execution, reported start confirmation, stop request and reported stop confirmation when available. The temperature decision explains why a departure was eligible or skipped; it does not establish that the vehicle actually heated or cooled.
+
+| History result | Interpretation |
+| --- | --- |
+| Climate start and stop reported confirmed | The vehicle integration reported both a start and a stop. This is not proof that the requested cabin temperature was reached. |
+| Climate reported off | An off state was reported; by itself, it does not establish that climate started successfully. |
+| Already off | Climate was already reported off when checked. It does not prove that VCS stopped it. |
+| Climate action returned – vehicle unconfirmed / uncertain result | A Home Assistant action returned or confirmation was incomplete. Verify the actual vehicle state; do not interpret a returned action as successful heating. |
+| Skipped | A rule or restriction prevented the scheduled attempt. Expand the entry for the reason. |
+| Simulation / adapter preview | A non-physical result; no real climate command was sent. |
+
+For example, a planned start at 06:10, start confirmed at 06:12, stop requested at 06:30 and stop confirmed at 06:32 means the integration reported a completed climate session. The timestamps reflect Home Assistant and vehicle integration reporting, not necessarily the exact moments the cabin system physically started or stopped. An action returning in 0.3 seconds is not the same as vehicle confirmation. No measured cabin temperature is implied.
 
 ## Optional weather and privacy
 
